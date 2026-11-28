@@ -51,8 +51,8 @@ export default async function GymCounterPage({ searchParams }: { searchParams: P
         <div className="rounded-[16px] bg-surface p-3 text-ink md:p-4"><ScanBox /></div>
       </section>
       <div className="grid grid-cols-2 gap-3">
-        <Panel className="flex items-center gap-3 p-4"><span className="icon-tile grid size-12 shrink-0 rounded-[14px]" aria-hidden><Icon3D name="workout" size={48} /></span><span className="min-w-0"><span className="block text-sm text-muted">เข้ายิมวันนี้</span><span className="num block text-2xl font-semibold">{rows.length} <span className="text-sm font-normal text-muted">คน</span></span></span></Panel>
-        <Panel className="flex items-center gap-3 p-4"><span className="icon-tile grid size-12 shrink-0 rounded-[14px]" aria-hidden><Icon3D name="wallet" size={48} /></span><span className="min-w-0"><span className="block text-sm text-muted">ขายในแอปวันนี้</span><span className="num block truncate text-2xl font-semibold">{formatTHB(sold)}</span></span></Panel>
+        <Panel className="flex items-center gap-2.5 p-3.5 md:gap-3 md:p-4"><span className="icon-tile grid size-10 shrink-0 rounded-[12px] md:size-12 md:rounded-[14px]" aria-hidden><Icon3D name="workout" size={48} /></span><span className="min-w-0"><span className="block text-[13px] whitespace-nowrap text-muted md:text-sm">เข้ายิมวันนี้</span><span className="num block text-2xl font-semibold">{rows.length} <span className="text-sm font-normal text-muted">คน</span></span></span></Panel>
+        <Panel className="flex items-center gap-2.5 p-3.5 md:gap-3 md:p-4"><span className="icon-tile grid size-10 shrink-0 rounded-[12px] md:size-12 md:rounded-[14px]" aria-hidden><Icon3D name="wallet" size={48} /></span><span className="min-w-0"><span className="block text-[13px] whitespace-nowrap text-muted md:text-sm">ขายในแอปวันนี้</span><span className="num block truncate text-2xl font-semibold">{formatTHB(sold)}</span></span></Panel>
       </div>
       {withTrainers.length > 0 && (
         <Panel>
