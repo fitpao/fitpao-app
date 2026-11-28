@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+/* ฟิตเป้า (fitpao) CI — "Soft 3D". Layout: navy sidebar on desktop, bottom tab bar on phones.
+   Brand: Orange #FF5A36 (fills, primary actions) · Navy #14345C (text, sidebar, hero, logo) · White.
+   Orange is too light for small text on white (3.1:1), so orange text uses --brand-ink (5.4:1).
+   Labels on orange are white, on a slightly deeper orange (--brand-fill) with bold text, like most Thai apps.
+   One bright light theme on purpose, so text keeps high contrast even when the phone is in dark mode.
+   Status colours are separate from the brand: green = done / on target, amber = waiting, red = missed / over.
+   Every text pair passes WCAG AA (4.5:1). */
+:root {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --ink: #14345c;
+  --muted: #56677e;
+  --line: #dce3ec;
+  --shadow-card: 0 1px 2px rgba(20, 52, 92, 0.05), 0 6px 20px rgba(20, 52, 92, 0.07);
+  --brand: #ff5a36;
+  --brand-ink: #c2380f;
+  --brand-soft: #ffede6;
+  --navy: #14345c;
+  --accent: #ff5a36;
+  --brand-fill: #ea4e28; /* solid orange behind white labels/icons (a touch deeper than #FF5A36) */
+  --on-brand: #ffffff;
+  /* chat: light grey thread, white bubbles for the other person, mint bubbles for mine */
+  --chat-bg: #f2f3f5;
+  --chat-mine: #d2f7f0;
+  --green: #08734e;
+  --green-soft: #ddf4ea;
+  --yellow: #f2a900;
+  --yellow-soft: #fff2cc;
+  --red: #c42740;
+  --red-soft: #fde6ea;
+  --bar: #a7b4c7;
+  --nav: #14345c;
+  --nav-fg: #e8eef7;
+  --nav-muted: #afc0d8;
+  --nav-active: #ea4e28;
+  --nav-active-fg: #ffffff;
+  --strip: #0b1f38;
+  --strip-fg: #eef4ff;
+  --on-accent: #ffffff;
+  --video-bg: #10151b;
+  --hero-from: #14345c;
+  --hero-to: #1d4e86;
+  /* chart series (dataviz validator: lightness, chroma, colour-vision separation and 3:1 on white all pass) */
+  --series-1: #2b64a8;
+  --series-2: #ff5a36;
+  --font-text: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, system-ui, sans-serif;
+  --font-head: "Prompt", "IBM Plex Sans Thai", "Noto Sans Thai", Tahoma, system-ui, sans-serif;
+}
+@theme inline {
+  --font-sans: var(--font-text);
+  --font-display: var(--font-head);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-navy: var(--navy);
+  --color-on-brand: var(--on-brand);
+  --color-brand-fill: var(--brand-fill);
+  --color-chat: var(--chat-bg);
+  --color-chat-mine: var(--chat-mine);
+  --color-accent: var(--accent);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-yellow: var(--yellow);
+  --color-yellow-soft: var(--yellow-soft);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-bar: var(--bar);
+  --color-nav: var(--nav);
+  --color-nav-fg: var(--nav-fg);
+  --color-nav-muted: var(--nav-muted);
+  --color-nav-active: var(--nav-active);
+  --color-nav-active-fg: var(--nav-active-fg);
+  --color-strip: var(--strip);
+  --color-strip-fg: var(--strip-fg);
+  --color-on-accent: var(--on-accent);
+  --color-video: var(--video-bg);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-text);
+    line-height: 1.6;
+    /* viewport-fit=cover: keep content clear of the notch when an iPhone is turned sideways */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-head);
+    line-height: 1.25;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand-ink);
+    outline-offset: 2px;
+  }
+  /* ซ่อนลูกศรเพิ่ม/ลดของช่องตัวเลข — บนมือถือใช้แป้นตัวเลขอยู่แล้ว */
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+/* ตัวเลขน้ำหนัก/เรป ให้ความกว้างเท่ากัน อ่านเป็นคอลัมน์ได้ (IBM Plex Sans Thai มีตัวเลขกว้างเท่ากัน ส่วน Prompt ไม่มี) */
+.num {
+  font-family: var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* แถบหัวสีกรมท่า มีแสงส้มที่มุม */
+.hero {
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(255, 90, 54, 0.28) 0%, rgba(255, 90, 54, 0) 55%),
+    linear-gradient(160deg, var(--hero-from) 0%, var(--hero-to) 100%);
+  color: #fff;
+}
+
+/* ปุ่มส้มแบบ soft 3D: แสงจากด้านบน เงาสีส้มด้านล่าง ตัวหนังสือกรมท่าเข้ม */
+.btn-3d {
+  background: linear-gradient(180deg, #fa6440 0%, #ea4e28 50%, #db431c 100%);
+  color: var(--on-brand);
+  text-shadow: 0 1px 1px rgba(140, 35, 5, 0.35);
+  box-shadow: 0 6px 14px -6px rgba(226, 70, 31, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(120, 30, 5, 0.15);
+}
+.btn-3d:hover {
+  filter: brightness(1.05);
+}
+
+/* พื้นหลังนุ่ม ๆ ใต้ไอคอน 3D ให้ส่วนสีขาวของไอคอนยังเห็นบนการ์ดขาว */
+.icon-tile {
+  background: linear-gradient(160deg, #f6f8fc 0%, #e9eef6 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(20, 52, 92, 0.06), 0 1px 2px rgba(20, 52, 92, 0.06);
+}
+
+/* แถบเลื่อนแนวนอนที่ไม่โชว์ scrollbar (ตารางไอคอนหน้าแรก ปัดซ้ายขวาทีละหน้า) */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ไกด์เริ่มต้นใช้งาน (ทัวร์ลูกค้า / ทัวร์โค้ช): วงรอบปุ่มที่ต้องกด คำแนะนำ และฉลองเมื่อทำภารกิจเสร็จ */
+@keyframes guide-ring { 0% { box-shadow: 0 0 0 0 rgba(255, 90, 54, 0.5); } 100% { box-shadow: 0 0 0 14px rgba(255, 90, 54, 0); } }
+.guide-ring { border: 2.5px solid var(--brand); animation: guide-ring 1.3s ease-out infinite; }
+@keyframes guide-pop { from { transform: translateY(6px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+.guide-pop { animation: guide-pop 0.22s ease-out; }
+@keyframes guide-fall {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  to { transform: translate3d(var(--dx, 0px), 105vh, 0) rotate(var(--r, 540deg)); opacity: 0.2; }
+}
+.guide-confetti { position: absolute; top: -20px; animation: guide-fall 1.5s cubic-bezier(0.25, 0.6, 0.4, 1) both; }
+@keyframes guide-in { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes guide-out { to { transform: scale(0.96); opacity: 0; } }
+.guide-cele { animation: guide-in 0.38s cubic-bezier(0.2, 0.8, 0.3, 1.2) both, guide-out 0.22s ease-in 1.76s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .guide-ring { animation: none; box-shadow: 0 0 0 4px rgba(255, 90, 54, 0.25); }
+  .guide-confetti { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* full legal texts inside the sign-up step: smaller headings and spacing than on /legal */
+.legal-box > section,
+.legal-box > p:first-child { margin-top: 0.875rem; }
+.legal-box h2 { font-size: 0.9375rem; }
+.legal-box section > div { font-size: 0.875rem; line-height: 1.6; gap: 0.375rem; }
+
+/* printing: the trainer tools print forms and business-card sheets on A4. Only the paper prints, not the app around it */
+.print-only { display: none; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  html, body { background: #fff !important; }
+  aside, header, nav, .no-print { display: none !important; }
+  main { padding: 0 !important; max-width: none !important; margin: 0 !important; }
+  .print-only { display: block !important; }
+  .print-break { break-after: page; }
+  .paper { border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ================================================================ 6.60: the look is back to the original above; kept from later:
+   the navy header band on every page (PageHeader, README 6.56) in the same navy as .hero */
+.page-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  border-radius: 16px;
+  padding: 18px 18px 20px;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(255, 90, 54, 0.28) 0%, rgba(255, 90, 54, 0) 55%),
+    linear-gradient(160deg, var(--hero-from) 0%, var(--hero-to) 100%);
+}
+@media (min-width: 768px) {
+  .page-band { padding: 24px 28px 26px; }
+}
+/* first thing on the page, on a phone: edge to edge under the navy top bar */
+@media (max-width: 767.98px) {
+  main > .page-band:first-child,
+  main > :first-child > .page-band:first-child,
+  main > :first-child > :first-child > .page-band:first-child {
+    margin: -20px -16px 16px;
+    border-radius: 0 0 20px 20px;
+    padding: 14px 16px 20px;
+  }
+}
+/* words in the band are white; white things inside it (a form, a white button, a status pill) keep their own colours */
+.page-band .text-muted { color: rgba(255, 255, 255, 0.8); }
+.page-band .text-ink { color: #fff; }
+.page-band .text-brand-ink { color: #ffb39f; }
+.page-band .bg-surface { color: var(--ink); }
+.page-band .bg-surface .text-ink, .page-band :is(input, select, textarea).text-ink { color: var(--ink); }
+.page-band .bg-surface .text-muted { color: var(--muted); }
+.page-band .bg-surface .text-brand-ink { color: var(--brand-ink); }
+.page-band :is(.bg-surface-2, .bg-yellow-soft, .bg-green-soft, .bg-red-soft, .bg-brand-soft).text-ink { color: var(--ink); }
+.page-band :is(.bg-surface-2, .bg-yellow-soft, .bg-green-soft, .bg-red-soft, .bg-brand-soft).text-muted { color: var(--muted); }
+.page-band :is(.bg-surface-2, .bg-yellow-soft, .bg-green-soft, .bg-red-soft, .bg-brand-soft).text-brand-ink { color: var(--brand-ink); }
+.page-band .band-art { opacity: 0.97; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25)); }
+
+/* a section heading class from the V5 look (6.49); plain again */
+.fp-bar { }
+
+/* the client home's banner: the athletes on the right, the words on navy on the left (asked back in 6.60) */
+.hero.hero-athletes {
+  background-color: #14345c;
+  background-image: linear-gradient(90deg, #14345c 0%, rgba(20, 52, 92, 0.85) 34%, rgba(20, 52, 92, 0) 64%), url("/brand/v5/hero-athletes.webp"),
+    linear-gradient(160deg, var(--hero-from) 0%, var(--hero-to) 100%);
+  background-repeat: no-repeat;
+  background-position: 0 0, right -12px top 0, 0 0;
+  background-size: 100% 100%, auto 84%, 100% 100%;
+}
+@media (min-width: 768px) {
+  .hero.hero-athletes { background-position: 0 0, right 3% top 0, 0 0; background-size: 100% 100%, auto 84%, 100% 100%; }
+}

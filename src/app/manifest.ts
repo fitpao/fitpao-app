@@ -1,0 +1,28 @@
+import type { MetadataRoute } from "next";
+
+// "ติดตั้งแอป" / "เพิ่มไปยังหน้าจอโฮม": ชื่อ ไอคอน สีตาม CI ฟิตเป้า และหน้าที่เปิดเมื่อแตะไอคอน
+// service worker อยู่ที่ public/sw.js (หน้าออฟไลน์ public/offline.html), การ์ดสอนติดตั้งอยู่ที่ components/pwa
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    id: "/",
+    name: "ฟิตเป้า (fitpao)",
+    short_name: "ฟิตเป้า",
+    description: "ฟิตตรงเป้า ก้าวไปด้วยกัน · โค้ชออนไลน์ โปรแกรมฝึก แผนอาหาร ตรวจฟอร์ม",
+    lang: "th",
+    dir: "ltr",
+    start_url: "/?source=app",
+    scope: "/",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#F4F6FA",
+    theme_color: "#14345C",
+    categories: ["health", "fitness", "lifestyle"],
+    icons: [
+      { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      // Android crops icons to a circle/squircle: these keep the mark inside the safe zone on a white tile
+      { src: "/brand/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+      { src: "/brand/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  };
+}
