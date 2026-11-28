@@ -80,7 +80,7 @@ export function AvatarPicker({ userId, name, src, size = 56 }: { userId: string;
           <Camera size={13} strokeWidth={2.4} />
         </span>
       </button>
-      <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => pick(e.target.files?.[0])} />
+      <input ref={input} type="file" aria-hidden accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => pick(e.target.files?.[0])} />
       {busy && <span className="text-[11px] text-muted" role="status">กำลังบันทึก…</span>}
       {!busy && shown && <button type="button" onClick={remove} className="text-[11px] text-muted underline">ลบรูป</button>}
       {err && <span role="alert" className="max-w-32 text-center text-[11px] text-red">{err}</span>}

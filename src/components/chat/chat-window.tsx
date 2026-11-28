@@ -231,7 +231,7 @@ export function ChatWindow({
 
       {error && <p className="bg-red-soft px-4 py-2 text-sm text-red">{error}</p>}
       <form onSubmit={sendText} className="flex items-end gap-2 border-t border-line p-2.5">
-        <input ref={fileInput} type="file" accept="image/*" className="sr-only" onChange={(e) => sendImage(e.target.files?.[0])} tabIndex={-1} />
+        <input ref={fileInput} type="file" aria-hidden accept="image/*" className="sr-only" onChange={(e) => sendImage(e.target.files?.[0])} tabIndex={-1} />
         <button
           type="button"
           onClick={() => fileInput.current?.click()}

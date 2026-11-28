@@ -142,6 +142,38 @@
     background: var(--lime);
     color: var(--on-lime);
   }
+  /* paragraphs: avoid a lonely last word (Thai has no spaces, so a short last line reads as a broken word) */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  /* native checkboxes, radios, sliders and progress bars in the brand purple (they were the browser's own blue/green) */
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  progress {
+    accent-color: var(--brand);
+  }
+  /* the "choose file" button of a native file input: a soft lavender pill like the app's secondary buttons */
+  input[type="file"] {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+    font: 600 14px var(--font-text);
+    cursor: pointer;
+  }
+  input[type="file"]::file-selector-button:hover {
+    border-color: rgba(112, 71, 235, 0.4);
+  }
   :focus-visible {
     outline: 2px solid var(--brand-ink);
     outline-offset: 2px;

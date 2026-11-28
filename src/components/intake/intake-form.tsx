@@ -213,7 +213,7 @@ export function IntakeForm({ userId, initial, reviewHealth = false }: { userId: 
                 <button type="button" onClick={() => setFiles((xs) => xs.filter((_, k) => k !== i))} aria-label={`เอา ${f.name} ออก`}><X size={16} /></button>
               </span>
             ))}
-            <input ref={fileInput} type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" className="sr-only" tabIndex={-1} onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
+            <input ref={fileInput} type="file" aria-hidden multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" className="sr-only" tabIndex={-1} onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
             {files.length < 10 && <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => fileInput.current?.click()}><Plus size={14} /> แนบไฟล์</Button>}
           </div>
 

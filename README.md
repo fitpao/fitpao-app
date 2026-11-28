@@ -1,6 +1,6 @@
 # ฟิตเป้า (fitpao) — Online Fitness Coaching Platform (Starter)
 
-> **ฟิตตรงเป้า ก้าวไปด้วยกัน** · CI (6.62): Electric Purple `#7047EB` / Deep Purple `#321574` / Energy Lime `#C7F36B` / Midnight `#17172B` / ขาว–ลาเวนเดอร์ · ฟอนต์ Barlow + Kanit · Premium Soft 3D · โลโก้ FitPao (ดูหัวข้อ 6.10 และ `CHANGELOG-6.62.md`)
+> **ฟิตตรงเป้า ก้าวไปด้วยกัน** · CI (6.62)–6.63: Electric Purple `#7047EB` / Deep Purple `#321574` / Energy Lime `#C7F36B` / Midnight `#17172B` / ขาว–ลาเวนเดอร์ · ฟอนต์ Barlow + Kanit · Premium Soft 3D · โลโก้ FitPao (ดูหัวข้อ 6.10, `CHANGELOG-6.62.md` และ `CHANGELOG-6.63.md`)
 
 โปรเจกต์ตั้งต้นที่ **รันได้จริง** สำหรับธุรกิจโค้ชออนไลน์ รองรับ 2 บทบาท: **Trainer** และ **Client**
 ครบ 6 ระบบ: สิทธิ์ผู้ใช้, โปรแกรมฝึก, แผนอาหาร, ตรวจฟอร์มด้วยวิดีโอ, แชท real-time, แพ็กเกจ/ชำระเงิน (โหมดจำลอง + Beam Checkout, สำรอง Stripe/Omise)

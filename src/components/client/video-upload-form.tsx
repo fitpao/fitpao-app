@@ -61,7 +61,7 @@ export function VideoUploadForm({ userId, names }: { userId: string; names?: str
         <Input list="fc-exercises" value={exercise} onChange={(e) => setExercise(e.target.value)} placeholder="เช่น Back Squat" required />
       </Label>
 
-      <input ref={input} type="file" accept="video/mp4,video/quicktime,video/webm" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} tabIndex={-1} />
+      <input ref={input} type="file" aria-hidden accept="video/mp4,video/quicktime,video/webm" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} tabIndex={-1} />
       <button
         type="button"
         onClick={() => input.current?.click()}

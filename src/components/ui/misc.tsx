@@ -41,7 +41,8 @@ export function PanelHeader({ title, action }: { title: ReactNode; action?: Reac
 export function PageHeader({ title, description, action, icon }: { title: string; description?: ReactNode; action?: ReactNode; icon?: BrandIcon }) {
   return (
     <header className="page-head mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4">
+      {/* on a phone the title takes the whole row and the page's actions sit under it, so the note isn't squeezed */}
+      <div className="flex min-w-0 basis-full items-center gap-3 md:flex-1 md:basis-0 md:gap-4">
         <BandArt icon={icon} />
         <div className="min-w-0">
           <h1 className="text-[24px] leading-tight font-semibold tracking-tight text-ink md:text-[30px]">{title}</h1>
