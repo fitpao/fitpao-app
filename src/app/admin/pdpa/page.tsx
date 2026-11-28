@@ -51,7 +51,7 @@ export default async function AdminPdpaPage({ searchParams }: { searchParams: Pr
       <AdminNotice ok={sp.ok} error={sp.error} />
 
       {missing.length > 0 && (
-        <p role="alert" className="flex items-start gap-2 rounded-[10px] bg-yellow-soft px-4 py-3 text-sm">
+        <p role="alert" className="flex items-start gap-2 rounded-[16px] bg-yellow-soft px-4 py-3 text-sm">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
           <span>ยังไม่ได้ตั้งค่า {missing.join(", ")} ใน Vercel หน้าเอกสารกฎหมายและใบเสร็จจะแสดงข้อความ [ตั้ง …] แทนข้อมูลจริง</span>
         </p>

@@ -22,10 +22,10 @@ export function noticeEmail(n: Pick<Notice, "title" | "body" | "link">, site: st
   return {
     subject: `ฟิตเป้า: ${n.title}`,
     text: `${n.title}\n\n${n.body ?? ""}\n\nเปิดในแอป: ${url}\n\nฟิตเป้า`,
-    html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#0f1c2e;max-width:520px">
+    html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#17172b;max-width:520px">
 <p style="font-size:18px;font-weight:700;margin:0 0 8px">${esc(n.title)}</p>${n.body ? `<p style="margin:0 0 16px">${esc(n.body)}</p>` : ""}
-<p><a href="${esc(url)}" style="display:inline-block;background:#ea4e28;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:600">เปิดในแอป</a></p>
-<p style="color:#55657a;font-size:13px">ฟิตเป้า · อีเมลนี้ส่งอัตโนมัติเรื่องนัดเทรนของคุณ</p></div>`,
+<p><a href="${esc(url)}" style="display:inline-block;background:#7047eb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:600">เปิดในแอป</a></p>
+<p style="color:#625d78;font-size:13px">ฟิตเป้า · อีเมลนี้ส่งอัตโนมัติเรื่องนัดเทรนของคุณ</p></div>`,
   };
 }
 

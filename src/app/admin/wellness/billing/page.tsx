@@ -42,7 +42,7 @@ export default async function AdminWellnessBilling({ searchParams }: { searchPar
       <Link href="/admin/wellness" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink"><ArrowLeft size={16} aria-hidden /> Wellness</Link>
       <PageHeader title="วางบิล Wellness" description="ร้านเก็บเงินลูกค้าเอง ฟิตเป้าออกใบแจ้งหนี้ค่าธรรมเนียมเดือนละครั้ง จากนัดที่เสร็จแล้ว ร้านโอนแล้วบันทึกรับชำระ" />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {todo === null && <p role="alert" className="rounded-[10px] bg-yellow-soft px-4 py-2.5 text-[15px]">ยังไม่ได้รันไฟล์ SQL 20261211000000_wellness_billing.sql ใน Supabase</p>}
+      {todo === null && <p role="alert" className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">ยังไม่ได้รันไฟล์ SQL 20261211000000_wellness_billing.sql ใน Supabase</p>}
 
       <Panel className="grid grid-cols-3 divide-x divide-line text-center">
         <div className="p-3"><p className="num text-xl font-semibold">{formatTHB(sum(open))}</p><p className="text-xs text-muted">รอชำระ ({open.length} ใบ)</p></div>

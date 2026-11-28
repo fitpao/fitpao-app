@@ -45,7 +45,7 @@ export function CheckinNear({ gyms, done }: { gyms: G[]; done: string[] }) {
           <input type="hidden" name="lng" value={pos.lng} />
           <input type="hidden" name="accuracy" value={pos.accuracy} />
           {near.length === 0 ? <p className="text-sm text-muted">ยังไม่มียิมที่ปักหมุดไว้</p> : (
-            <ul className="divide-y divide-line rounded-[12px] border border-line">
+            <ul className="divide-y divide-line rounded-[14px] border border-line">
               {near.map((g) => {
                 const inRange = g.d <= VISIT_RADIUS_M;
                 const today = done.includes(g.id);
@@ -66,7 +66,7 @@ export function CheckinNear({ gyms, done }: { gyms: G[]; done: string[] }) {
         </form>
       )}
       {state && (
-        <div role="status" aria-live="polite" className={`flex items-start gap-2 rounded-[12px] p-3 ${state.ok ? "bg-green-soft" : "bg-red-soft"}`}>
+        <div role="status" aria-live="polite" className={`flex items-start gap-2 rounded-[14px] p-3 ${state.ok ? "bg-green-soft" : "bg-red-soft"}`}>
           {state.ok ? <CheckCircle2 size={22} className="shrink-0 text-green" aria-hidden /> : <XCircle size={22} className="shrink-0 text-red" aria-hidden />}
           <div><p className={`font-semibold ${state.ok ? "text-green" : "text-red"}`}>{state.title}</p>{state.detail && <p className="text-sm">{state.detail}</p>}</div>
         </div>

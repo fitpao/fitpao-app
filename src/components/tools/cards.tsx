@@ -10,8 +10,9 @@ import qrcode from "qrcode-generator";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
 
-const HEAD = '"Prompt", "IBM Plex Sans Thai", sans-serif';
-const TEXT = '"IBM Plex Sans Thai", "Prompt", sans-serif';
+// the app's own fonts (FitPao 6.62, public/fonts): Barlow for Latin letters and numbers, Kanit for Thai
+const HEAD = '"Barlow", "Kanit", sans-serif';
+const TEXT = '"Barlow", "Kanit", sans-serif';
 async function fontsReady() {
   try {
     await Promise.all([`800 60px ${HEAD}`, `700 60px ${HEAD}`, `600 40px ${HEAD}`, `400 30px ${TEXT}`, `600 30px ${TEXT}`].map((f) => document.fonts.load(f, "กขabc")));
@@ -114,9 +115,10 @@ function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, 
 const initialOf = (name: string) => [...name.replace(/^โค้ช/, "").trim()].find((ch) => !"เแโใไ ".includes(ch)) ?? "?";
 
 const THEMES = {
-  navy: { label: "กรมท่า", bg: ["#22528a", "#0f2742"], ink: "#ffffff", sub: "rgba(255,255,255,0.78)", accent: "#ff5a2e", chip: "rgba(255,255,255,0.14)", panel: "#ffffff", panelInk: "#0f1c2e", panelSub: "#55657a", photo: "#ff5a2e" },
-  orange: { label: "ส้ม", bg: ["#ff8250", "#e2461c"], ink: "#ffffff", sub: "rgba(255,255,255,0.88)", accent: "#14345c", chip: "rgba(255,255,255,0.2)", panel: "#14345c", panelInk: "#ffffff", panelSub: "rgba(255,255,255,0.75)", photo: "#14345c" },
-  light: { label: "ขาว", bg: ["#ffffff", "#e9eff7"], ink: "#0f1c2e", sub: "#55657a", accent: "#ff5a2e", chip: "#e2e9f3", panel: "#14345c", panelInk: "#ffffff", panelSub: "rgba(255,255,255,0.75)", photo: "#1d4677" },
+  // "navy" keeps its key (saved choices still work); since 6.62 it is the FitPao purple card (Deep → Electric Purple, lime accent)
+  navy: { label: "ม่วง FitPao", bg: ["#6a3fe3", "#321574"], ink: "#ffffff", sub: "rgba(255,255,255,0.8)", accent: "#c7f36b", chip: "rgba(255,255,255,0.14)", panel: "#ffffff", panelInk: "#17172b", panelSub: "#625d78", photo: "#c7f36b" },
+  orange: { label: "ส้ม", bg: ["#ff8250", "#e2461c"], ink: "#ffffff", sub: "rgba(255,255,255,0.88)", accent: "#321574", chip: "rgba(255,255,255,0.2)", panel: "#321574", panelInk: "#ffffff", panelSub: "rgba(255,255,255,0.75)", photo: "#321574" },
+  light: { label: "ขาว", bg: ["#ffffff", "#f0ebff"], ink: "#17172b", sub: "#625d78", accent: "#7047eb", chip: "#ebe5fb", panel: "#321574", panelInk: "#ffffff", panelSub: "rgba(255,255,255,0.75)", photo: "#4a22b8" },
 } as const;
 type ThemeKey = keyof typeof THEMES;
 type Theme = (typeof THEMES)[ThemeKey];
@@ -126,19 +128,19 @@ function background(ctx: CanvasRenderingContext2D, W: number, H: number, t: Them
   g.addColorStop(1, t.bg[1]);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = t.ink === "#ffffff" ? "rgba(255,255,255,0.07)" : "rgba(20,52,92,0.05)";
+  ctx.fillStyle = t.ink === "#ffffff" ? "rgba(255,255,255,0.07)" : "rgba(50,21,116,0.05)";
   ctx.beginPath(); ctx.arc(W * 0.92, H * 0.08, W * 0.34, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(W * 0.02, H * 0.62, W * 0.2, 0, Math.PI * 2); ctx.fill();
 }
-/** the brand mark as text + an orange dot, small and quiet */
+/** the brand name as text + a lime dot, small and quiet (a typeset mention, not the logo artwork) */
 function brand(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string, align: CanvasTextAlign = "left") {
-  ctx.font = `700 ${size}px ${HEAD}`;
+  ctx.font = `italic 700 ${size}px ${HEAD}`;
   ctx.textAlign = align;
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = color;
-  ctx.fillText("fitpao", x, y);
-  const w = ctx.measureText("fitpao").width;
-  ctx.fillStyle = "#ff5a2e";
+  ctx.fillText("FitPao", x, y);
+  const w = ctx.measureText("FitPao").width;
+  ctx.fillStyle = "#8bc221";
   ctx.beginPath();
   ctx.arc(align === "right" ? x + size * 0.32 : x + w + size * 0.32, y - size * 0.12, size * 0.16, 0, Math.PI * 2);
   ctx.fill();
@@ -474,7 +476,7 @@ export function ProfileCardMaker({ info }: { info: TrainerCardInfo }) {
         </div>
         <SaveButtons files={[{ label: `บันทึกรูป PNG (${S.w}×${S.h})`, name: `profile-${slug(f.data.name)}-${size}.png`, url }]} />
       </div>
-      <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface p-4">
+      <div className="flex flex-col gap-4 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
         <CommonFields f={f} withHeadline />
         <Label hint="ไม่ใส่ก็ได้">LINE ID<Input value={f.fields.line} onChange={(e) => f.fields.setLine(e.target.value)} maxLength={30} placeholder="@yourline" /></Label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4" checked={f.fields.showRank} onChange={(e) => f.fields.setShowRank(e.target.checked)} />แสดงระดับโค้ช ({info.rank})</label>
@@ -521,7 +523,7 @@ export function BusinessCardMaker({ info }: { info: TrainerCardInfo }) {
           <Button type="button" variant="secondary" disabled={!front || !back} onClick={() => { setPrinting(true); window.setTimeout(() => window.print(), 300); }}><Printer size={18} aria-hidden /> พิมพ์ A4 (10 ใบ หน้า + หลัง)</Button>
           <p className="text-center text-xs text-muted">{printing ? "เลือกกระดาษ A4 ขนาดจริง 100% ไม่ย่อให้พอดีหน้า · " : ""}พิมพ์เอง: แผ่นแรกด้านหน้า แผ่นที่สองด้านหลัง แล้วตัดตามเส้น</p>
         </div>
-        <div className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface p-4">
+        <div className="flex flex-col gap-4 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
           <CommonFields f={f} withHeadline={false} />
           <div className="grid gap-3 sm:grid-cols-2">
             <Label>โทร<Input value={x.phone} onChange={(e) => x.setPhone(e.target.value)} maxLength={20} inputMode="tel" /></Label>

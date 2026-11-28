@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Icon3D, Mark, type BrandIcon } from "@/components/brand";
+import { Icon3D, type BrandIcon } from "@/components/brand";
 
 /**
  * Every page of the client app in one grid (ของฉัน, เทรนออนไลน์ and เทรนออนไซด์ together; back in 6.61 as the default), like a super-app's
@@ -16,7 +16,7 @@ function Tile({ s, where }: { s: ServiceItem; where: "m" | "d" }) {
   return (
     <Link href={s.href} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 text-center">
       <span className="icon-tile relative grid size-14 place-items-center rounded-[18px] transition-transform group-hover:-translate-y-0.5">
-        {s.icon === "goal" ? <Mark size={32} id={`fpm-grid-${where}`} /> : <Icon3D name={s.icon} size={40} />}
+        <Icon3D name={s.icon === "goal" ? "assessment" : s.icon} size={56} />
         {s.badge ? (
           <span className="num absolute -top-1.5 -right-1.5 min-w-5 rounded-full border-2 border-surface bg-red px-1 text-center text-[11px] leading-4 font-semibold text-on-accent">
             {s.badge > 9 ? "9+" : s.badge}
@@ -34,7 +34,7 @@ export function AllServices({ items }: { items: ServiceItem[] }) {
   const [page, setPage] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   return (
-    <nav aria-label="เมนูทั้งหมด" className="rounded-[10px] border border-line bg-surface px-2 pt-3 pb-2.5 md:px-4">
+    <nav aria-label="เมนูทั้งหมด" className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-2 pt-3 pb-2.5 md:px-4">
       <div className="md:hidden">
         <div
           ref={strip}

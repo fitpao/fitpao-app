@@ -69,7 +69,7 @@ export default async function TrainerPricesPage({ searchParams }: { searchParams
   const waiting = rows.filter((r) => r.pending != null);
 
   const waitingCard = (a: Ask, label: string, n: number) => (
-    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] border border-yellow bg-yellow-soft px-4 py-3 text-[15px]">
+    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] border border-yellow bg-yellow-soft px-4 py-3 text-[15px]">
       <Hourglass size={18} aria-hidden />
       <span className="min-w-0 flex-1"><b>รอแอดมินอนุมัติ: {label} {n} แพ็ก</b><span className="block text-xs text-ink/75">ส่งเมื่อ {formatDateTime(a.created_at)} · หลักฐาน {(a.changes.files ?? []).length} ไฟล์{a.changes.link ? " + ลิงก์" : ""} · ระหว่างนี้ลูกค้าจ่ายราคาเดิม</span></span>
       <form action={withdrawProfileRequest}><input type="hidden" name="kind" value={a.kind} /><button type="submit" className="text-sm font-medium text-red hover:underline">ยกเลิกคำขอ</button></form>
@@ -82,7 +82,7 @@ export default async function TrainerPricesPage({ searchParams }: { searchParams
       <AdminNotice ok={sp.ok} error={sp.error} />
 
       {/* how it works, in three steps */}
-      <section aria-label="ปรับราคายังไง" className="flex items-start gap-4 rounded-[14px] border border-line bg-surface p-4">
+      <section aria-label="ปรับราคายังไง" className="flex items-start gap-4 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
         <span className="icon-tile hidden size-14 shrink-0 place-items-center rounded-[18px] sm:grid"><Icon3D name="price" size={40} /></span>
         <ol className="grid min-w-0 flex-1 gap-2 text-[15px] sm:grid-cols-3">
           <li><b className="text-brand-ink">1. ใส่ราคาใหม่</b><span className="block text-sm text-muted">ใส่ราคา 1 ครั้ง หรือเหมา 1 เดือน แล้วแพ็กอื่นคำนวณให้ แก้เองได้ทุกช่อง ไม่ต่ำกว่าราคากลาง</span></li>
@@ -92,7 +92,7 @@ export default async function TrainerPricesPage({ searchParams }: { searchParams
       </section>
 
       {news.map((a) => (
-        <div key={a.id} role="status" className={`flex flex-wrap items-center gap-3 rounded-[12px] px-4 py-3 text-[15px] ${a.status === "approved" ? "bg-green-soft" : "bg-red-soft"}`}>
+        <div key={a.id} role="status" className={`flex flex-wrap items-center gap-3 rounded-[14px] px-4 py-3 text-[15px] ${a.status === "approved" ? "bg-green-soft" : "bg-red-soft"}`}>
           <span className="min-w-0 flex-1">
             {a.status === "approved"
               ? `แอดมินอนุมัติราคา${KIND[a.kind]}แล้ว ลูกค้าที่เลือกคุณเห็นราคาใหม่แล้ว ที่ขายไปแล้วราคาเดิม`

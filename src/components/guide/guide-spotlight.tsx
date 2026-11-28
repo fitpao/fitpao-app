@@ -98,7 +98,7 @@ function Tip({ children, style, arrow, up }: { children: ReactNode; style: CSSPr
   );
 }
 
-const CONFETTI = ["#FF5A36", "#FFB547", "#2B64A8", "#08734E", "#FFD2C4", "#14345C"];
+const CONFETTI = ["#7047EB", "#C7F36B", "#F5B82E", "#38BDF8", "#E2D8FF", "#321574"];
 const PIECES = Array.from({ length: 30 }, (_, i) => ({
   left: (i * 37 + 11) % 100, delay: (i % 7) * 0.07, dur: 1.25 + (i % 5) * 0.16, dx: ((i * 29) % 80) - 40, rot: 300 + ((i * 53) % 420),
   w: 6 + (i % 3) * 2, color: CONFETTI[i % CONFETTI.length], round: i % 4 === 0,

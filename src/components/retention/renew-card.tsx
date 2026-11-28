@@ -21,7 +21,7 @@ export async function RenewCard({ clientId, member, workoutsDone, weightDelta }:
   // a package that is not on sale right now (athlete while its switch is off) cannot be renewed in one tap: pick from the list instead
   const oneTap = await canSellTier(pkg.tier);
   return (
-    <section aria-labelledby="renew-title" className={`rounded-[10px] border bg-surface ${urgent ? "border-red/40" : "border-line"}`}>
+    <section aria-labelledby="renew-title" className={`rounded-[16px] border bg-surface ${urgent ? "border-red/40" : "border-line"}`}>
       <div className="flex items-start gap-3 p-4">
         <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${urgent ? "bg-red-soft text-red" : "bg-yellow-soft text-ink"}`}>
           <CalendarClock size={22} aria-hidden />

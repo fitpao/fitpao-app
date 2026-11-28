@@ -4,7 +4,7 @@ import "./globals.css";
 import { siteUrl } from "@/lib/env";
 import { PwaSetup } from "@/components/pwa/pwa-setup";
 
-// ไอคอนแท็บ/หน้าจอโฮมและรูปตอนแชร์ลิงก์มาจากไฟล์ใน app/: icon.svg, favicon.ico, apple-icon.png, opengraph-image.png
+// ไอคอนแท็บ/หน้าจอโฮมและรูปตอนแชร์ลิงก์มาจากไฟล์ใน app/: icon.png, favicon.ico, apple-icon.png, opengraph-image.png (FitPao 6.62)
 function base() {
   try {
     return new URL(siteUrl());
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#14345C", // แถบสถานะมือถือเป็นสีกรมท่าของแบรนด์
+  themeColor: "#FFFFFF", // แถบสถานะมือถือ: ขาว ต่อกับแถบบนของแอป (FitPao 6.62)
   colorScheme: "light",
   viewportFit: "cover", // ใช้ทั้งจอบน iPhone ที่มีรอยบาก (แถบเมนูล่างเว้นที่ให้ขีด home ด้วย safe-area)
 };
@@ -38,13 +38,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="th">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* โหลดฟอนต์ด้วย <link> ให้ build ได้แม้ไม่มีอินเทอร์เน็ต — production จะย้ายไป next/font/google ก็ได้ */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
-        />
+        {/* ฟอนต์ Barlow (อังกฤษ/ตัวเลข) และ Kanit (ไทย) อยู่ในเว็บนี้เอง (public/fonts, globals.css) ไม่เรียก Google Fonts:
+            build ได้โดยไม่มีอินเทอร์เน็ต และไม่ส่งข้อมูลผู้ใช้ไปที่อื่น — โหลดล่วงหน้าเฉพาะน้ำหนักที่ใช้บ่อย */}
+        <link rel="preload" href="/fonts/kanit/Kanit-Regular.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/barlow/Barlow-400.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body className="min-h-dvh antialiased">
         {children}

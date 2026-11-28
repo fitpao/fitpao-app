@@ -30,7 +30,7 @@ function Tile({ label, value, sub, href, tone }: { label: string; value: string;
       {sub && <p className={`text-xs ${tone === "red" ? "text-red" : "text-muted"}`}>{sub}</p>}
     </>
   );
-  const cls = `rounded-[10px] border bg-surface px-4 py-3 ${tone === "yellow" ? "border-yellow" : tone === "red" ? "border-red" : "border-line"}`;
+  const cls = `rounded-[16px] border bg-surface px-4 py-3 ${tone === "yellow" ? "border-yellow" : tone === "red" ? "border-red" : "border-line"}`;
   return href ? <Link href={href} className={`${cls} hover:bg-surface-2`}>{body}</Link> : <div className={cls}>{body}</div>;
 }
 
@@ -74,7 +74,7 @@ export default async function AdminOverview() {
     <div className="flex flex-col gap-5">
       <PageHeader title="ภาพรวมระบบ" description={formatThaiDate(today, "long")} />
       {priceAsks.length > 0 && (
-        <Link href="/admin/profile-requests" role="status" className="flex items-center gap-3 rounded-[12px] border border-yellow bg-yellow-soft px-4 py-3 text-[15px] hover:brightness-[0.98]">
+        <Link href="/admin/profile-requests" role="status" className="flex items-center gap-3 rounded-[14px] border border-yellow bg-yellow-soft px-4 py-3 text-[15px] hover:brightness-[0.98]">
           <TrendingUp size={20} className="shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">
             <b>เทรนเนอร์ขอปรับราคา {priceAsks.length} รายการ</b> รอตรวจหลักฐานและอนุมัติ

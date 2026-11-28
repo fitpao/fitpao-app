@@ -18,7 +18,7 @@ export default async function TrainerToolsPage() {
       <PageHeader title="เครื่องมือเทรนเนอร์" description="ทำสื่อแนะนำตัวที่มี QR ลิงก์เชิญของคุณ และพิมพ์แบบฟอร์มลูกค้าที่ใส่ชื่อคุณให้อัตโนมัติ" />
       <section className="grid grid-cols-2 gap-3" aria-label="สร้างสื่อแนะนำตัว">
         {([["/trainer/tools/profile", Contact, "โปรไฟล์การ์ด", "รูปแนะนำตัวสำหรับโพสต์ IG, Facebook, LINE"], ["/trainer/tools/card", IdCard, "นามบัตร", "หน้า-หลัง 9×5.5 ซม. พิมพ์ A4 ได้ 10 ใบ"]] as const).map(([href, Icon, t, s]) => (
-          <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-[14px] border border-line bg-surface px-3 py-4 text-center transition hover:-translate-y-0.5 md:flex-row md:gap-4 md:p-5 md:text-left">
+          <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] px-3 py-4 text-center transition hover:-translate-y-0.5 md:flex-row md:gap-4 md:p-5 md:text-left">
             <span className="icon-tile grid size-14 shrink-0 place-items-center rounded-2xl text-navy"><Icon size={28} aria-hidden /></span>
             <span className="min-w-0"><span className="block text-[17px] font-semibold">{t}</span><span className="block text-sm text-muted">{s}</span></span>
           </Link>
@@ -27,7 +27,7 @@ export default async function TrainerToolsPage() {
       {FORM_GROUPS.map((g) => (
         <section key={g.key} className="flex flex-col gap-2">
           <div><h2 className="text-lg font-semibold">{g.title}</h2><p className="text-sm text-muted">{g.sub}</p></div>
-          <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-surface">
+          <ul className="divide-y divide-line overflow-hidden rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)]">
             {g.key === "start" && (
               <li>
                 <Link href="/trainer" className="flex items-center gap-3 px-3 py-3 hover:bg-surface-2 md:px-4">

@@ -50,7 +50,7 @@ export default async function AdminHealthPage({ params }: { params: Promise<{ id
     <div className="flex flex-col gap-5">
       <Link href={`/admin/users/${id}`} className="inline-flex items-center gap-1 self-start text-sm text-muted hover:text-ink"><ArrowLeft size={16} aria-hidden /> {user.full_name}</Link>
       <h1 className="text-2xl font-semibold">ข้อมูลสุขภาพ: {user.full_name}</h1>
-      <p className="flex items-start gap-2 rounded-[10px] bg-yellow-soft px-4 py-3 text-sm">
+      <p className="flex items-start gap-2 rounded-[16px] bg-yellow-soft px-4 py-3 text-sm">
         <Lock size={16} className="mt-0.5 shrink-0" aria-hidden />
         ข้อมูลสุขภาพเป็นข้อมูลอ่อนไหวตาม PDPA การเปิดหน้านี้ถูกบันทึกไว้ในบันทึกการใช้งานพร้อมชื่อของคุณ เปิดเฉพาะเมื่อจำเป็น เช่น ลูกค้าขอให้ตรวจสอบ หรือมีข้อร้องเรียน
       </p>

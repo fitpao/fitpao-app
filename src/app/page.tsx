@@ -33,7 +33,7 @@ export default async function Home() {
             เทรนเนอร์วางโปรแกรมและแผนอาหาร ลูกค้าบันทึกน้ำหนักที่ยกจริง ส่งคลิปตรวจฟอร์ม และคุยกันได้ในที่เดียว
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/register" size="lg">
+            <ButtonLink href="/register" size="lg" variant="key">
               สร้างบัญชี
             </ButtonLink>
             <ButtonLink href="/login" size="lg" variant="secondary">
@@ -43,7 +43,7 @@ export default async function Home() {
         </div>
 
         {/* ตัวอย่างหน้าบันทึกการฝึกของลูกค้า */}
-        <div className="rounded-[14px] border border-line bg-surface p-4 md:p-5" aria-label="ตัวอย่างสมุดบันทึกการฝึก">
+        <div className="rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 md:p-5" aria-label="ตัวอย่างสมุดบันทึกการฝึก">
           <div className="flex items-baseline justify-between">
             <p className="font-display text-lg font-semibold">Lower A</p>
             <p className="text-sm text-muted">วันพุธ</p>

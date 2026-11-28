@@ -24,7 +24,7 @@ export function passState(o: Pick<GymOrder, "status" | "ends_on" | "starts_on" |
 export function PassCard({ order, gymName, today }: { order: GymOrder; gymName: string; today: string }) {
   const s = passState(order, today);
   return (
-    <article className={`flex flex-col gap-4 rounded-[14px] border border-line bg-surface p-4 sm:flex-row sm:items-center ${s.live ? "" : "opacity-70"}`}>
+    <article className={`flex flex-col gap-4 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 sm:flex-row sm:items-center ${s.live ? "" : "opacity-70"}`}>
       {s.live && <Qr code={order.code} />}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">

@@ -7,7 +7,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
   const { error } = await searchParams;
   return (
     <>
-      <h1 className="mb-2 text-2xl font-semibold">ลืมรหัสผ่าน</h1>
+      <h1 className="mb-2 text-center text-[28px] font-semibold">ลืมรหัสผ่าน</h1>
       <p className="mb-6 text-[15px] text-muted">กรอกอีเมลที่ใช้สมัคร เราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้</p>
       <ForgotPasswordForm initialError={error === "link" ? "ลิงก์หมดอายุ ใช้ไปแล้ว หรือเปิดคนละเบราว์เซอร์กับที่ขอ ขอลิงก์ใหม่ได้เลย" : undefined} />
       <p className="mt-6 text-sm text-muted">

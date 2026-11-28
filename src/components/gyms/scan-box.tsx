@@ -67,14 +67,14 @@ export function ScanBox() {
         <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-medium">
           สแกนหรือพิมพ์รหัสบัตร หรือรหัสรางวัลภารกิจ
           <input ref={input} name="code" autoFocus autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={200} placeholder="ABCD2345"
-            className="num h-12 min-w-0 rounded-md border border-line bg-surface px-3 text-xl tracking-[0.2em] uppercase focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none" />
+            className="num h-12 min-w-0 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] px-3 text-xl tracking-[0.2em] uppercase focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none" />
         </label>
-        <SubmitButton className="h-12">เช็คอิน</SubmitButton>
+        <SubmitButton variant="key" className="h-12">เช็คอิน</SubmitButton>
         {canCam && <Button type="button" variant="secondary" className="h-12" onClick={() => setCam((v) => !v)}><Camera size={18} aria-hidden /> {cam ? "ปิดกล้อง" : "กล้อง"}</Button>}
       </form>
       {cam && <video ref={video} muted playsInline className="aspect-video w-full max-w-md rounded-lg bg-black object-cover" />}
       {state && (
-        <div role="status" aria-live="assertive" className={`flex items-start gap-3 rounded-[12px] p-4 ${state.ok ? "bg-green-soft" : "bg-red-soft"}`}>
+        <div role="status" aria-live="assertive" className={`flex items-start gap-3 rounded-[14px] p-4 ${state.ok ? "bg-green-soft" : "bg-red-soft"}`}>
           {state.ok ? <CheckCircle2 size={32} className="shrink-0 text-green" aria-hidden /> : <XCircle size={32} className="shrink-0 text-red" aria-hidden />}
           <div className="min-w-0">
             <p className={`text-xl font-semibold ${state.ok ? "text-green" : "text-red"}`}>{state.title}</p>

@@ -188,7 +188,7 @@ export default async function WalletPage() {
       )}
 
       {(oldPasses.length > 0 || donePacks.length > 0) && (
-        <details className="rounded-[14px] border border-line bg-surface">
+        <details className="rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)]">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium">ประวัติ: ใช้ครบ หมดอายุ หรือคืนเงินแล้ว ({oldPasses.length + donePacks.length})</summary>
           <div className="flex flex-col gap-3 border-t border-line p-3">
             {oldPasses.map((o) => <PassCard key={o.id} order={o} gymName={o.gym?.name ?? "ยิม"} today={today} />)}

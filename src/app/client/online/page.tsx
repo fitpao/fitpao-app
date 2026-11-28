@@ -242,7 +242,7 @@ function MealsPanel({ x, date, today }: { x: OnlineDay; date: string; today: str
                   <span className="block text-xs font-medium text-muted">{MEAL_SLOT_LABEL[meal.slot as MealSlot]}</span>
                   <span className="block font-medium">{meal.name}</span>
                   {logs.length > 0 && <span className="block text-sm text-green">ส่งรูปแล้ว {formatTime(logs[0].created_at)}</span>}
-                  {fb && <span className="mt-1 block rounded-[10px] bg-brand-soft px-2.5 py-1.5 text-sm">โค้ช: {fb}</span>}
+                  {fb && <span className="mt-1 block rounded-[16px] bg-brand-soft px-2.5 py-1.5 text-sm">โค้ช: {fb}</span>}
                 </span>
                 {meal.calories != null && <span className="num shrink-0 text-sm text-muted">{meal.calories} kcal</span>}
               </li>

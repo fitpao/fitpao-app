@@ -93,9 +93,9 @@ export function AiGenerator({ adminId, model, used, limit, startRef }: { adminId
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface p-4 md:p-5" aria-busy={busy}>
+    <form onSubmit={submit} className="flex flex-col gap-4 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 md:p-5" aria-busy={busy}>
       {/* what to make */}
-      <div role="radiogroup" aria-label="แบบการสร้าง" className="grid grid-cols-2 gap-1 rounded-[12px] bg-surface-2 p-1">
+      <div role="radiogroup" aria-label="แบบการสร้าง" className="grid grid-cols-2 gap-1 rounded-[14px] bg-surface-2 p-1">
         {([["generate", "สร้างจากข้อความ", Sparkles], ["edit", "แก้จากภาพอ้างอิง", Wand2]] as const).map(([k, label, Icon]) => (
           <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => setMode(k)} className={`flex items-center justify-center gap-2 rounded-[9px] px-3 py-2.5 text-sm ${mode === k ? "bg-surface font-semibold shadow-sm" : "text-muted"}`}>
             <Icon size={17} aria-hidden />{label}
@@ -108,13 +108,13 @@ export function AiGenerator({ adminId, model, used, limit, startRef }: { adminId
           <legend className="mb-1 text-sm font-semibold">ภาพอ้างอิง <span className="font-normal text-muted">(สูงสุด {REFS_MAX} ภาพ · PNG/JPG/WebP ไม่เกิน 10 MB)</span></legend>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
             {refs.map((r) => (
-              <div key={r.key} className="relative aspect-square overflow-hidden rounded-[10px] border border-line bg-surface-2">
+              <div key={r.key} className="relative aspect-square overflow-hidden rounded-[16px] border border-line bg-surface-2">
                 <img src={r.preview} alt={r.name} className="size-full object-cover" />
                 <button type="button" onClick={() => setRefs((x) => x.filter((y) => y.key !== r.key))} aria-label={`เอา ${r.name} ออก`} className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-black/60 text-white"><X size={15} aria-hidden /></button>
               </div>
             ))}
             {refs.length < REFS_MAX && (
-              <label className={`flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border-2 border-dashed border-line text-center text-xs text-muted hover:border-navy/50 ${uploading ? "pointer-events-none opacity-60" : ""}`}>
+              <label className={`flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-[16px] border-2 border-dashed border-line text-center text-xs text-muted hover:border-navy/50 ${uploading ? "pointer-events-none opacity-60" : ""}`}>
                 {uploading ? <Loader2 size={22} className="animate-spin" aria-hidden /> : <ImagePlus size={22} aria-hidden />}
                 {uploading ? "กำลังอัปโหลด…" : "เพิ่มภาพ"}
                 <input ref={fileRef} type="file" accept={REF_TYPES.join(",")} multiple className="sr-only" onChange={(e) => addFiles(e.target.files)} />
@@ -150,7 +150,7 @@ export function AiGenerator({ adminId, model, used, limit, startRef }: { adminId
           <Select id="ai-n" value={n} onChange={(e) => setN(Number(e.target.value))}>{Array.from({ length: N_MAX }, (_, i) => i + 1).map((x) => <option key={x} value={x} disabled={x > left}>{x} ภาพ</option>)}</Select></div>
       </div>
 
-      <details className="rounded-[10px] bg-surface-2 px-3 py-2 text-sm">
+      <details className="rounded-[16px] bg-surface-2 px-3 py-2 text-sm">
         <summary className="cursor-pointer font-medium">ตั้งค่าเพิ่ม</summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5"><Label htmlFor="ai-model">โมเดล</Label>
@@ -161,9 +161,9 @@ export function AiGenerator({ adminId, model, used, limit, startRef }: { adminId
       </details>
 
       {transparentSlow && <p className="text-xs text-muted">พื้นโปร่งใสบางโมเดลยังเป็นรุ่นทดลอง ถ้าไม่สำเร็จให้ลอง “มีพื้นหลัง”</p>}
-      {err && <p role="alert" className="rounded-[10px] bg-red-soft px-3 py-2 text-sm text-red">{err}</p>}
+      {err && <p role="alert" className="rounded-[16px] bg-red-soft px-3 py-2 text-sm text-red">{err}</p>}
       {made.length > 0 && (
-        <p role="status" className="rounded-[10px] bg-green-soft px-3 py-2 text-sm text-green">
+        <p role="status" className="rounded-[16px] bg-green-soft px-3 py-2 text-sm text-green">
           ได้ภาพใหม่ {made.length} ภาพ รออนุมัติอยู่ในคลัง · <Link href={`/admin/ai-images/${made[0]}`} className="font-semibold underline">ดูและอนุมัติ</Link>
         </p>
       )}

@@ -3,7 +3,7 @@
  * Pages and API answers are NEVER cached (they hold health data and must always be fresh): they go straight to the
  * network. Only build files (/_next/static, names change every deploy) and brand images are kept, for speed.
  */
-const VERSION = "fitpao-v3";
+const VERSION = "fitpao-v4"; // v4 (6.62): new FitPao logo and icons under the same /brand/ names, so the old cached copies go
 const STATIC = `${VERSION}-static`;
 const OFFLINE = "/offline.html";
 const OFFLINE_JS = "/offline.js"; // the offline page's script (a file, so the page needs no inline script)

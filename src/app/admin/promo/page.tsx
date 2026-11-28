@@ -32,8 +32,8 @@ export default async function AdminPromoPage({ searchParams }: { searchParams: P
     <div className="flex flex-col gap-5">
       <PageHeader title="ดีลและโฆษณา" description="แคมเปญลดราคาที่ยิมและเทรนเนอร์เข้าร่วม โค้ดส่วนลดจากพาร์ทเนอร์ และโฆษณาที่ต้องตรวจก่อนขึ้น" />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {!sw.ads && <p className="rounded-[10px] bg-yellow-soft px-4 py-2.5 text-[15px]">สวิตช์ “ดีล แคมเปญ และโฆษณา” ปิดอยู่ ลูกค้ายังไม่เห็นสิ่งที่ตั้งไว้ที่นี่ เปิดได้ที่ <Link href="/admin/settings" className="font-medium text-brand-ink underline">สวิตช์ฟีเจอร์</Link></p>}
-      <nav aria-label="ดีลและโฆษณา" className="flex gap-1 overflow-x-auto rounded-[12px] bg-surface-2 p-1">
+      {!sw.ads && <p className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">สวิตช์ “ดีล แคมเปญ และโฆษณา” ปิดอยู่ ลูกค้ายังไม่เห็นสิ่งที่ตั้งไว้ที่นี่ เปิดได้ที่ <Link href="/admin/settings" className="font-medium text-brand-ink underline">สวิตช์ฟีเจอร์</Link></p>}
+      <nav aria-label="ดีลและโฆษณา" className="flex gap-1 overflow-x-auto rounded-[14px] bg-surface-2 p-1">
         {TABS.map((x) => <Link key={x.key} href={x.key ? `/admin/promo?tab=${x.key}` : "/admin/promo"} aria-current={tab === x.key ? "page" : undefined} className={`flex-1 rounded-[9px] px-3 py-2 text-center text-sm whitespace-nowrap ${tab === x.key ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted"}`}>{x.label}</Link>)}
       </nav>
       {tab === "" && <Campaigns t={t} ps={ps} pName={pName} db={db} />}
@@ -130,7 +130,7 @@ async function Codes({ t, ps, db }: { t: string; ps: Ps; db: Db }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Label>ชื่อ<Input name="name" required maxLength={60} /></Label>
             <Label>ประเภท<Select name="kind"><option value="brand">แบรนด์</option><option value="bank">ธนาคาร/บัตร</option><option value="clinic">คลินิก</option><option value="other">อื่นๆ</option></Select></Label>
-            <Label>สี<Input name="color" type="color" defaultValue="#14345c" /></Label>
+            <Label>สี<Input name="color" type="color" defaultValue="#321574" /></Label>
           </div>
         </UploadForm>
       </Panel>

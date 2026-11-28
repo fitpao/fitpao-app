@@ -131,7 +131,7 @@ export function MealPlanBuilder({ clientId, defaultStart, initial, onsite = fals
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="grid gap-4 rounded-[10px] border border-line bg-surface p-4 md:grid-cols-2">
+      <section className="grid gap-4 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 md:grid-cols-2">
         <Label>
           ชื่อแผน
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="เช่น Cut สัปดาห์ที่ 3" />
@@ -210,7 +210,7 @@ export function MealPlanBuilder({ clientId, defaultStart, initial, onsite = fals
                 aria-selected={d.date === day.date}
                 onClick={() => setActive(d.date)}
                 className={`shrink-0 rounded-md px-3 py-1.5 text-sm ${
-                  d.date === day.date ? "bg-ink text-bg" : "border border-line bg-surface text-muted"
+                  d.date === day.date ? "bg-brand-fill text-on-brand" : "border border-line bg-surface text-muted"
                 }`}
               >
                 {formatThaiDate(d.date, "weekday")}
@@ -232,7 +232,7 @@ export function MealPlanBuilder({ clientId, defaultStart, initial, onsite = fals
             )}
           </div>
           {day.meals.map((m) => (
-            <div key={m.key} className="rounded-[10px] border border-line bg-surface p-3">
+            <div key={m.key} className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-3">
               <div className="flex gap-2">
                 <Select
                   value={m.slot}
@@ -294,7 +294,7 @@ export function MealPlanBuilder({ clientId, defaultStart, initial, onsite = fals
           </Button>
         </section>
 
-        <aside className="flex flex-col gap-3 rounded-[10px] border border-line bg-surface p-4 lg:sticky lg:top-6">
+        <aside className="flex flex-col gap-3 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 lg:sticky lg:top-6">
           <h2 className="font-semibold">รวมวันนี้เทียบเป้า</h2>
           <TargetBar label="พลังงาน" value={dayTotals.calories} target={targetKcal} unit="kcal" />
           <TargetBar label="โปรตีน" value={dayTotals.protein_g} target={num(targets.protein)} unit="g" />
@@ -303,7 +303,7 @@ export function MealPlanBuilder({ clientId, defaultStart, initial, onsite = fals
         </aside>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-3 rounded-[10px] border border-line bg-surface p-3">
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-3">
         <FormError message={error} />
         <Button type="button" onClick={submit} disabled={pending || !title.trim()}>
           {pending ? "กำลังบันทึก…" : "บันทึกและส่งให้ลูกค้า"}

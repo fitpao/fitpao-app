@@ -124,7 +124,7 @@ export default async function AdminUserPage({ params, searchParams }: { params: 
       </header>
       <AdminNotice ok={ok} error={error} />
       {user.suspended_at && (
-        <p className="rounded-[10px] bg-red-soft px-4 py-3 text-[15px]">
+        <p className="rounded-[16px] bg-red-soft px-4 py-3 text-[15px]">
           {erased ? `ลบข้อมูลส่วนตัวเมื่อ ${formatDateTime(user.erased_at!)}` : `ระงับเมื่อ ${formatDateTime(user.suspended_at)}${user.suspended_reason ? ` · ${user.suspended_reason}` : ""}`}
           {isTrainer && !erased && (clients.data ?? []).length > 0 && <> · ยังมีลูกค้า {(clients.data ?? []).length} คนผูกกับโค้ชคนนี้ {openCase ? <Link href={`/admin/cases/${openCase.id}`} className="font-medium underline">ย้ายลูกค้าที่แฟ้มคดี</Link> : "เปิดแฟ้มคดีด้านล่างเพื่อย้ายลูกค้าทั้งหมด"}</>}
         </p>

@@ -99,15 +99,15 @@ export default async function ClientWellnessPage({ searchParams }: { searchParam
       {kinds.length > 0 && (
         <>
           <nav aria-label="ประเภท" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-            <Link href="/client/wellness" className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium ${!kind ? "bg-ink text-surface" : "bg-surface-2"}`}>ทั้งหมด</Link>
-            {kinds.map((k) => <Link key={k} href={`/client/wellness?kind=${k}`} className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium ${kind === k ? "bg-ink text-surface" : "bg-surface-2"}`}>{KIND[k].label}</Link>)}
+            <Link href="/client/wellness" className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium ${!kind ? "bg-brand-fill text-on-brand" : "bg-surface-2"}`}>ทั้งหมด</Link>
+            {kinds.map((k) => <Link key={k} href={`/client/wellness?kind=${k}`} className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium ${kind === k ? "bg-brand-fill text-on-brand" : "bg-surface-2"}`}>{KIND[k].label}</Link>)}
           </nav>
           {kind && <p className="-mt-2 text-sm text-muted">{KIND[kind].blurb}</p>}
           {shown.length === 0 ? <EmptyState title="ยังไม่มีผู้ให้บริการในหมวดนี้" body="กำลังเพิ่มร้านที่ผ่านการตรวจใบอนุญาต" /> : (
             <ul className="grid gap-3 sm:grid-cols-2">
               {shown.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/client/wellness/${p.id}`} className="flex h-full flex-col gap-1 rounded-[14px] border border-line bg-surface p-4 hover:border-brand">
+                  <Link href={`/client/wellness/${p.id}`} className="flex h-full flex-col gap-1 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 hover:border-brand">
                     <span className="text-xs font-medium text-brand-ink">{KIND[p.kind].label}</span>
                     <span className="font-semibold">{p.name}</span>
                     {p.headline && <span className="text-sm text-muted">{p.headline}</span>}
@@ -141,7 +141,7 @@ export default async function ClientWellnessPage({ searchParams }: { searchParam
       {mine.some((b) => b.status !== "booked") && (
         <details className="text-sm">
           <summary className="cursor-pointer text-muted">ประวัติการนัด</summary>
-          <ul className="mt-2 divide-y divide-line rounded-[10px] border border-line">
+          <ul className="mt-2 divide-y divide-line rounded-[16px] border border-line">
             {mine.filter((b) => b.status !== "booked").map((b) => (
               <li key={b.id} className="flex flex-wrap gap-x-3 px-3 py-2"><span className="text-muted">{formatThaiDate(b.starts_at.slice(0, 10))}</span><span className="flex-1">{b.provider?.name} · {b.service}</span><span>{STATUS_TH[b.status]}</span></li>
             ))}

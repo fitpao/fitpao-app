@@ -35,9 +35,9 @@ export function AppShell({
 }) {
   return (
     <div className={`min-h-dvh md:grid md:grid-cols-[236px_minmax(0,1fr)] print:block ${skin}`}>
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-nav px-3 py-5 text-nav-fg md:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-nav bg-[radial-gradient(120%_40%_at_0%_100%,rgba(112,71,235,0.45)_0%,rgba(112,71,235,0)_70%)] px-3 py-5 text-nav-fg md:flex">
         <div className="px-3">
-          <Logo href={homeHref} white height={30} />
+          <Logo href={homeHref} white height={34} />
         </div>
         <SideNav items={items} />
         <div className="mt-auto flex items-center gap-3 border-t border-white/10 px-3 pt-4">
@@ -49,7 +49,7 @@ export function AppShell({
             </span>
           </Link>
           <form action={signOut}>
-            <button type="submit" className="rounded-md p-2 text-nav-muted hover:bg-white/5 hover:text-white" aria-label="ออกจากระบบ">
+            <button type="submit" className="grid size-10 place-items-center rounded-full text-nav-muted hover:bg-white/10 hover:text-white" aria-label="ออกจากระบบ">
               <LogOut size={18} />
             </button>
           </form>
@@ -58,7 +58,7 @@ export function AppShell({
 
       <div className="flex min-h-dvh min-w-0 flex-col">
         <PhoneTopBar hideAt={bareHome ? homeHref : undefined} homeHref={homeHref} items={items}
-          logo={<Logo href={homeHref} white />}
+          logo={<Logo href={homeHref} height={26} />}
           account={<Link href={accountHref} className="block rounded-full" aria-label="บัญชีของฉัน"><Avatar name={name} size={32} src={avatar} /></Link>} />
         {banner}
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-28 md:px-8 md:pt-8 md:pb-10">{children}</main>

@@ -33,8 +33,8 @@ function FieldView({ f, c }: { f: Field; c: Ctx }) {
     case "yesno":
       return (
         <table className="col-span-2 w-full border-collapse text-[0.95em]">
-          <thead><tr className="bg-[#eef2f8]"><th className="border border-[#0f1c2e]/30 px-2 py-1.5 text-left font-semibold">{f.label}</th><th className="w-12 border border-[#0f1c2e]/30 px-1 font-semibold">ใช่</th><th className="w-12 border border-[#0f1c2e]/30 px-1 font-semibold">ไม่ใช่</th><th className="w-[34%] border border-[#0f1c2e]/30 px-2 text-left font-semibold">รายละเอียด</th></tr></thead>
-          <tbody>{f.items.map((x) => <tr key={x}><td className="border border-[#0f1c2e]/30 px-2 py-1.5">{x}</td><td className="border border-[#0f1c2e]/30 text-center"><Box /></td><td className="border border-[#0f1c2e]/30 text-center"><Box /></td><td className="border border-[#0f1c2e]/30" /></tr>)}</tbody>
+          <thead><tr className="bg-[#f3effe]"><th className="border border-[#17172b]/30 px-2 py-1.5 text-left font-semibold">{f.label}</th><th className="w-12 border border-[#17172b]/30 px-1 font-semibold">ใช่</th><th className="w-12 border border-[#17172b]/30 px-1 font-semibold">ไม่ใช่</th><th className="w-[34%] border border-[#17172b]/30 px-2 text-left font-semibold">รายละเอียด</th></tr></thead>
+          <tbody>{f.items.map((x) => <tr key={x}><td className="border border-[#17172b]/30 px-2 py-1.5">{x}</td><td className="border border-[#17172b]/30 text-center"><Box /></td><td className="border border-[#17172b]/30 text-center"><Box /></td><td className="border border-[#17172b]/30" /></tr>)}</tbody>
         </table>
       );
     case "table":
@@ -42,13 +42,13 @@ function FieldView({ f, c }: { f: Field; c: Ctx }) {
         <div className="col-span-2 overflow-x-auto print:overflow-visible">
           <table className="w-full min-w-[480px] table-fixed border-collapse text-[0.92em] print:min-w-0">
             {f.widths && <colgroup>{f.widths.map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>}
-            <thead><tr className="bg-[#eef2f8]">{f.cols.map((h) => <th key={h} className="border border-[#0f1c2e]/30 px-1.5 py-1.5 text-left font-semibold">{h}</th>)}</tr></thead>
-            <tbody>{Array.from({ length: f.rows }, (_, i) => <tr key={i}>{f.cols.map((_, j) => <td key={j} className="h-9 border border-[#0f1c2e]/30 px-1.5">{j === 0 ? f.first?.[i] : null}</td>)}</tr>)}</tbody>
+            <thead><tr className="bg-[#f3effe]">{f.cols.map((h) => <th key={h} className="border border-[#17172b]/30 px-1.5 py-1.5 text-left font-semibold">{h}</th>)}</tr></thead>
+            <tbody>{Array.from({ length: f.rows }, (_, i) => <tr key={i}>{f.cols.map((_, j) => <td key={j} className="h-9 border border-[#17172b]/30 px-1.5">{j === 0 ? f.first?.[i] : null}</td>)}</tr>)}</tbody>
           </table>
         </div>
       );
     case "text":
-      return <p className={`col-span-2 whitespace-pre-line ${f.tone === "note" ? "rounded-lg bg-[#f1f5fa] px-3 py-2 text-[0.94em]" : f.tone === "warn" ? "rounded-r-lg border-l-4 border-[#ff5a2e] bg-[#fff4ee] px-3 py-2 text-[0.94em]" : ""}`}>{fillText(f.body, c)}</p>;
+      return <p className={`col-span-2 whitespace-pre-line ${f.tone === "note" ? "rounded-lg bg-[#f6f3ff] px-3 py-2 text-[0.94em]" : f.tone === "warn" ? "rounded-r-lg border-l-4 border-[#ff5a2e] bg-[#fff4ee] px-3 py-2 text-[0.94em]" : ""}`}>{fillText(f.body, c)}</p>;
     case "list":
       return <ol className="col-span-2 flex list-decimal flex-col gap-1.5 pl-6">{f.items.map((x) => <li key={x}>{fillText(x, c)}</li>)}</ol>;
     case "sign":
@@ -81,8 +81,8 @@ function FieldView({ f, c }: { f: Field; c: Ctx }) {
 
 export function Paper({ f, c }: { f: FormDef; c: Ctx }) {
   const copy = (k: number) => (
-    <div key={k} className={k > 0 ? "mt-8 border-t-2 border-dashed border-[#0f1c2e]/30 pt-8" : ""}>
-      <div className="mb-4 flex items-start justify-between gap-4 border-b-2 border-[#14345c] pb-3">
+    <div key={k} className={k > 0 ? "mt-8 border-t-2 border-dashed border-[#17172b]/30 pt-8" : ""}>
+      <div className="mb-4 flex items-start justify-between gap-4 border-b-2 border-[#321574] pb-3">
         <div className="min-w-0">
           <p className="font-display text-[1.05em] font-bold">{c.trainer}</p>
           <p className="text-[0.88em] text-[#55657a]">{c.cert}{c.phone ? ` · ${c.phone}` : ""}</p>
@@ -93,12 +93,12 @@ export function Paper({ f, c }: { f: FormDef; c: Ctx }) {
       <div className="flex flex-col gap-5">
         {f.sections.map((s, i) => (
           <section key={i} className="break-inside-avoid-page">
-            {s.title && <h3 className="mb-2.5 rounded-md bg-[#14345c] px-2.5 py-1 font-semibold text-white">{s.title}</h3>}
+            {s.title && <h3 className="mb-2.5 rounded-md bg-[#321574] px-2.5 py-1 font-semibold text-white">{s.title}</h3>}
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">{s.fields.map((x, j) => <FieldView key={j} f={x} c={c} />)}</div>
           </section>
         ))}
       </div>
-      <p className="mt-6 text-right text-[0.75em] text-[#8593a6]">สร้างด้วยเครื่องมือเทรนเนอร์ ฟิตเป้า · {c.date}</p>
+      <p className="mt-6 text-right text-[0.75em] text-[#8a84a3]">สร้างด้วยเครื่องมือเทรนเนอร์ ฟิตเป้า · {c.date}</p>
     </div>
   );
   return (

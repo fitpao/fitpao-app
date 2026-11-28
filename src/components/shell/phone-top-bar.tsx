@@ -17,7 +17,7 @@ function sectionOf(items: NavItem[], path: string) {
 }
 
 /**
- * The phone's top bar on navy (V7, README 6.51–6.53). On the role's home: the logo and the account.
+ * The phone's top bar: plain white with the FitPao wordmark (FitPao 6.62; was navy in 6.51–6.61). On the role's home: the logo and the account.
  * On every other page: a back arrow, the logo and the page's own name (its heading; the menu it sits under while
  * the page is still loading), then the account. The arrow goes back to where the page was opened from, else up to that menu, else home.
  * Hidden on a page that draws its own header (the client home).
@@ -46,12 +46,12 @@ export function PhoneTopBar({ hideAt, homeHref, items, logo, account }: { hideAt
   // a page that is itself a menu item takes the menu's name (a heading there can be a person or a level); others their heading
   const name = (sec?.href === path && sec.label) || (title?.path === path && title.text) || sec?.label || "";
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-1 bg-nav px-2 text-white shadow-[0_2px_10px_rgba(12,32,56,0.18)] md:hidden">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-line/70 bg-surface/95 px-2 text-ink backdrop-blur-md md:hidden">
       {home ? <span className="pl-2">{logo}</span> : (
         <>
-          <BackArrow fallback={up} light />
-          <span className="shrink-0 [&_svg]:!h-[22px] [&_svg]:!w-auto">{logo}</span>
-          {name && <span aria-hidden className="mx-2 h-5 w-px shrink-0 bg-white/35" />}
+          <BackArrow fallback={up} />
+          <span className="shrink-0 [&_img]:!h-[20px] [&_img]:!w-auto">{logo}</span>
+          {name && <span aria-hidden className="mx-2 h-5 w-px shrink-0 bg-line" />}
           {name && <span className="min-w-0 truncate font-display text-[17px] font-semibold">{name}</span>}
         </>
       )}

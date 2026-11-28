@@ -90,7 +90,7 @@ export default async function AdminWellnessEdit({ params, searchParams }: { para
             <p className="mt-1 text-xs text-muted">{W_KINDS.map((x) => `${KIND[x].label}: ${KIND_VENUES[x].map((v) => VENUE[v]).join("/")}`).join(" · ")}</p>
           </fieldset>
 
-          <fieldset className="grid gap-3 rounded-[10px] border border-line p-3 sm:col-span-2 sm:grid-cols-2">
+          <fieldset className="grid gap-3 rounded-[16px] border border-line p-3 sm:col-span-2 sm:grid-cols-2">
             <legend className="px-1 text-sm font-medium">{k.licence}{k.licenceRequired ? "" : " (ไม่บังคับ)"}</legend>
             <Label>เลขที่<Input name="licence_no" maxLength={60} defaultValue={p.licence_no ?? ""} /></Label>
             <Label>หมดอายุ<Input name="licence_expires" type="date" defaultValue={p.licence_expires ?? ""} /></Label>

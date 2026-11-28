@@ -11,7 +11,7 @@ export function BuyFirst({ coach, what, expired = false }: { coach: string | nul
   const name = coach?.split(" ")[0] || "โค้ช";
   return (
     <section aria-label={expired ? "ต่ออายุแพ็กเกจ" : "เลือกแพ็กเกจก่อนเริ่ม"} className="flex flex-col items-center gap-3 rounded-[20px] border border-line bg-surface px-5 py-7 text-center shadow-[var(--shadow-card)]">
-      <span className="grid size-20 place-items-center rounded-full bg-[linear-gradient(150deg,#fff1ea,#ffd6c4)]"><Icon3D name="package" size={58} /></span>
+      <span className="grid size-20 place-items-center rounded-full bg-[linear-gradient(150deg,#f6f2ff,#e2d8ff)]"><Icon3D name="package" size={58} /></span>
       <h2 className="text-xl font-bold">{expired ? "แพ็กเกจหมดแล้ว ต่ออายุเพื่อเทรนต่อ" : "เลือกแพ็กเกจก่อนเริ่มเทรนกับโค้ช"}</h2>
       <p className="max-w-md text-[15px] text-muted">
         {expired

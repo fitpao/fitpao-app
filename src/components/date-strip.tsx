@@ -42,7 +42,7 @@ export function DateStrip({
                 href={`${basePath}?date=${d}`}
                 aria-current={isSel ? "date" : undefined}
                 className={`flex flex-col items-center rounded-md py-1.5 transition-colors ${
-                  isSel ? "bg-ink text-bg" : "hover:bg-surface"
+                  isSel ? "bg-brand-fill text-on-brand shadow-[0_8px_16px_-10px_rgba(112,71,235,0.9)]" : "hover:bg-surface"
                 }`}
               >
                 <span className={`text-[11px] ${isSel ? "opacity-80" : d === today ? "font-semibold text-brand-ink" : "text-muted"}`}>

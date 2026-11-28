@@ -17,7 +17,7 @@ import { formatDateTime } from "@/lib/dates";
 
 export const metadata = { title: "ภาพ AI" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CHECKER = "bg-[conic-gradient(#eef2f8_25%,#fff_0_50%,#eef2f8_0_75%,#fff_0)] bg-[length:20px_20px]";
+const CHECKER = "bg-[conic-gradient(#f3effe_25%,#fff_0_50%,#f3effe_0_75%,#fff_0)] bg-[length:20px_20px]";
 
 /** one picture: preview it as it would look in the app, then approve, reject, put it in a place, or edit it again */
 export default async function AiImagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
@@ -71,7 +71,7 @@ export default async function AiImagePage({ params, searchParams }: { params: Pr
                 <div className="flex flex-col gap-1.5">
                   <span className="text-xs text-muted">การ์ดบริการหน้าแรก</span>
                   <div className="flex w-32 flex-col items-center gap-1 rounded-[20px] border border-line bg-surface px-1.5 pt-3 pb-2.5 text-center shadow-[var(--shadow-card)]">
-                    <span className="grid size-[52px] place-items-center rounded-full bg-[linear-gradient(150deg,#fff1ea,#ffd6c4)]"><img src={src} alt="" className="size-[38px] object-contain" /></span>
+                    <span className="grid size-[52px] place-items-center rounded-full bg-[linear-gradient(150deg,#f6f2ff,#e2d8ff)]"><img src={src} alt="" className="size-[38px] object-contain" /></span>
                     <span className="font-display text-[15px] leading-tight font-bold text-brand-ink">เทรนออนไลน์</span>
                     <span className="text-[12.5px] font-semibold">วันนี้ทำแล้ว 1/3</span>
                   </div>
@@ -88,7 +88,7 @@ export default async function AiImagePage({ params, searchParams }: { params: Pr
                   <span className="text-xs text-muted">บนพื้นกรม และพื้นขาว</span>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="hero grid h-28 place-items-center rounded-[14px]"><img src={src} alt="" className="max-h-20 object-contain" /></div>
-                    <div className="grid h-28 place-items-center rounded-[14px] border border-line bg-surface"><img src={src} alt="" className="max-h-20 object-contain" /></div>
+                    <div className="grid h-28 place-items-center rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)]"><img src={src} alt="" className="max-h-20 object-contain" /></div>
                   </div>
                 </div>
               </div>

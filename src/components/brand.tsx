@@ -1,52 +1,63 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ICON, MARK, WORDMARK, type BrandIcon } from "@/lib/brand-assets";
+import { ICON, LOGO, type BrandIcon } from "@/lib/brand-assets";
 
-/** ฟิตเป้า (fitpao) — ชื่อ สโลแกน และสีหลักตาม CI */
-export const BRAND = { th: "ฟิตเป้า", en: "fitpao", tagline: "ฟิตตรงเป้า ก้าวไปด้วยกัน", orange: "#FF5A36", navy: "#14345C" } as const;
+/**
+ * FitPao (ฟิตเป้า) — names, tagline and the main CI colours (FitPao 6.62, handoff 6.61 tokens.json).
+ * `orange` / `navy` are the 6.61 colours, kept only so nothing that may still read them breaks; use purple / deepPurple / lime.
+ */
+export const BRAND = {
+  th: "ฟิตเป้า",
+  en: "fitpao",
+  name: "FitPao",
+  tagline: "ฟิตตรงเป้า ก้าวไปด้วยกัน",
+  taglineEn: "TRAIN • EAT • PROGRESS • COACH",
+  purple: "#7047EB",
+  deepPurple: "#321574",
+  lime: "#C7F36B",
+  midnight: "#17172B",
+  orange: "#FF5A36",
+  navy: "#14345C",
+} as const;
 
-/** วงแหวนกรมท่า + ลูกศร + จุดส้ม ในกรอบ 208 หน่วย; ไล่เฉดแบบ soft 3D เว้นแต่ส่ง `mono` (สีเดียวบนพื้นเข้ม) */
-function MarkShapes({ id, mono }: { id: string; mono?: string }) {
-  const navy = mono ?? `url(#${id}n)`;
+/**
+ * The symbol alone: the "o" of the approved FitPao wordmark (purple ring, lime quarter, purple core). A raster cut from the
+ * approved wordmark (public/brand/fitpao-mark.webp) until the vector master is signed off — not a redrawn vector.
+ * `id` is accepted for the old SVG version's callers and no longer needed.
+ */
+export function Mark({ size = 32, className = "", white = false }: { size?: number; className?: string; id?: string; white?: boolean }) {
   return (
-    <>
-      {!mono && (
-        <defs>
-          <linearGradient id={`${id}n`} x1="20" y1="8" x2="190" y2="206" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#2B5A90" />
-            <stop offset=".5" stopColor={BRAND.navy} />
-            <stop offset="1" stopColor="#0D2643" />
-          </linearGradient>
-          <radialGradient id={`${id}d`} cx=".36" cy=".3" r=".8">
-            <stop offset="0" stopColor="#FFA184" />
-            <stop offset=".5" stopColor={BRAND.orange} />
-            <stop offset="1" stopColor="#DC3F1B" />
-          </radialGradient>
-        </defs>
-      )}
-      <path d={MARK.ring} fill="none" stroke={navy} strokeWidth={MARK.ringWidth} strokeLinecap="round" />
-      <path d={MARK.arrow} fill="none" stroke={navy} strokeWidth={MARK.arrowWidth} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={MARK.c[0]} cy={MARK.c[1]} r={MARK.dot} fill={mono ? BRAND.orange : `url(#${id}d)`} />
-    </>
+    <Image
+      src={white ? LOGO.markWhite : LOGO.mark}
+      alt=""
+      aria-hidden
+      width={size}
+      height={size}
+      unoptimized
+      draggable={false}
+      className={`shrink-0 select-none ${className}`}
+    />
   );
 }
 
-/** สัญลักษณ์อย่างเดียว (ใช้แทนไอคอน "เป้าหมาย" ได้) · id: ใส่เมื่อมีหลายอันขนาดเดียวกันในหน้า และบางอันถูกซ่อน (gradient อ้าง id) */
-export function Mark({ size = 32, className = "", id }: { size?: number; className?: string; id?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 208 208" className={className} aria-hidden>
-      <MarkShapes id={id ?? `fpm${size}`} />
-    </svg>
-  );
-}
-
-/** โลโก้แนวนอน: สัญลักษณ์ + "fitpao"; `white` สำหรับพื้นกรมท่า (the V5 "FitPao" logo was taken back out in 6.60) */
+/**
+ * The approved FitPao wordmark: italic "FitPao", the "o" a target ring with its upper right in lime.
+ * Gradient purple on light backgrounds; `white` = the reverse (white letters and ring, lime and core kept), drawn from the
+ * same approved raster, for the Deep Purple sidebar and purple bands.
+ */
 export function Wordmark({ height = 30, white, className = "" }: { height?: number; white?: boolean; className?: string }) {
   return (
-    <svg height={height} width={Math.round((height * WORDMARK.width) / 208)} viewBox={`0 0 ${WORDMARK.width} 208`} role="img" aria-label={`${BRAND.th} (${BRAND.en})`} className={className}>
-      <MarkShapes id={`fpw${height}`} mono={white ? "#FFFFFF" : undefined} />
-      <path d={WORDMARK.d} fill={white ? "#FFFFFF" : BRAND.navy} />
-    </svg>
+    <Image
+      src={white ? LOGO.wordmarkWhite : LOGO.wordmark}
+      alt={`${BRAND.name} ${BRAND.th}`}
+      width={Math.round(height * LOGO.ratio)}
+      height={height}
+      unoptimized
+      priority
+      draggable={false}
+      className={`block select-none ${className}`}
+      style={{ height, width: Math.round(height * LOGO.ratio) }}
+    />
   );
 }
 
@@ -58,14 +69,22 @@ export function Logo({ href = "/", height = 28, white }: { href?: string; height
   );
 }
 
-/** โลโก้เต็มตามชีต CI: โลโก้ ชื่อไทย สโลแกน */
-/** white: the reverse lockup for a navy band (the sign-in pages, README 6.51) */
+/**
+ * The full lockup for sign-in and marketing: the wordmark, TRAIN • EAT • PROGRESS • COACH and the swoosh (approved art),
+ * then the Thai name and tagline as live text. `height` = the wordmark's height; `white` = on a purple band.
+ */
 export function BrandLockup({ height = 56, href, white = false }: { height?: number; href?: string; white?: boolean }) {
+  const w = Math.round(height * LOGO.lockupRatioToWordmark);
   const body = (
     <>
-      <Wordmark height={height} white={white} />
-      <span className={`mt-2 block font-display text-[28px] leading-tight font-bold ${white ? "text-white" : "text-ink"}`}>{BRAND.th}</span>
-      <span className={`block font-display text-[15px] font-medium ${white ? "text-white/85" : "text-ink/85"}`}>{BRAND.tagline}</span>
+      {white ? (
+        <Wordmark height={height} white />
+      ) : (
+        <Image src={LOGO.lockup} alt={`${BRAND.name} ${BRAND.th} — ${BRAND.taglineEn}`} width={w} height={Math.round(w / LOGO.lockupRatio)} unoptimized priority draggable={false} className="block h-auto max-w-full select-none" style={{ width: w }} />
+      )}
+      <span className={`mt-3 block font-display text-[15px] font-medium ${white ? "text-white/85" : "text-muted"}`}>
+        {BRAND.th} · {BRAND.tagline}
+      </span>
     </>
   );
   const cls = "mx-auto flex flex-col items-center text-center";
@@ -78,7 +97,10 @@ export function BrandLockup({ height = 56, href, white = false }: { height?: num
   );
 }
 
-/** ไอคอน 3D จากชีต CI (ตกแต่ง: ข้อความข้าง ๆ บอกความหมายอยู่แล้ว) */
+/**
+ * A Premium Soft 3D icon (decoration: the words next to it say what it is). Each picture is its own light lavender tile
+ * (handoff 6.61): on its own it gets rounded corners and a soft shadow; inside an `.icon-tile` it fills the tile.
+ */
 export function Icon3D({ name, size = 40, className = "" }: { name: BrandIcon; size?: number; className?: string }) {
   return (
     <Image
@@ -88,10 +110,9 @@ export function Icon3D({ name, size = 40, className = "" }: { name: BrandIcon; s
       height={size}
       unoptimized
       draggable={false}
-      className={`select-none drop-shadow-[0_3px_4px_rgba(20,52,92,0.18)] ${className}`}
+      className={`fp-3d select-none ${className}`}
     />
   );
 }
 
 export type { BrandIcon };
-

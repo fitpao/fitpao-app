@@ -10,7 +10,7 @@ export function ForgotPasswordForm({ initialError }: { initialError?: string }) 
   const [state, action] = useActionState(requestPasswordReset, initialError ? { error: initialError } : undefined);
   if (state?.message) {
     return (
-      <div role="status" className="rounded-[10px] border border-line bg-surface p-5">
+      <div role="status" className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-5">
         <h2 className="text-lg font-semibold">เช็คอีเมลของคุณ</h2>
         <p className="mt-2 text-[15px] text-muted">{state.message}</p>
         <p className="mt-2 text-sm text-muted">ไม่เห็นอีเมล ลองดูในโฟลเดอร์สแปม หรือขอใหม่ได้หลังผ่านไป 1 นาที</p>
@@ -25,7 +25,7 @@ export function ForgotPasswordForm({ initialError }: { initialError?: string }) 
       </Label>
       <Captcha resetKey={state} />
       <FormError message={state?.error} />
-      <SubmitButton size="lg" pendingText="กำลังส่ง…">ส่งลิงก์ตั้งรหัสใหม่</SubmitButton>
+      <SubmitButton variant="key" size="lg" pendingText="กำลังส่ง…">ส่งลิงก์ตั้งรหัสใหม่</SubmitButton>
     </form>
   );
 }
@@ -43,7 +43,7 @@ export function NewPasswordForm() {
         <Input name="confirm" type="password" autoComplete="new-password" minLength={8} maxLength={72} required />
       </Label>
       <FormError message={state?.error} />
-      <SubmitButton size="lg" pendingText="กำลังบันทึก…">บันทึกรหัสผ่านใหม่</SubmitButton>
+      <SubmitButton variant="key" size="lg" pendingText="กำลังบันทึก…">บันทึกรหัสผ่านใหม่</SubmitButton>
     </form>
   );
 }

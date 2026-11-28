@@ -14,7 +14,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   const { done } = await searchParams;
   if (done) {
     return (
-      <div role="status" className="flex flex-col gap-4 rounded-[10px] border border-line bg-surface p-5">
+      <div role="status" className="flex flex-col gap-4 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-5">
         <CheckCircle2 size={28} className="text-green" aria-hidden />
         <div>
           <h1 className="text-lg font-semibold">เปลี่ยนรหัสผ่านแล้ว</h1>
@@ -26,7 +26,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   }
   return (
     <>
-      <h1 className="mb-2 text-2xl font-semibold">ตั้งรหัสผ่านใหม่</h1>
+      <h1 className="mb-2 text-center text-[28px] font-semibold">ตั้งรหัสผ่านใหม่</h1>
       <p className="mb-6 text-[15px] text-muted">สำหรับบัญชี {profile.full_name || "ของคุณ"}</p>
       <NewPasswordForm />
     </>

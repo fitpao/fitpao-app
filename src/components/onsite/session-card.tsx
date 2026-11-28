@@ -22,7 +22,7 @@ export function SessionCard({ s, as, now, health }: { s: SessionRow; as: "client
   const other = as === "trainer" ? s.client?.full_name : s.trainer?.full_name;
   const mayDispute = !s.disputed_at && canDispute(s.reported_at, now) && ((as === "client" && s.status === "no_show_client") || (as === "trainer" && s.status === "no_show_trainer"));
   return (
-    <article className="flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-3">
+    <article className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 font-semibold"><CalendarClock size={16} aria-hidden />{when(s.starts_at)}</span>
         <Badge tone={tone[s.status]}>{STATUS_LABEL[s.status]}</Badge>

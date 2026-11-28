@@ -39,7 +39,7 @@ export async function HomeDeals({ clientId }: { clientId: string }) {
         <div className="px-4 md:px-0">
           <Link href="/client/deals" aria-label={`สปอนเซอร์ ${sponsor.partner!.name} · ${voucherTitle(sponsor.v)}`}
             className="relative flex min-h-[176px] overflow-hidden rounded-[20px] p-4 text-white md:min-h-[200px] md:p-5"
-            style={{ backgroundColor: "#011b3a", backgroundImage: "linear-gradient(90deg, #011b3a 0%, rgba(1,27,58,0.92) 40%, rgba(1,27,58,0) 70%), url('/brand/v5/sponsor-bottle.webp')", backgroundRepeat: "no-repeat", backgroundSize: "100% 100%, auto 100%", backgroundPosition: "0 0, right center" }}>
+            style={{ backgroundColor: "#24114e", backgroundImage: "linear-gradient(90deg, #24114e 0%, rgba(36,17,78,0.92) 40%, rgba(36,17,78,0) 70%), url('/brand/v5/sponsor-bottle.webp')", backgroundRepeat: "no-repeat", backgroundSize: "100% 100%, auto 100%", backgroundPosition: "0 0, right center" }}>
             <span className="relative flex max-w-[62%] flex-col items-start gap-2">
               <span className="flex items-center gap-1.5 text-[12px]"><span className="rounded-full bg-brand px-2 py-0.5 font-semibold text-on-brand">โฆษณา</span><span className="text-white/85">สปอนเซอร์</span></span>
               <span className="rounded-md bg-white/90 px-2 py-0.5 text-[12px] font-semibold text-navy">{sponsor.partner!.name}</span>

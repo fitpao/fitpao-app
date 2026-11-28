@@ -152,8 +152,8 @@ export function ChatWindow({
     <div
       className={
         fill
-          ? "flex h-full min-h-0 flex-col overflow-hidden bg-surface md:rounded-[10px] md:border md:border-line"
-          : "flex h-[calc(100dvh-12.5rem)] min-h-[420px] flex-col overflow-hidden rounded-[10px] border border-line bg-surface md:h-[calc(100dvh-10rem)]"
+          ? "flex h-full min-h-0 flex-col overflow-hidden bg-surface md:rounded-[16px] md:border md:border-line"
+          : "flex h-[calc(100dvh-12.5rem)] min-h-[420px] flex-col overflow-hidden rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] md:h-[calc(100dvh-10rem)]"
       }
     >
       <div className="flex-1 overflow-y-auto bg-chat px-3 py-4 md:px-5" aria-live="polite">
@@ -168,7 +168,7 @@ export function ChatWindow({
             return (
               <li key={m.id} className="flex flex-col">
                 {newDay && (
-                  <span className="my-3 self-center rounded-full bg-[#e4e7ec] px-3 py-0.5 text-xs text-ink/75">
+                  <span className="my-3 self-center rounded-full bg-[#ebe6f7] px-3 py-0.5 text-xs text-ink/75">
                     {formatThaiDate(day, "long")}
                   </span>
                 )}
@@ -177,16 +177,16 @@ export function ChatWindow({
                     <a href={imageUrls[m.image_path]} target="_blank" rel="noreferrer" className="block">
                       {imageUrls[m.image_path] ? (
                         // eslint-disable-next-line @next/next/no-img-element -- signed URL
-                        <img src={imageUrls[m.image_path]} alt="รูปที่ส่งในแชท" className="max-h-72 rounded-[12px] object-cover" />
+                        <img src={imageUrls[m.image_path]} alt="รูปที่ส่งในแชท" className="max-h-72 rounded-[14px] object-cover" />
                       ) : (
-                        <span className="block h-40 w-56 animate-pulse rounded-[12px] bg-surface-2" />
+                        <span className="block h-40 w-56 animate-pulse rounded-[14px] bg-surface-2" />
                       )}
                     </a>
                   )}
                   {m.body && (
                     <p
                       className={`rounded-[16px] px-3.5 py-2 text-[15px] leading-relaxed break-words whitespace-pre-wrap ${
-                        mine ? "rounded-br-[4px] bg-chat-mine text-ink" : "rounded-bl-[4px] bg-surface text-ink shadow-[0_1px_2px_rgba(20,52,92,0.08)]"
+                        mine ? "rounded-br-[4px] bg-chat-mine text-ink" : "rounded-bl-[4px] bg-surface text-ink shadow-[0_1px_2px_rgba(50,21,116,0.08)]"
                       }`}
                     >
                       {splitLinks(m.body).map((part, k) =>
@@ -201,7 +201,7 @@ export function ChatWindow({
                     </p>
                   )}
                   {(m.report_id || (m.renew_invite && viewer?.role === "client")) && (
-                    <div className="flex w-72 max-w-full flex-col overflow-hidden rounded-[14px] border border-line bg-surface">
+                    <div className="flex w-72 max-w-full flex-col overflow-hidden rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)]">
                       {m.report_id && (
                         <Link
                           href={viewer?.role === "trainer" ? `/trainer/clients/${viewer.clientId}/report` : `/client/reports/${m.report_id}`}

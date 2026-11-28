@@ -59,7 +59,7 @@ export default async function TrainerOnsitePage({ searchParams }: { searchParams
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">นัดที่กำลังจะถึง</h2>
-        {upcoming.length === 0 ? <p className="rounded-[12px] border border-line bg-surface p-4 text-[15px] text-muted">ยังไม่มีนัด</p> : upcoming.map((s) => <SessionCard key={s.id} s={s} as="trainer" now={now} health={s.status === "booked" ? healthOf(s.client_id) : undefined} />)}
+        {upcoming.length === 0 ? <p className="rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 text-[15px] text-muted">ยังไม่มีนัด</p> : upcoming.map((s) => <SessionCard key={s.id} s={s} as="trainer" now={now} health={s.status === "booked" ? healthOf(s.client_id) : undefined} />)}
       </section>
 
       <Panel>

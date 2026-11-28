@@ -37,13 +37,13 @@ export function PrepList({ sessionId, items, done: initial }: { sessionId: strin
             <li key={label}>
               <button type="button" aria-pressed={on} onClick={() => toggle(label)} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-left text-sm transition-colors ${on ? "bg-white font-semibold text-green" : "border border-white/40 text-white"}`}>
                 {on ? <Check size={15} strokeWidth={3} aria-hidden /> : <span className="size-[15px] shrink-0 rounded-full border border-white/60" aria-hidden />} {label}
-                {extra && !on && <Pin size={13} className="text-[#ffb39f]" aria-label="เทรนเนอร์ฝาก" />}
+                {extra && !on && <Pin size={13} className="text-lime" aria-label="เทรนเนอร์ฝาก" />}
               </button>
             </li>
           );
         })}
       </ul>
-      {err && <p role="alert" className="mt-2 text-xs text-[#ffd2c6]">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-xs text-[#ffc9d4]">{err}</p>}
     </div>
   );
 }

@@ -74,12 +74,12 @@ export default async function ClientAccountPage() {
             </Link>
             {coach && (
               <Link href="/client/chat" className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-sm hover:bg-white/20">
-                <MessageCircle size={14} className="text-[#ffb39f]" aria-hidden /> โค้ช{coach.trainer.full_name}
+                <MessageCircle size={14} className="text-lime" aria-hidden /> โค้ช{coach.trainer.full_name}
               </Link>
             )}
           </div>
           <details className="mt-3 border-t border-white/15 pt-3">
-            <summary className="cursor-pointer text-sm font-medium text-[#ffb39f]">แก้ไขโปรไฟล์</summary>
+            <summary className="cursor-pointer text-sm font-medium text-lime">แก้ไขโปรไฟล์</summary>
             <div className="mt-3 rounded-[16px] bg-surface p-4 text-ink"><ProfileForm name={me.full_name} phone={me.phone} /></div>
           </details>
         </div>
@@ -87,7 +87,7 @@ export default async function ClientAccountPage() {
 
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
         <Link href="/client/billing" className="hero flex min-w-44 snap-start flex-col justify-between gap-6 rounded-[16px] p-4">
-          <span className="grid size-10 place-items-center rounded-full bg-white/15"><Crown size={20} className="text-[#ffb59f]" aria-hidden /></span>
+          <span className="grid size-10 place-items-center rounded-full bg-white/15"><Crown size={20} className="text-lime" aria-hidden /></span>
           <span>
             <span className="block font-semibold">{member.current?.package.name ?? "เลือกแพ็กเกจ"}</span>
             <span className="block text-sm text-white/85">{member.current && member.until ? `ใช้ได้ถึง ${formatThaiDate(toLocalISODate(member.until), "short")} · เหลือ ${member.daysLeft} วัน` : "เริ่มเทรนกับโค้ช"}</span>
