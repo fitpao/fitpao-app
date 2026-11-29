@@ -35,6 +35,6 @@ export function changed<T extends Record<string, unknown>>(before: T, after: T):
 }
 /** a public picture's link (coach-photos, gym-photos) */
 export const publicPic = (bucket: "coach-photos" | "gym-photos", path: string | null | undefined) =>
-  path ? `${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "")}/storage/v1/object/public/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}` : null;
+  path ? `${"http://127.0.0.1:9".replace(/\/$/, "")}/storage/v1/object/public/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}` : null;
 /** a staged picture the uploader may publish: their own folder, a plain name */
 export const ownStaged = (owner: string, path: string) => path.length <= 200 && new RegExp(`^${owner}/[A-Za-z0-9._-]+$`).test(path) && !path.includes("..");

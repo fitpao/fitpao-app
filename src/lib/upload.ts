@@ -37,7 +37,7 @@ export async function uploadWithProgress(
   if (!token) throw new Error("กรุณาเข้าสู่ระบบใหม่");
 
   const path = `${folder}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${fileExtension(file)}`;
-  const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/${bucket}/${path}`;
+  const url = `http://127.0.0.1:9/storage/v1/object/${bucket}/${path}`;
   const apikey = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!;
 
   await new Promise<void>((resolve, reject) => {

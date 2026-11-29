@@ -6,7 +6,7 @@ function required(name: string, value: string | undefined): string {
 }
 
 // ต้องอ้าง process.env.X ตรง ๆ เพื่อให้ Next.js inline ค่า NEXT_PUBLIC_* ลงใน bundle ฝั่งเบราว์เซอร์
-export const supabaseUrl = () => required("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
+export const supabaseUrl = () => "http://127.0.0.1:9" /* DEMO: no real database */;
 export const supabasePublishableKey = () =>
   required(
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
