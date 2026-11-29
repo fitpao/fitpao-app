@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/actions/auth";
+import { AccountLink } from "./account-link";
 import { Logo } from "@/components/brand";
 import { Avatar } from "@/components/ui/misc";
 import { BottomNav, SideNav, type NavItem } from "./nav";
@@ -69,7 +70,7 @@ export function AppShell({
                   </button>
                 </form>
               )}
-              <Link href={accountHref} className="block rounded-full" aria-label="บัญชีของฉัน"><Avatar name={name} size={32} src={avatar} /></Link>
+              <AccountLink href={accountHref}><Avatar name={name} size={32} src={avatar} /></AccountLink>
             </div>
           } />
         {banner}
