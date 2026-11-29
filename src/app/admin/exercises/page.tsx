@@ -15,13 +15,19 @@ export default async function ExercisesPage({ searchParams }: { searchParams: Pr
   const { db } = await requireAdmin();
   const sp = await searchParams;
   const [{ data, error }, { count: builtins }] = await Promise.all([
-    db.from("exercise_library").select("id, name, status, uses, created_at, by:profiles!exercise_library_added_by_fkey(full_name), into:exercise_library!exercise_library_merged_into_fkey(name)")
+    // merged_into is resolved below: a self-embed (exercise_library → exercise_library) makes PostgREST reject the query
+    db.from("exercise_library").select("id, name, status, uses, created_at, merged_into, by:profiles!exercise_library_added_by_fkey(full_name)")
       .neq("status", "builtin").order("created_at", { ascending: false }).limit(500),
     db.from("exercise_library").select("id", { count: "exact", head: true }).eq("status", "builtin"),
   ]);
-  const rows = ((data ?? []) as unknown as { id: string; name: string; status: "new" | "ok" | "hidden"; uses: number; created_at: string; by: unknown; into: unknown }[])
+  const all = ((await db.from("exercise_library").select("id, name, status").order("name").limit(5000)).data ?? []) as { id: string; name: string; status: string }[];
+  const nameOf = new Map(all.map((r) => [r.id, r.name]));
+  const rows = ((data ?? []) as unknown as { id: string; name: string; status: "new" | "ok" | "hidden"; uses: number; created_at: string; merged_into: string | null; by: unknown }[])
+    .map((r) => ({ ...r, into: r.merged_into && nameOf.has(r.merged_into) ? { name: nameOf.get(r.merged_into)! } : null }))
     .sort((a, b) => (a.status === "new" ? 0 : 1) - (b.status === "new" ? 0 : 1));
-  const names = [...(await db.from("exercise_library").select("name").neq("status", "hidden").order("name").limit(5000)).data ?? []].map((r) => r.name as string);
+  const names = all.filter((r) => r.status !== "hidden").map((r) => r.name);
+  // only a missing table means the migration wasn't run; anything else is shown as it is
+  const missing = !!error && (error.code === "42P01" || error.code === "PGRST205");
   const form = (id: string, action: string, children: React.ReactNode, cls = "") => (
     <form action={adminExercise} className={cls}><input type="hidden" name="id" value={id} /><input type="hidden" name="action" value={action} />{children}</form>
   );
@@ -29,7 +35,8 @@ export default async function ExercisesPage({ searchParams }: { searchParams: Pr
     <div className="flex flex-col gap-5">
       <PageHeader title="คลังท่าฝึก" description="ท่าที่เทรนเนอร์พิมพ์เพิ่มตอนจัดโปรแกรม ทุกคนเลือกใช้ได้ทันที ตรวจชื่อ แก้ชื่อ รวมท่าที่ซ้ำ หรือซ่อน โปรแกรมที่บันทึกไปแล้วยังใช้ชื่อเดิม" />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {error && <p className="rounded-md bg-yellow-soft px-4 py-3 text-sm">ยังไม่ได้รัน migration 20261127000000_exercise_library.sql (ตอนนี้ใช้รายการท่าที่มากับระบบ)</p>}
+      {missing && <p className="rounded-md bg-yellow-soft px-4 py-3 text-sm">ยังไม่ได้รัน migration 20261127000000_exercise_library.sql (ตอนนี้ใช้รายการท่าที่มากับระบบ)</p>}
+      {error && !missing && <p role="alert" className="rounded-md bg-red-soft px-4 py-3 text-sm text-red">โหลดรายการท่าไม่สำเร็จ: {error.message}</p>}
       <div className="grid grid-cols-3 gap-3">
         {([["ท่าที่มากับระบบ", builtins ?? 0], ["เทรนเนอร์เพิ่ม", rows.filter((r) => r.status !== "hidden").length], ["รอตรวจ", rows.filter((r) => r.status === "new").length]] as const).map(([k, v]) => (
           <Panel key={k} className="p-4"><p className="text-sm text-muted">{k}</p><p className="num text-2xl font-bold">{v}</p></Panel>
