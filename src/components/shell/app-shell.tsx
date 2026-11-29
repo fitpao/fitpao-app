@@ -59,7 +59,19 @@ export function AppShell({
       <div className="flex min-h-dvh min-w-0 flex-col">
         <PhoneTopBar hideAt={bareHome ? homeHref : undefined} homeHref={homeHref} items={items}
           logo={<Logo href={homeHref} height={26} />}
-          account={<Link href={accountHref} className="block rounded-full" aria-label="บัญชีของฉัน"><Avatar name={name} size={32} src={avatar} /></Link>} />
+          account={
+            <div className="flex items-center gap-1">
+              {/* admin, gym and provider have no account page with a sign-out button, so the phone bar carries it (6.62) */}
+              {!accountHref.endsWith("/account") && (
+                <form action={signOut}>
+                  <button type="submit" className="grid size-11 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink" aria-label="ออกจากระบบ">
+                    <LogOut size={20} aria-hidden />
+                  </button>
+                </form>
+              )}
+              <Link href={accountHref} className="block rounded-full" aria-label="บัญชีของฉัน"><Avatar name={name} size={32} src={avatar} /></Link>
+            </div>
+          } />
         {banner}
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-28 md:px-8 md:pt-8 md:pb-10">{children}</main>
         <BottomNav items={items} name={name} />
