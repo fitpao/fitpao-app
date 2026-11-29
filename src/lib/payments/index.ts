@@ -3,6 +3,7 @@ import { beamProvider } from "./beam";
 import { mockProvider } from "./mock";
 import { omiseProvider } from "./omise";
 import { stripeProvider } from "./stripe";
+import { transferProvider } from "./transfer";
 import type { PaymentProvider, ProviderId } from "./types";
 
 const providers: Record<ProviderId, PaymentProvider> = {
@@ -10,6 +11,7 @@ const providers: Record<ProviderId, PaymentProvider> = {
   stripe: stripeProvider,
   omise: omiseProvider,
   beam: beamProvider,
+  transfer: transferProvider,
 };
 
 export function activeProviderId(): ProviderId {

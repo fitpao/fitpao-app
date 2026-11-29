@@ -46,6 +46,7 @@ select migration, applied from (values
   (43, '20261214000000_pictures.sql', exists(select 1 from information_schema.columns where table_schema='public' and table_name='promo_partners' and column_name='sponsor_path')),
   (44, '20261215000000_ad_graphics.sql', exists(select 1 from information_schema.columns where table_schema='public' and table_name='ads' and column_name='image_note')),
   (45, '20261216000000_session_prep.sql', exists(select 1 from information_schema.columns where table_schema='public' and table_name='onsite_sessions' and column_name='prep_done')),
-  (46, '20261217000000_home_groups.sql', exists(select 1 from pg_constraint where conname='feature_switches_key_check' and pg_get_constraintdef(oid) like '%home_groups%'))
+  (46, '20261217000000_home_groups.sql', exists(select 1 from pg_constraint where conname='feature_switches_key_check' and pg_get_constraintdef(oid) like '%home_groups%')),
+  (47, '20261229000000_bank_transfer.sql', to_regclass('public.transfer_reports') is not null)
 ) as m(n, migration, applied)
 order by n;

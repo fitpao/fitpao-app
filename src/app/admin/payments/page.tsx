@@ -9,6 +9,7 @@ import { PayBadge } from "@/components/admin/pay-badge";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { PageHeader, Panel } from "@/components/ui/misc";
 import { OtherSales } from "@/components/admin/other-sales";
+import { TransferQueue } from "@/components/admin/transfer-queue";
 
 const CHANNELS = [{ v: "", label: "โค้ชออนไลน์" }, { v: "packs", label: "แพ็กเทรนที่ยิม" }, { v: "gym", label: "ยิม" }, { v: "ads", label: "โฆษณา" }] as const;
 
@@ -67,6 +68,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
     <div className="flex flex-col gap-5">
       <PageHeader title="การชำระเงิน" description={`100 รายการล่าสุด · สำเร็จรวม ${formatTHB(gross)} · ค่าธรรมเนียมแพลตฟอร์ม ${formatTHB(fee)}`} />
       <AdminNotice ok={sp.ok} error={sp.error} />
+      <TransferQueue db={db} />
       {tabs}
       {statusNav}
       <Panel>
@@ -107,7 +109,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
           </div>
         )}
       </Panel>
-      <p className="text-xs text-muted">การคืนเงินจริงทำที่ dashboard ของผู้ให้บริการชำระเงิน (Omise / Stripe) แล้วกด “บันทึกคืนเงิน” ที่นี่เพื่อให้ยอดของโค้ชและสิทธิ์ของลูกค้าถูกต้อง</p>
+      <p className="text-xs text-muted">การคืนเงินจริงทำที่ dashboard ของผู้ให้บริการชำระเงิน หรือโอนคืนจากบัญชีบริษัท (โหมดโอนเงิน) แล้วกด “บันทึกคืนเงิน” ที่นี่เพื่อให้ยอดของโค้ชและสิทธิ์ของลูกค้าถูกต้อง</p>
     </div>
   );
 }

@@ -101,7 +101,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </table>
 
         <footer className="mt-8 border-t border-line pt-4 text-sm text-muted">
-          <p>ชำระทางออนไลน์ผ่าน{pay.provider === "beam" ? " Beam Checkout (บัตร/พร้อมเพย์)" : pay.provider === "mock" ? "ระบบทดสอบ (ไม่มีการตัดเงินจริง)" : `ผู้ให้บริการรับชำระเงิน (${pay.provider})`}</p>
+          <p>ชำระทางออนไลน์ผ่าน{pay.provider === "beam" ? " Beam Checkout (บัตร/พร้อมเพย์)" : pay.provider === "transfer" ? "การโอนเข้าบัญชีบริษัท / พร้อมเพย์ (ตรวจยอดโดยผู้ดูแลระบบ)" : pay.provider === "mock" ? "ระบบทดสอบ (ไม่มีการตัดเงินจริง)" : `ผู้ให้บริการรับชำระเงิน (${pay.provider})`}</p>
           <p>เอกสารนี้ออกโดยระบบอิเล็กทรอนิกส์ {b.vatRegistered ? "ต้องการใบกำกับภาษีเต็มรูป แจ้งชื่อ ที่อยู่ และเลขผู้เสียภาษีได้ที่ " + b.email : ""}</p>
         </footer>
       </article>

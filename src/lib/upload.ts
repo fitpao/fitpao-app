@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { fileExtension } from "@/lib/format";
 
-export type Bucket = "form-videos" | "meal-photos" | "chat-images" | "body-photos" | "medical-docs" | "kyc-docs" | "promo" | "pic-staging" | "ai-drafts" | "avatars";
+export type Bucket = "form-videos" | "meal-photos" | "chat-images" | "body-photos" | "medical-docs" | "kyc-docs" | "promo" | "pic-staging" | "ai-drafts" | "avatars" | "payment-slips";
 
 /**
  * อัปโหลดจากเบราว์เซอร์ตรงเข้า Supabase Storage (ไม่ผ่าน server ของเรา → ไม่ติดเพดาน body ของ Server Actions)

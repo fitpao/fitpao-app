@@ -5,18 +5,28 @@ import { mockAllowed } from "@/lib/payments";
 import { formatTHB } from "@/lib/format";
 import { simulatePackPayment } from "@/actions/onsite";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { TransferPay } from "@/components/billing/transfer-pay";
 
-export const metadata = { title: "ชำระเงิน (ทดสอบ)" };
+export const metadata = { title: "ชำระเงิน" };
 
 /** the mock gateway's page for an onsite pack — test mode only */
-export default async function MockPackPayPage({ params }: { params: Promise<{ id: string }> }) {
-  if (!mockAllowed()) notFound();
+export default async function PackPayPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string }> }) {
   const me = await getCurrentProfile();
   if (!me) redirect("/login");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: k } = await createAdminClient().from("session_packs").select("id, client_id, kind, sessions, total_satang, status, provider").eq("id", id).maybeSingle();
-  if (!k || k.client_id !== me.id || k.provider !== "mock") notFound();
+  if (!k || k.client_id !== me.id) notFound();
+  const label = `แพ็กเทรนที่ยิม ${k.kind === "monthly" ? `เหมา ${k.sessions} เดือน` : `${k.sessions} ครั้ง`}`;
+  if (k.provider === "transfer") {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-5">
+        <h1 className="text-xl font-semibold">ชำระเงิน</h1>
+        <TransferPay kind="pack" refId={k.id} payerId={me.id} amountSatang={k.total_satang} title={label} open={k.status === "pending"} paid={k.status === "paid"} doneHref="/client/onsite" doneLabel="ไปที่เทรนที่ยิม" msg={(await searchParams).msg} />
+      </main>
+    );
+  }
+  if (k.provider !== "mock" || !mockAllowed()) notFound();
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
       <p className="rounded-md bg-yellow-soft px-3 py-2 text-sm">หน้าชำระเงินจำลอง (โหมดทดสอบ) ไม่มีการตัดเงินจริง</p>

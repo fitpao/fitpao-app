@@ -31,6 +31,8 @@ export function goLiveChecks(env: Env, dbLatest: boolean): GoLiveCheck[] {
     if (keys.length) out.push({ label: "รับเงิน (Beam)", state: "warn", detail: `ยังไม่ได้ตั้ง ${keys.join(", ")}` });
     else if (env.BEAM_ENV?.trim() !== "production") out.push({ label: "รับเงิน (Beam)", state: "warn", detail: "ยังเป็น playground (เงินทดสอบ) เปลี่ยน BEAM_ENV=production พร้อมคีย์และ webhook ชุด production" });
     else out.push({ label: "รับเงิน (Beam)", state: "ok", detail: "รับเงินจริงผ่าน Beam · ลองจ่ายจริงยอดเล็ก ๆ และคืนเงิน 1 รายการหลังขึ้นระบบ" });
+  } else if (provider === "transfer") {
+    out.push({ label: "รับเงิน (โอนเข้าบัญชี)", state: "ok", detail: `ลูกค้าโอนหรือสแกน QR แล้วแนบสลิป แอดมินยืนยันที่ การชำระเงิน → รอยืนยันการโอน · เฟสถัดไปเปลี่ยนเป็น PAYMENT_PROVIDER=beam` });
   } else if (provider === "mock") {
     out.push({ label: "รับเงิน", state: "warn", detail: env.ALLOW_MOCK_PAYMENTS === "true" ? "เปิดโหมดจ่ายเงินจำลองไว้ (ALLOW_MOCK_PAYMENTS=true) ลูกค้ากดจ่ายสำเร็จเองได้ ห้ามใช้กับเว็บจริง" : "ยังเป็นโหมดจำลอง ตั้ง PAYMENT_PROVIDER=beam" });
   } else {

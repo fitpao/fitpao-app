@@ -8,7 +8,7 @@ import type { NavItem } from "@/components/shell/nav";
  */
 export async function adminNav(db: ReturnType<typeof createAdminClient>): Promise<(NavItem & { group: string })[]> {
   const n = (q: PromiseLike<{ count: number | null }>) => Promise.resolve(q).then((r) => r.count ?? 0);
-  const [payouts, pending, requests, breaches, idChecks, disputes, flagged, adReview, cases, newExercises, profileReqs, packReqs, dataEdits, lateBills, aiDrafts, gymBankReqs, adPics] = await Promise.all([
+  const [payouts, pending, requests, breaches, idChecks, disputes, flagged, adReview, cases, newExercises, profileReqs, packReqs, dataEdits, lateBills, aiDrafts, gymBankReqs, adPics, slips] = await Promise.all([
     n(db.from("payouts").select("id", { count: "exact", head: true }).eq("status", "processing")),
     n(db.from("profiles").select("id", { count: "exact", head: true }).eq("role", "trainer").is("approved_at", null).is("suspended_at", null)),
     n(db.from("data_requests").select("id", { count: "exact", head: true }).eq("status", "open")),
@@ -31,6 +31,8 @@ export async function adminNav(db: ReturnType<typeof createAdminClient>): Promis
     n(db.from("gym_bank_requests").select("id", { count: "exact", head: true }).eq("status", "pending")),
     // owners' ad graphics waiting (README 6.55)
     n(db.from("ads").select("id", { count: "exact", head: true }).not("image_pending", "is", null)),
+    // bank-transfer slips waiting for an admin to check the account (0 before the bank_transfer SQL is run)
+    n(db.from("transfer_reports").select("id", { count: "exact", head: true }).eq("status", "waiting")),
   ]);
   // the phone tab bar takes the first five not marked mobile: false
   return [
@@ -41,7 +43,7 @@ export async function adminNav(db: ReturnType<typeof createAdminClient>): Promis
     { group: "คน", href: "/admin/trainers", label: "เทรนเนอร์/ยิม", icon: "rank", badge: idChecks + disputes },
     { group: "คน", href: "/admin/profile-requests", label: "คำขอเทรนเนอร์/ยิม", icon: "profile", mobile: false, badge: profileReqs + gymBankReqs },
     { group: "คน", href: "/admin/cases", label: "แฟ้มคดี", icon: "cases", mobile: false, badge: cases },
-    { group: "เงิน", href: "/admin/payments", label: "การชำระเงิน", icon: "billing", mobile: false },
+    { group: "เงิน", href: "/admin/payments", label: "การชำระเงิน", icon: "billing", mobile: false, badge: slips },
     { group: "เงิน", href: "/admin/packages", label: "แพ็กเกจ", icon: "packages", mobile: false },
     { group: "เงิน", href: "/admin/pricing", label: "ราคาและค่าธรรมเนียม", icon: "pricing", mobile: false },
     { group: "ยิมและที่ยิม", href: "/admin/gyms", label: "ยิม", icon: "gyms", mobile: false },

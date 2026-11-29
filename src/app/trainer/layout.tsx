@@ -7,6 +7,7 @@ import { loadGuide } from "@/lib/guide-data";
 import { GuideSpotlight } from "@/components/guide/guide-spotlight";
 import type { NavItem } from "@/components/shell/nav";
 import { avatarSrc } from "@/lib/avatar";
+import { PendingTransferBanner } from "@/components/billing/pending-transfer-banner";
 
 export default async function TrainerLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole("trainer");
@@ -44,7 +45,7 @@ export default async function TrainerLayout({ children }: { children: React.Reac
   ];
 
   return (
-    <AppShell items={items} name={profile.full_name} avatar={avatarSrc(profile.avatar_url)} roleLabel="เทรนเนอร์" homeHref="/trainer" accountHref="/trainer/account">
+    <AppShell items={items} name={profile.full_name} avatar={avatarSrc(profile.avatar_url)} roleLabel="เทรนเนอร์" homeHref="/trainer" accountHref="/trainer/account" banner={<PendingTransferBanner userId={profile.id} />}>
       {children}
       {/* ทัวร์โค้ช: tips next to the real buttons while the admin has the switch on */}
       {guide && !guide.hidden && <GuideSpotlight initial={guide} home="/trainer" />}

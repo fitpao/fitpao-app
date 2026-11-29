@@ -2020,7 +2020,7 @@ try {
       const files = fs.readdirSync(path.join(root, "migrations")).filter((f) => f.endsWith(".sql")).sort();
       ok(rows.length === files.length && rows.every((r, i) => r.migration === files[i]), "check_migrations lists every migration file, in order");
       const pending = rows.filter((r) => !r.applied).map((r) => r.migration);
-      ok(JSON.stringify(pending) === JSON.stringify(["20261213000000_gym_bank_review.sql", "20261214000000_pictures.sql", "20261215000000_ad_graphics.sql", "20261216000000_session_prep.sql", "20261217000000_home_groups.sql"]), `check_migrations: pending = ${pending.join(", ") || "none"}`);
+      ok(JSON.stringify(pending) === JSON.stringify(["20261213000000_gym_bank_review.sql", "20261214000000_pictures.sql", "20261215000000_ad_graphics.sql", "20261216000000_session_prep.sql", "20261217000000_home_groups.sql", "20261229000000_bank_transfer.sql"]), `check_migrations: pending = ${pending.join(", ") || "none"}`);
     }
     // ================= 20261213000000_gym_bank_review.sql =================
     for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261213000000_gym_bank_review.sql"), "utf8"));
@@ -2094,6 +2094,20 @@ try {
     for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261217000000_home_groups.sql"), "utf8"));
     ok((await db.query("select enabled from feature_switches where key='home_groups'")).rows[0]?.enabled === false, "home menu switch added, off (one grid)");
     await expectError("still no unknown switch keys", () => db.query("insert into feature_switches (key, enabled) values ('nope', true)"));
+    // ================= 20261229000000_bank_transfer.sql (pay by transfer / PromptPay QR) =================
+    for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261229000000_bank_transfer.sql"), "utf8"));
+    ok((await db.query("select public from storage.buckets where id='payment-slips'")).rows[0]?.public === false, "payment-slips bucket is private (applies twice)");
+    await asUser(C1, () => db.query("insert into storage.objects (bucket_id, name) values ('payment-slips', $1)", [`${C1}/slip-1.jpg`]));
+    ok(true, "a buyer uploads a slip into their own folder");
+    await expectError("…not into someone else's folder", () => asUser(C1, () => db.query("insert into storage.objects (bucket_id, name) values ('payment-slips', $1)", [`${C2}/slip-1.jpg`])));
+    ok((await asUser(C2, () => db.query("select name from storage.objects where bucket_id='payment-slips'"))).rows.length === 0, "another client can't see the slip");
+    ok((await asUser(C1, () => db.query("select name from storage.objects where bucket_id='payment-slips'"))).rows.length === 1, "the buyer sees their own slip");
+    const trId = (await asService(() => db.query("insert into transfer_reports (kind, ref_id, payer_id, amount_satang, slip_path) values ('payment', gen_random_uuid(), $1, 99000, $2) returning id", [C1, `${C1}/slip-1.jpg`]))).rows[0].id;
+    ok((await asUser(C1, () => db.query("select status from transfer_reports where id=$1", [trId]))).rows[0]?.status === "waiting", "the buyer reads their own transfer report");
+    ok((await asUser(C2, () => db.query("select id from transfer_reports where id=$1", [trId]))).rows.length === 0, "…another client doesn't");
+    await expectError("a buyer can't mark their own transfer confirmed", () => asUser(C1, () => db.query("update transfer_reports set status='confirmed' where id=$1", [trId])));
+    await expectError("…nor write a report themselves (the server does)", () => asUser(C1, () => db.query("insert into transfer_reports (kind, ref_id, payer_id, amount_satang) values ('gym', gen_random_uuid(), $1, 1)", [C1])));
+    await expectError("one report per order", () => asService(() => db.query("insert into transfer_reports (kind, ref_id, payer_id, amount_satang) select kind, ref_id, payer_id, 1 from transfer_reports where id=$1", [trId])));
     // ================= check_migrations.sql (README 6.57): tells which files a database has had =================
     {
       const chk = fs.readFileSync(path.join(root, "check_migrations.sql"), "utf8");

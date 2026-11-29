@@ -12,6 +12,7 @@ import { packsOf } from "@/lib/onsite-data";
 import { clientTabs } from "@/lib/care";
 import { neverPaid } from "@/lib/subscription";
 import { avatarSrc } from "@/lib/avatar";
+import { PendingTransferBanner } from "@/components/billing/pending-transfer-banner";
 
 export default async function ClientLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole("client");
@@ -79,7 +80,12 @@ export default async function ClientLayout({ children }: { children: React.React
   const items = all.map((i) => ({ ...i, mobile: tabs.has(i.href) }));
 
   // the online package banner shows on the online coaching pages only (OnlineBanner reads the path)
-  const banner = member.current || member.next ? null : <OnlineBanner expired={member.expired} />;
+  const banner = (
+    <>
+      <PendingTransferBanner userId={profile.id} />
+      {member.current || member.next ? null : <OnlineBanner expired={member.expired} />}
+    </>
+  );
 
   return (
     <AppShell items={items} name={profile.full_name} avatar={avatarSrc(profile.avatar_url)} roleLabel="ลูกค้า" homeHref="/client" accountHref="/client/account" banner={banner}>

@@ -151,7 +151,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         );
       })}
       <p className="text-xs leading-5 text-muted">
-        ชำระผ่านบัตรหรือ PromptPay {activeProviderId() === "mock" && "(ตอนนี้เป็นโหมดทดสอบ ไม่มีการตัดเงินจริง)"} ไม่มีการตัดเงินต่ออายุอัตโนมัติ
+        {activeProviderId() === "transfer" ? "ชำระโดยโอนเข้าบัญชีหรือสแกน QR พร้อมเพย์ แล้วแนบสลิป แอดมินยืนยันแล้วเปิดใช้งานทันที" : "ชำระผ่านบัตรหรือ PromptPay"} {activeProviderId() === "mock" && "(ตอนนี้เป็นโหมดทดสอบ ไม่มีการตัดเงินจริง)"} ไม่มีการตัดเงินต่ออายุอัตโนมัติ
         การกดเลือกแพ็กเกจถือว่าคุณยอมรับ{" "}
         <Link href="/legal/refund" target="_blank" className="font-medium text-brand-ink underline underline-offset-4">นโยบายยกเลิกและคืนเงิน</Link>{" "}
         (คืนเต็มจำนวนภายใน 7 วันถ้าโค้ชยังไม่ส่งแผนแรก เปลี่ยนโค้ชได้ฟรี)
@@ -162,14 +162,14 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           <PanelHeader title="ประวัติการชำระเงิน" />
           <ul className="divide-y divide-line">
             {/* unpaid checkouts older than a day are abandoned: hidden here, but kept pending so a late gateway webhook still activates the package */}
-            {payments.filter((pay) => pay.status !== "pending" || Date.now() - new Date(pay.created_at).getTime() < 86_400_000).map((pay) => (
+            {payments.filter((pay) => pay.status !== "pending" || Date.now() - new Date(pay.created_at).getTime() < (pay.provider === "transfer" ? 7 : 1) * 86_400_000).map((pay) => (
               <li key={pay.id} className="flex items-center justify-between gap-3 px-4 py-3 text-[15px]">
                 <span className="text-muted">{formatDateTime(pay.created_at)}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {pay.subscription?.upgrade_of ? `อัปเกรดเป็น${pay.subscription.package?.name ?? "แพ็กนักกีฬา"}` : pay.subscription?.package?.name ?? ""}
                 </span>
                 <span className="num font-medium">{formatTHB(pay.amount_satang)}</span>
-                {pay.status === "pending" && pay.provider === "mock" ? (
+                {pay.status === "pending" && (pay.provider === "mock" || pay.provider === "transfer") ? (
                   <Link href={`/client/billing/pay/${pay.id}`} className="text-sm font-medium text-brand-ink">ชำระต่อ</Link>
                 ) : (
                   <Badge tone={PAYMENT_LABEL[pay.status].tone}>{PAYMENT_LABEL[pay.status].label}</Badge>

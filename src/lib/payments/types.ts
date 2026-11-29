@@ -1,4 +1,4 @@
-export type ProviderId = "mock" | "stripe" | "omise" | "beam";
+export type ProviderId = "mock" | "stripe" | "omise" | "beam" | "transfer";
 
 export interface CheckoutInput {
   paymentId: string; // id ในตาราง payments ของเรา — ส่งไปเป็น reference ให้ gateway
