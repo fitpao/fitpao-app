@@ -302,8 +302,8 @@ export function ProgramBuilder({ clientId, clientName, defaultStart, initial, li
                                   [
                                     ["sets", "เซ็ต", "number"],
                                     ["reps", "ครั้ง", "text"],
-                                    ["weight_kg", "กก.", "number"],
-                                    ["rest_seconds", "พัก (วิ)", "number"],
+                                    ["weight_kg", "กก. (ไม่ใส่ก็ได้)", "number"],
+                                    ["rest_seconds", "พัก (วินาที)", "number"],
                                   ] as const
                                 ).map(([field, label, type]) => (
                                   <Label key={field}>
@@ -314,6 +314,7 @@ export function ProgramBuilder({ clientId, clientName, defaultStart, initial, li
                                       min={type === "number" ? 0 : undefined}
                                       step={field === "weight_kg" ? "0.5" : undefined}
                                       value={ex[field]}
+                                      placeholder={field === "rest_seconds" ? "90" : undefined}
                                       onChange={(e) => updateExercise(day.date, ex.key, { [field]: e.target.value })}
                                       className="num px-2"
                                     />
