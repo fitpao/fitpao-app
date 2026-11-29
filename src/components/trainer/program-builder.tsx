@@ -137,7 +137,7 @@ export function ProgramBuilder({ clientId, clientName, defaultStart, initial, li
     <div className="flex flex-col gap-5">
       <ExerciseDatalist lib={library} />
 
-      <section className="grid gap-4 rounded-[14px] border border-line bg-surface p-4 md:grid-cols-2">
+      <section className="grid gap-4 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 md:grid-cols-2">
         <Label>
           ชื่อโปรแกรม
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="เช่น Hypertrophy Block A" />
@@ -197,7 +197,7 @@ export function ProgramBuilder({ clientId, clientName, defaultStart, initial, li
           return (
             <li key={day.date}>
               {weekHeader && <h3 className="mt-3 mb-2 text-sm font-semibold text-muted">สัปดาห์ที่ {i / 7 + 1}</h3>}
-              <div className={`rounded-[14px] border bg-surface ${isOpen ? "border-brand" : "border-line"}`}>
+              <div className={`rounded-[16px] border bg-surface ${isOpen ? "border-brand" : "border-line"}`}>
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : day.date)}
@@ -365,7 +365,7 @@ export function ProgramBuilder({ clientId, clientName, defaultStart, initial, li
         })}
       </ol>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-3">
         <p className="text-sm text-muted">
           กำหนดแล้ว <span className="num font-medium text-ink">{filledDays.length}</span> จาก {days.length} วัน
         </p>

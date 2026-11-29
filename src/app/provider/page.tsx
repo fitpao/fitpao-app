@@ -56,7 +56,7 @@ export default async function ProviderDesk({ searchParams }: { searchParams: Pro
     <div className="flex flex-col gap-5">
       <PageHeader title="นัดของร้าน" description={ps.map((p) => `${p.name} (${KIND[p.kind].label})`).join(" · ")} />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {ps.some((p) => p.status !== "active") && <p className="rounded-[14px] bg-yellow-soft px-4 py-2.5 text-[15px]">ร้านยังไม่แสดงให้ลูกค้าเห็น ทีมงานฟิตเป้ากำลังตรวจข้อมูลและใบอนุญาต</p>}
+      {ps.some((p) => p.status !== "active") && <p className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">ร้านยังไม่แสดงให้ลูกค้าเห็น ทีมงานฟิตเป้ากำลังตรวจข้อมูลและใบอนุญาต</p>}
 
       {openRefs.length > 0 && (
         <Panel>

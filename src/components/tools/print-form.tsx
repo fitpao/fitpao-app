@@ -14,7 +14,7 @@ export function PrintForm({ formKey, base, clients }: { formKey: string; base: O
   const c: Ctx = { ...base, client: clients.find((x) => x.id === cid)?.name ?? "" };
   return (
     <>
-      <div className="no-print flex flex-wrap items-end gap-3 rounded-[16px] border border-line bg-surface p-3">
+      <div className="no-print flex flex-wrap items-end gap-3 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-3">
         <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-medium">
           ใส่ชื่อลูกค้าให้
           <select value={cid} onChange={(e) => setCid(e.target.value)} className="h-10 min-w-0 rounded-md border border-line bg-surface px-3 text-[15px]">

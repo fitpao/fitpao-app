@@ -35,21 +35,21 @@ export function AppShell({
 }) {
   return (
     <div className={`min-h-dvh md:grid md:grid-cols-[236px_minmax(0,1fr)] print:block ${skin}`}>
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-nav bg-[radial-gradient(120%_60%_at_0%_0%,rgba(112,71,235,0.45)_0%,rgba(112,71,235,0)_60%)] px-3 py-5 text-nav-fg md:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-nav bg-[radial-gradient(120%_40%_at_0%_100%,rgba(112,71,235,0.45)_0%,rgba(112,71,235,0)_70%)] px-3 py-5 text-nav-fg md:flex">
         <div className="px-3">
-          <Logo href={homeHref} white height={30} />
+          <Logo href={homeHref} white height={34} />
         </div>
         <SideNav items={items} />
         <div className="mt-auto flex items-center gap-3 border-t border-white/10 px-3 pt-4">
           <Link href={accountHref} className="flex min-w-0 flex-1 items-center gap-3 rounded-md hover:opacity-90">
             <Avatar name={name} src={avatar} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-white">{name || "ผู้ใช้"}</span>
+              <span className="block truncate text-sm font-medium text-white">{name || "ผู้ใช้"}</span>
               <span className="block text-xs text-nav-muted">{roleLabel}</span>
             </span>
           </Link>
           <form action={signOut}>
-            <button type="submit" className="grid size-11 place-items-center rounded-full text-nav-muted hover:bg-white/10 hover:text-white" aria-label="ออกจากระบบ">
+            <button type="submit" className="grid size-10 place-items-center rounded-full text-nav-muted hover:bg-white/10 hover:text-white" aria-label="ออกจากระบบ">
               <LogOut size={18} />
             </button>
           </form>

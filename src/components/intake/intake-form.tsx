@@ -152,7 +152,7 @@ export function IntakeForm({ userId, initial, reviewHealth = false }: { userId: 
       </ol>
 
       {step === 1 ? (
-        <section className="flex flex-col gap-5 rounded-[14px] border border-line bg-surface p-4 md:p-5">
+        <section className="flex flex-col gap-5 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 md:p-5">
           <p className="text-sm text-muted">ตอบตามจริง ข้อมูลนี้ใช้ดูแลความปลอดภัยของคุณ เห็นเฉพาะคุณและโค้ช แบบประเมินนี้ไม่ใช่การวินิจฉัยโรค</p>
           <ol className="flex flex-col divide-y divide-line">
             {PARQ_QUESTIONS.map((q, i) => (
@@ -213,7 +213,7 @@ export function IntakeForm({ userId, initial, reviewHealth = false }: { userId: 
                 <button type="button" onClick={() => setFiles((xs) => xs.filter((_, k) => k !== i))} aria-label={`เอา ${f.name} ออก`}><X size={16} /></button>
               </span>
             ))}
-            <input ref={fileInput} type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" className="sr-only" tabIndex={-1} onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
+            <input ref={fileInput} type="file" aria-hidden multiple accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" className="sr-only" tabIndex={-1} onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
             {files.length < 10 && <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => fileInput.current?.click()}><Plus size={14} /> แนบไฟล์</Button>}
           </div>
 
@@ -254,7 +254,7 @@ export function IntakeForm({ userId, initial, reviewHealth = false }: { userId: 
           <Button onClick={saveHealth} disabled={busy} size="lg" className="self-start">{busy ? "กำลังบันทึก…" : "บันทึก แล้วไปต่อ"}</Button>
         </section>
       ) : (
-        <section className="flex flex-col gap-5 rounded-[14px] border border-line bg-surface p-4 md:p-5">
+        <section className="flex flex-col gap-5 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 md:p-5">
           <div className="grid gap-3 sm:grid-cols-3">
             <Label>
               เพศ

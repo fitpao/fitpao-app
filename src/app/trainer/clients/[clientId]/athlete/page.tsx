@@ -29,7 +29,7 @@ export default async function TrainerAthletePage({ params }: { params: Promise<{
   return (
     <div className="flex flex-col gap-5">
       <ClientHeader clientId={clientId} name={client.full_name} athlete={athlete || a.labs.length + a.bps.length + a.meds.length > 0} />
-      <p className="rounded-[14px] bg-surface-2 px-4 py-3 text-sm text-muted">
+      <p className="rounded-[16px] bg-surface-2 px-4 py-3 text-sm text-muted">
         ลูกค้าบันทึกข้อมูลหน้านี้เอง โค้ชอ่านและคอมเมนต์ได้ แต่แก้ไม่ได้ แอปไม่แนะนำยาหรือขนาดยา ถ้าค่าผิดปกติให้แนะนำลูกค้าปรึกษาแพทย์ผู้ดูแล
         {!athlete && " · ตอนนี้ลูกค้าไม่ได้อยู่ในแพ็กเกจนักกีฬา จึงบันทึกเพิ่มไม่ได้"}
       </p>

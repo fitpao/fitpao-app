@@ -2,7 +2,7 @@
 export function AdminNotice({ ok, error }: { ok?: string; error?: string }) {
   if (!ok && !error) return null;
   return (
-    <p role={error ? "alert" : "status"} className={`rounded-[14px] px-4 py-2.5 text-[15px] ${error ? "bg-red-soft text-red" : "bg-green-soft text-green"}`}>
+    <p role={error ? "alert" : "status"} className={`rounded-[16px] px-4 py-2.5 text-[15px] ${error ? "bg-red-soft text-red" : "bg-green-soft text-green"}`}>
       {error ?? ok}
     </p>
   );

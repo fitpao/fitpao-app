@@ -27,7 +27,7 @@ export default async function ToolFormPage({ params }: { params: Promise<{ key: 
       <div className="no-print flex flex-col gap-3">
         <Link href="/trainer/tools" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink"><ArrowLeft size={16} aria-hidden /> เครื่องมือ</Link>
         <PageHeader title={f.title} description={f.sub} />
-        {f.legal && <p className="rounded-[14px] bg-yellow-soft px-4 py-3 text-sm">ร่างตัวอย่างสำหรับเริ่มต้น ควรให้ทนายตรวจก่อนใช้จริง</p>}
+        {f.legal && <p className="rounded-[16px] bg-yellow-soft px-4 py-3 text-sm">ร่างตัวอย่างสำหรับเริ่มต้น ควรให้ทนายตรวจก่อนใช้จริง</p>}
       </div>
       <PrintForm formKey={f.key} base={base} clients={clients} />
     </div>

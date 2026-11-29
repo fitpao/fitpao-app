@@ -69,12 +69,6 @@ export interface NavItem {
 export type NavArt = BrandIcon | "mark" | "avatar";
 const is3d = (a?: NavArt): a is BrandIcon => !!a && a !== "mark" && a !== "avatar";
 
-/** a menu icon by its name, for server components that list menu items (the back office's all-menus card) */
-export function NavIcon({ name, size = 22, className = "" }: { name: NavItem["icon"]; size?: number; className?: string }) {
-  const Icon = ICONS[name];
-  return <Icon size={size} className={className} aria-hidden />;
-}
-
 function useIsActive() {
   const pathname = usePathname();
   return (href: string) => {
@@ -86,7 +80,7 @@ function useIsActive() {
 function Count({ n }: { n?: number }) {
   if (!n) return null;
   return (
-    <span className="num min-w-5 rounded-full bg-red px-1.5 text-center text-[11px] leading-5 font-semibold text-on-accent ring-2 ring-nav">
+    <span className="num min-w-5 rounded-full bg-red px-1.5 text-center text-[11px] leading-5 font-semibold text-on-accent">
       {n > 99 ? "99+" : n}
     </span>
   );
@@ -107,15 +101,15 @@ export function SideNav({ items }: { items: NavItem[] }) {
         const head = item.group && item.group !== shown[i - 1]?.group;
         return (
           <div key={item.href} className="contents">
-            {head && <p className={`px-3 ${dense ? "pt-2" : "pt-3"} pb-1 text-[11px] font-semibold tracking-[0.06em] text-nav-muted uppercase`}>{item.group}</p>}
+            {head && <p className={`px-3 ${dense ? "pt-2" : "pt-3"} pb-1 text-[11px] font-semibold tracking-[0.08em] text-nav-muted uppercase`}>{item.group}</p>}
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-10 items-center gap-3 rounded-xl px-3 ${dense ? "py-1.5" : "py-2"} text-[15px] transition-colors ${
-                active ? "bg-nav-active font-semibold text-nav-active-fg shadow-[0_6px_16px_-8px_rgba(0,0,0,0.5)]" : "text-nav-fg/90 hover:bg-white/8 hover:text-white"
+              className={`relative flex items-center gap-3 rounded-[14px] px-3 ${dense ? "py-1.5" : "py-2.5"} text-[15px] transition-colors ${
+                active ? "bg-nav-active font-semibold text-nav-active-fg shadow-[0_8px_18px_-10px_rgba(0,0,0,0.55)]" : "text-nav-fg hover:bg-white/8 hover:text-white"
               }`}
             >
-              {active && <span aria-hidden className="absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-full bg-lime" />}
+              {active && <span aria-hidden className="absolute top-1/2 -left-1 h-5 w-1 -translate-y-1/2 rounded-full bg-lime" />}
               {rich ? (
                 is3d(item.art)
                   ? <span className={`icon-tile grid shrink-0 place-items-center rounded-[9px] ${dense ? "-my-0.5 size-7" : "-my-1 size-[30px]"}`}><Icon3D name={item.art} size={30} /></span>
@@ -131,7 +125,7 @@ export function SideNav({ items }: { items: NavItem[] }) {
   );
 }
 
-// แถบล่างใช้ไอคอนเส้นทุกช่อง (ตามที่ใช้มาก่อน) ไอคอน 3D อยู่แค่เมนูด้านข้าง (README 6.41)
+// แถบล่างใช้ไอคอนเส้น (Lucide outline) ทุกช่อง ช่องที่อยู่: แคปซูลลาเวนเดอร์ ไอคอนม่วง (FitPao 6.62) ไอคอน 3D อยู่แค่เมนูด้านข้าง (README 6.41)
 // `line` (the V5 line icons) was taken back out in 6.60; still accepted so the layouts don't change
 export function BottomNav({ items }: { items: NavItem[]; name?: string; line?: boolean }) {
   const isActive = useIsActive();
@@ -139,9 +133,9 @@ export function BottomNav({ items }: { items: NavItem[]; name?: string; line?: b
   return (
     <nav
       aria-label="เมนูหลัก"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_rgba(50,21,116,0.25)] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-18px_rgba(50,21,116,0.35)] backdrop-blur-md md:hidden"
     >
-      <ul className="grid" style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}>
+      <ul className="grid px-1" style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}>
         {visible.map((item) => {
           const Icon = ICONS[item.icon];
           const active = isActive(item.href);
@@ -150,13 +144,13 @@ export function BottomNav({ items }: { items: NavItem[]; name?: string; line?: b
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 pt-1.5 pb-1.5 text-[11px] leading-tight ${active ? "font-semibold text-brand-ink" : "text-muted"}`}
+                className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 pt-1.5 pb-1 text-[11px] ${active ? "font-semibold text-brand-ink" : "text-muted"}`}
               >
-                <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${active ? "bg-brand-soft" : ""}`}>
+                <span className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${active ? "bg-brand-soft text-brand" : ""}`}>
                   <Icon size={22} strokeWidth={active ? 2.25 : 1.75} aria-hidden />
                 </span>
                 <span className="whitespace-nowrap">{item.short ?? item.label}</span>
-                {item.badge ? <span className="absolute top-1.5 left-1/2 ml-3 size-2.5 rounded-full bg-red ring-2 ring-surface"><span className="sr-only">มีรายการใหม่</span></span> : null}
+                {item.badge ? <span className="absolute top-1.5 left-1/2 ml-3 size-2.5 rounded-full border-2 border-surface bg-red" /> : null}
               </Link>
             </li>
           );

@@ -68,13 +68,13 @@ export default async function ClientAthletePage() {
     <div className="flex flex-col gap-5">
       <PageHeader title="สุขภาพนักกีฬา" description="ผลเลือด ความดัน และยาที่แพทย์สั่ง โค้ชเห็นข้อมูลหน้านี้และคอมเมนต์ได้" />
       {!access && (
-        <p className="rounded-[14px] bg-yellow-soft px-4 py-3 text-[15px]">
+        <p className="rounded-[16px] bg-yellow-soft px-4 py-3 text-[15px]">
           แพ็กเกจนักกีฬาหมดแล้ว ดูประวัติได้ แต่บันทึกใหม่ไม่ได้ <a href="/client/billing" className="font-medium text-brand-ink underline underline-offset-4">ต่ออายุ</a>
         </p>
       )}
       {offer && <UpgradeCard offer={offer} renewalQueued={!!member.next} />}
       {a.openAsks > 0 && (
-        <p role="status" className="rounded-[14px] border border-yellow bg-yellow-soft px-4 py-3 text-[15px] font-medium">
+        <p role="status" className="rounded-[16px] border border-yellow bg-yellow-soft px-4 py-3 text-[15px] font-medium">
           โค้ชขอให้ตรวจสอบรายการยา {a.openAsks} รายการ ดูด้านล่างแล้วตอบโค้ชได้เลย
         </p>
       )}

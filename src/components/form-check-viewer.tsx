@@ -78,10 +78,10 @@ export function FormCheckViewer({
             playsInline
             preload="metadata"
             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-            className="aspect-[9/16] max-h-[70vh] w-full rounded-[14px] bg-black object-contain sm:aspect-video"
+            className="aspect-[9/16] max-h-[70vh] w-full rounded-[16px] bg-black object-contain sm:aspect-video"
           />
         ) : (
-          <div className="flex aspect-video items-center justify-center rounded-[14px] bg-surface-2 text-sm text-muted">
+          <div className="flex aspect-video items-center justify-center rounded-[16px] bg-surface-2 text-sm text-muted">
             เปิดวิดีโอไม่ได้ ลองรีเฟรชหน้า
           </div>
         )}
@@ -108,7 +108,7 @@ export function FormCheckViewer({
       <div className="flex flex-col gap-4">
         {/* ผลตรวจ */}
         {canReview ? (
-          <section className="rounded-[14px] border border-line bg-surface p-4" data-tour="score">
+          <section className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4" data-tour="score">
             <h2 className="font-semibold">ให้คะแนนฟอร์ม</h2>
             <div className="mt-3 grid grid-cols-10 gap-1" role="radiogroup" aria-label="คะแนน 1 ถึง 10">
               {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
@@ -144,7 +144,7 @@ export function FormCheckViewer({
             </Button>
           </section>
         ) : formCheck.status === "reviewed" ? (
-          <section className="rounded-[14px] border border-line bg-surface p-4">
+          <section className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
             <p className="text-sm text-muted">คะแนนจากโค้ช</p>
             <p className="num text-4xl font-semibold">
               {formCheck.score}
@@ -158,11 +158,11 @@ export function FormCheckViewer({
             {formCheck.summary && <p className="mt-3 text-[15px]">{formCheck.summary}</p>}
           </section>
         ) : (
-          <p className="rounded-[14px] bg-yellow-soft px-4 py-3 text-[15px]">โค้ชยังไม่ได้ตรวจ จะมีแจ้งในหน้านี้และหน้าแรก</p>
+          <p className="rounded-[16px] bg-yellow-soft px-4 py-3 text-[15px]">โค้ชยังไม่ได้ตรวจ จะมีแจ้งในหน้านี้และหน้าแรก</p>
         )}
 
         {/* คอมเมนต์ */}
-        <section className="rounded-[14px] border border-line bg-surface">
+        <section className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)]">
           <h2 className="border-b border-line px-4 py-3 font-semibold">คอมเมนต์</h2>
           {sorted.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted">{canReview ? "เล่นคลิป หยุดตรงจุดที่ต้องแก้ แล้วพิมพ์คอมเมนต์" : "ยังไม่มีคอมเมนต์"}</p>

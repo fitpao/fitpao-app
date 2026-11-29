@@ -15,7 +15,7 @@ export default async function SuspendedPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-10">
       <Logo />
-      <section className="flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-6">
+      <section className="flex flex-col gap-3 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-6">
         <span className="grid size-11 place-items-center rounded-xl bg-red-soft text-red"><ShieldOff size={22} aria-hidden /></span>
         <h1 className="text-xl font-semibold">บัญชีนี้ถูกระงับชั่วคราว</h1>
         {typeof reason === "string" && reason && <p className="text-[15px]">เหตุผล: {reason}</p>}

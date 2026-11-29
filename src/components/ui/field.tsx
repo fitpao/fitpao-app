@@ -1,8 +1,8 @@
 import type { ComponentProps, ReactNode } from "react";
 
-// 6.62: 44px tall, 14px corners, a border you can see, a purple focus ring; invalid fields turn red (aria-invalid)
+// radius 14, a visible lavender border, purple focus ring (tokens.json: input radius 14, touch target 44)
 const control =
-  "min-w-0 rounded-[14px] border border-line bg-surface px-3.5 text-[16px] text-ink shadow-[inset_0_1px_2px_rgba(50,21,116,0.04)] transition-[border-color,box-shadow] placeholder:text-muted/70 hover:border-[#cfc5e8] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 aria-[invalid=true]:border-red aria-[invalid=true]:ring-red/15 disabled:bg-surface-2 disabled:text-muted";
+  "min-w-0 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] px-3.5 text-[15px] text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 aria-[invalid=true]:border-red";
 
 // ใส่ w-full ให้อัตโนมัติ เว้นแต่ผู้เรียกกำหนดความกว้างเอง (w-36, w-auto ฯลฯ) — กัน class ชนกัน
 const width = (className: string) => (/(^|\s)w-/.test(className) ? "" : "w-full");
@@ -21,7 +21,7 @@ export function Input({ className = "", ...props }: ComponentProps<"input">) {
 }
 
 export function Textarea({ className = "", ...props }: ComponentProps<"textarea">) {
-  return <textarea className={`${control} ${width(className)} min-h-24 py-2.5 ${className}`} {...props} />;
+  return <textarea className={`${control} ${width(className)} min-h-20 py-2 ${className}`} {...props} />;
 }
 
 export function Select({ className = "", ...props }: ComponentProps<"select">) {
@@ -31,7 +31,7 @@ export function Select({ className = "", ...props }: ComponentProps<"select">) {
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-[16px] border border-red/20 bg-red-soft px-3.5 py-2.5 text-sm text-red">
+    <p role="alert" className="rounded-[14px] bg-red-soft px-3 py-2 text-sm text-red">
       {message}
     </p>
   );

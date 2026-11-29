@@ -89,7 +89,7 @@ export const AD_MIN_DAILY = 5000;
 export const AD_MAX_DAYS = 60;
 export type AdTone = "navy" | "orange" | "green";
 export const AD_TONES: Record<AdTone, { label: string; bg: string; fg: string }> = {
-  navy: { label: "ม่วงเข้ม", bg: "#321574", fg: "#ffffff" }, orange: { label: "ส้ม", bg: "#d2501c", fg: "#ffffff" }, green: { label: "เขียว", bg: "#0f7a4f", fg: "#ffffff" },
+  navy: { label: "ม่วง", bg: "#321574", fg: "#ffffff" }, orange: { label: "ส้ม", bg: "#e2461c", fg: "#ffffff" }, green: { label: "เขียว", bg: "#0f7a4f", fg: "#ffffff" },
 };
 export const CTAS = { gym: ["ดูยิม", "ซื้อบัตร", "สมัครสมาชิก"], trainer: ["ดูโปรไฟล์", "จองเลย", "ทดลองเทรน"] } as const;
 export const GOAL_LABEL: Record<string, string> = { fat_loss: "ลดไขมัน", recomp: "ลดไขมันเพิ่มกล้าม", muscle_gain: "เพิ่มกล้าม", health: "สุขภาพทั่วไป" };

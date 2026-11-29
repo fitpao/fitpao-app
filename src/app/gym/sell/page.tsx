@@ -77,7 +77,7 @@ export default async function GymSellPage({ searchParams }: { searchParams: Prom
     <div className="flex flex-col gap-5">
       <PageHeader title="ขายในแอป" description={`ฟิตเป้าหักค่าธรรมเนียม ${g.feePct}% ของยอดขายในแอป ถอนได้หลังลูกค้าจ่าย ${g.holdDays} วัน แอดมินโอนเข้าบัญชีของยิม`} />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {!owner && <p className="rounded-[14px] bg-surface-2 px-4 py-2.5 text-[15px] text-muted">เจ้าของยิมเป็นคนแก้ราคาและนโยบาย หน้านี้พนักงานดูได้อย่างเดียว</p>}
+      {!owner && <p className="rounded-[16px] bg-surface-2 px-4 py-2.5 text-[15px] text-muted">เจ้าของยิมเป็นคนแก้ราคาและนโยบาย หน้านี้พนักงานดูได้อย่างเดียว</p>}
 
       {/* what the gym earns from trainers bringing clients (README 6.39): one price for everyone */}
       <Panel>
@@ -90,8 +90,8 @@ export default async function GymSellPage({ searchParams }: { searchParams: Prom
         <div className="flex flex-col gap-1.5 border-t border-line px-4 py-3 text-sm">
           {dayPass
             ? <p>บัตร 1 วันตอนนี้ <span className="num font-semibold">{formatTHB(dayPass.price_satang)}</span> ({dayPass.name}) ใช้ทั้งลูกค้าทั่วไป ลูกค้าที่มากับเทรนเนอร์ และเทรนเนอร์ข้างนอกที่ยังไม่เป็นสมาชิก · แก้ราคาที่ “{KIND_LABEL.day}” ด้านล่าง{paysOff ? ` · เทรนเนอร์สอนเกิน ${paysOff} ครั้ง/เดือน สมัครสมาชิกคุ้มกว่า` : ""}</p>
-            : <p className="rounded-[14px] bg-yellow-soft px-3 py-2">ยังไม่มีบัตร 1 วันที่เปิดขาย ลูกค้าและเทรนเนอร์ที่มาเทรนที่นี่จึงยังไม่ต้องจ่ายค่าเข้า เพิ่ม “{KIND_LABEL.day}” (ใช้ได้ 1 ครั้ง) ด้านล่าง</p>}
-          {cfg.monthly.on && !month1 && <p className="rounded-[14px] bg-yellow-soft px-3 py-2">ยังไม่มีสมาชิกที่เปิดขาย ลูกค้าจึงยังซื้อแพ็กเหมาเดือนกับเทรนเนอร์ที่ยิมนี้ไม่ได้ เพิ่ม “{KIND_LABEL.member}” ด้านล่าง</p>}
+            : <p className="rounded-[16px] bg-yellow-soft px-3 py-2">ยังไม่มีบัตร 1 วันที่เปิดขาย ลูกค้าและเทรนเนอร์ที่มาเทรนที่นี่จึงยังไม่ต้องจ่ายค่าเข้า เพิ่ม “{KIND_LABEL.day}” (ใช้ได้ 1 ครั้ง) ด้านล่าง</p>}
+          {cfg.monthly.on && !month1 && <p className="rounded-[16px] bg-yellow-soft px-3 py-2">ยังไม่มีสมาชิกที่เปิดขาย ลูกค้าจึงยังซื้อแพ็กเหมาเดือนกับเทรนเนอร์ที่ยิมนี้ไม่ได้ เพิ่ม “{KIND_LABEL.member}” ด้านล่าง</p>}
           <p className="text-xs text-muted">หักค่าธรรมเนียม {g.feePct}% แล้ว · เทรนเนอร์ที่เป็นสมาชิก (หรือมีบัตรเทรนเนอร์) จ่ายค่าสมาชิกให้ยิมแล้ว ไม่เสียต่อครั้ง · เทรนเนอร์ประจำยิมไม่เสีย</p>
         </div>
       </Panel>
@@ -102,7 +102,7 @@ export default async function GymSellPage({ searchParams }: { searchParams: Prom
           <fieldset className="flex flex-col gap-2" disabled={!owner}>
             <legend className="mb-1 text-sm font-medium">เทรนเนอร์ข้างนอกที่พาลูกค้ามาเทรนที่ยิม</legend>
             {(Object.keys(POLICY) as TrainerPolicy[]).map((k) => (
-              <label key={k} className={`flex gap-3 rounded-[14px] border p-3 ${gym.trainer_policy === k ? "border-brand bg-brand-soft/40" : "border-line"}`}>
+              <label key={k} className={`flex gap-3 rounded-[16px] border p-3 ${gym.trainer_policy === k ? "border-brand bg-brand-soft/40" : "border-line"}`}>
                 <input type="radio" name="trainer_policy" value={k} defaultChecked={gym.trainer_policy === k} className="mt-1 size-4" />
                 <span><span className="font-semibold">{POLICY[k].short} {POLICY[k].label}</span><span className="block text-sm text-muted">{POLICY[k].body}</span></span>
               </label>

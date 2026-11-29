@@ -44,7 +44,7 @@ export function ReportComposer({
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
-      <section className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface p-4 lg:sticky lg:top-4">
+      <section className="flex flex-col gap-4 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 lg:sticky lg:top-4">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           ข้อความจากโค้ช
           <Textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))} maxLength={NOTE_MAX} className="min-h-40 font-normal" />

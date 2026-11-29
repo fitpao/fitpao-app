@@ -89,14 +89,16 @@ function Tip({ children, style, arrow, up }: { children: ReactNode; style: CSSPr
     <div className="guide-pop pointer-events-none fixed z-[46] rounded-2xl bg-strip px-3 py-2.5 text-strip-fg shadow-xl" style={style} role="note">
       {arrow != null && <span className="absolute size-3.5 rotate-45 bg-strip" style={{ left: arrow, ...(up ? { top: -6 } : { bottom: -6 }) }} aria-hidden />}
       <div className="relative flex items-start gap-2.5">
-        <Mark size={28} />
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white">
+          <Mark size={20} />
+        </span>
         <p className="min-w-0 text-[14px] leading-snug">{children}</p>
       </div>
     </div>
   );
 }
 
-const CONFETTI = ["#7047EB", "#C7F36B", "#F5B82E", "#38BDF8", "#E9E2FF", "#321574"];
+const CONFETTI = ["#7047EB", "#C7F36B", "#F5B82E", "#38BDF8", "#E2D8FF", "#321574"];
 const PIECES = Array.from({ length: 30 }, (_, i) => ({
   left: (i * 37 + 11) % 100, delay: (i % 7) * 0.07, dur: 1.25 + (i % 5) * 0.16, dx: ((i * 29) % 80) - 40, rot: 300 + ((i * 53) % 420),
   w: 6 + (i % 3) * 2, color: CONFETTI[i % CONFETTI.length], round: i % 4 === 0,

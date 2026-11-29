@@ -12,7 +12,7 @@ import { myGyms } from "@/lib/gym-data";
 import { ownedProviders } from "@/lib/wellness-data";
 import { GOALS, type Goal } from "@/lib/intake";
 import { MenuSection, SignOutRow, type MenuItem } from "@/components/account/menu";
-import { Icon3D } from "@/components/brand";
+import { Icon3D, Mark } from "@/components/brand";
 import { ProfileForm } from "@/components/account/profile-form";
 import { Avatar } from "@/components/ui/misc";
 import { AvatarPicker } from "@/components/account/avatar-picker";
@@ -79,7 +79,7 @@ export default async function ClientAccountPage() {
             )}
           </div>
           <details className="mt-3 border-t border-white/15 pt-3">
-            <summary className="cursor-pointer text-sm font-medium text-white underline decoration-lime decoration-2 underline-offset-4">แก้ไขโปรไฟล์</summary>
+            <summary className="cursor-pointer text-sm font-medium text-lime">แก้ไขโปรไฟล์</summary>
             <div className="mt-3 rounded-[16px] bg-surface p-4 text-ink"><ProfileForm name={me.full_name} phone={me.phone} /></div>
           </details>
         </div>
@@ -87,7 +87,7 @@ export default async function ClientAccountPage() {
 
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
         <Link href="/client/billing" className="hero flex min-w-44 snap-start flex-col justify-between gap-6 rounded-[16px] p-4">
-          <span className="grid size-10 place-items-center rounded-full bg-white/15"><Crown size={20} className="text-gold" aria-hidden /></span>
+          <span className="grid size-10 place-items-center rounded-full bg-white/15"><Crown size={20} className="text-lime" aria-hidden /></span>
           <span>
             <span className="block font-semibold">{member.current?.package.name ?? "เลือกแพ็กเกจ"}</span>
             <span className="block text-sm text-white/85">{member.current && member.until ? `ใช้ได้ถึง ${formatThaiDate(toLocalISODate(member.until), "short")} · เหลือ ${member.daysLeft} วัน` : "เริ่มเทรนกับโค้ช"}</span>
@@ -101,7 +101,7 @@ export default async function ClientAccountPage() {
           </span>
         </Link>
         <Link href="/client/intake" className="flex min-w-44 snap-start flex-col justify-between gap-6 rounded-[16px] border border-line bg-surface p-4 hover:bg-surface-2">
-          <span className="icon-tile grid size-11 place-items-center rounded-2xl"><Icon3D name="assessment" size={44} /></span>
+          <span className="icon-tile grid size-11 place-items-center rounded-2xl"><Mark size={28} /></span>
           <span>
             <span className="block font-semibold">เป้าหมายของฉัน</span>
             <span className="block text-sm text-muted">{intake?.goal ? GOALS[intake.goal as Goal]?.label : "ยังไม่ได้ตั้ง"}</span>

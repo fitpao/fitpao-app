@@ -23,7 +23,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   };
   return (
     <>
-      <h1 className="mb-6 text-[26px] leading-tight font-bold">สร้างบัญชี</h1>
+      <h1 className="mb-6 text-center text-[28px] font-semibold">สร้างบัญชี</h1>
       <RegisterForm defaultCode={code} texts={texts} />
       <p className="mt-6 text-sm text-muted">
         มีบัญชีแล้ว?{" "}

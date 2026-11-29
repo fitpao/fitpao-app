@@ -25,7 +25,7 @@ export function PackRows({ initial, max, maxSessions, exampleRate, exampleLabel 
           const n = Number(r.sessions), off = Number(r.off) || 0;
           const trial = i === 0;
           return (
-            <li key={r.key} className="flex flex-wrap items-end gap-3 rounded-[14px] border border-line p-3">
+            <li key={r.key} className="flex flex-wrap items-end gap-3 rounded-[16px] border border-line p-3">
               {trial ? (
                 <><input type="hidden" name={`pack_sessions_${i}`} value="1" /><span className="flex h-10 w-24 items-center text-[15px] font-semibold">ทดลอง 1 ครั้ง</span></>
               ) : (
@@ -63,7 +63,7 @@ export function MonthlyRows({ initial, max, maxMonths, exampleRate, exampleLabel
         {rows.map((r, i) => {
           const m = Number(r.months), off = Number(r.off) || 0;
           return (
-            <li key={r.key} className="flex flex-wrap items-end gap-3 rounded-[14px] border border-line p-3">
+            <li key={r.key} className="flex flex-wrap items-end gap-3 rounded-[16px] border border-line p-3">
               <Label>จำนวนเดือน<Input name={`plan_months_${i}`} type="number" inputMode="numeric" min={1} max={maxMonths} value={r.months} onChange={(e) => set(r.key, "months", e.target.value)} required className="num w-24" /></Label>
               <Label>ส่วนลด (%)<Input name={`plan_off_${i}`} type="number" inputMode="decimal" min={0} max={50} step={0.5} value={r.off} onChange={(e) => set(r.key, "off", e.target.value)} className="num w-20" /></Label>
               {m > 0 && <span className="num pb-2.5 text-sm text-muted">{exampleLabel} {baht(Math.round((exampleRate * m * (1 - off / 100)) / 100) * 100)}</span>}

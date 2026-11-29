@@ -41,7 +41,7 @@ export default async function AdminQuestsPage({ searchParams }: { searchParams: 
     <div className="flex flex-col gap-5">
       <PageHeader title="ภารกิจและเช็คอิน" description="แต้มมาจากเหตุการณ์จริงเท่านั้น (บันทึกการฝึก เทรนเสร็จ เช็คอินยิม) ไม่ใช้น้ำหนักหรือข้อมูลสุขภาพ" />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {!sw.quests && <p className="rounded-[14px] bg-yellow-soft px-4 py-2.5 text-[15px]">สวิตช์ “เช็คอินยิมและภารกิจ” ปิดอยู่ ลูกค้ายังไม่เห็นภารกิจ เปิดได้ที่ <Link href="/admin/settings" className="font-medium text-brand-ink underline">สวิตช์ฟีเจอร์</Link></p>}
+      {!sw.quests && <p className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">สวิตช์ “เช็คอินยิมและภารกิจ” ปิดอยู่ ลูกค้ายังไม่เห็นภารกิจ เปิดได้ที่ <Link href="/admin/settings" className="font-medium text-brand-ink underline">สวิตช์ฟีเจอร์</Link></p>}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Panel className="p-4"><p className="text-sm text-muted">ผู้เล่นที่เปิดภารกิจ</p><p className="num text-2xl font-semibold">{players.count ?? 0}</p><p className="text-xs text-muted">ขึ้นกระดาน {onBoard.count ?? 0}</p></Panel>

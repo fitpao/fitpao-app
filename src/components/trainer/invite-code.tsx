@@ -20,7 +20,7 @@ export function InviteCode({ code, siteUrl }: { code: string; siteUrl: string })
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-[14px] border border-line bg-surface px-4 py-3">
+    <div className="flex items-center gap-3 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="text-xs text-muted">รหัสเชิญลูกค้า</p>
         <p className="num text-xl font-semibold tracking-[0.25em]">{code}</p>

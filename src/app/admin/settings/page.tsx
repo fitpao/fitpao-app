@@ -42,7 +42,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
     <div className="flex flex-col gap-5">
       <PageHeader title="สวิตช์ฟีเจอร์" description="เปิดหรือปิดฟีเจอร์ทั้งระบบ มีผลกับทุกคนทันทีโดยไม่ต้องขึ้นเว็บใหม่ ทุกครั้งที่เปลี่ยนถูกบันทึกในบันทึกการใช้งาน" />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {missing && <p role="alert" className="rounded-[14px] bg-yellow-soft px-4 py-2.5 text-[15px]">{SWITCHES_MISSING}</p>}
+      {missing && <p role="alert" className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">{SWITCHES_MISSING}</p>}
 
       <Panel id="go-live">
         <PanelHeader title="ความพร้อมขึ้นระบบจริง" action={liveWarn ? <Badge tone="yellow">ต้องตั้งค่า {liveWarn} ข้อ</Badge> : <Badge tone="green">พร้อมทุกข้อ</Badge>} />

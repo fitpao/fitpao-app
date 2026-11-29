@@ -17,7 +17,7 @@ export function InvoiceSheet({ data, today }: { data: NonNullable<Awaited<Return
   const payTo = process.env.WELLNESS_PAY_TO?.trim();
   const late = overdue(i, today);
   return (
-    <article className="relative rounded-[16px] border border-line bg-surface p-6 print:border-0 print:p-0 md:p-8">
+    <article className="relative rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-6 print:border-0 print:p-0 md:p-8">
       {i.status !== "issued" || late ? (
         <span className={`absolute top-6 right-6 rotate-[-8deg] rounded-md border-2 px-3 py-1 text-lg font-bold ${i.status === "paid" ? "border-green text-green" : "border-red text-red"}`}>
           {late ? "เกินกำหนดชำระ" : INVOICE_STATUS[i.status]}

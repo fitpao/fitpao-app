@@ -65,7 +65,7 @@ export function MealPhotoUpload({
     <div>
       <input
         ref={input}
-        type="file"
+        type="file" aria-hidden
         accept="image/*"
         capture="environment"
         className="sr-only"

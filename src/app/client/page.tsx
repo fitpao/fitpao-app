@@ -39,13 +39,12 @@ type WeekWorkout = Workout & { workout_exercises: { id: string }[]; workout_chec
  * เทรนออนไลน์ / เทรนออนไซด์: the two big cards under the banner (like a super-app's main services) —
  * a round 3D picture, the name in that side's colour, who and what's next.
  */
-// 6.62: one purple family (the 3D tile carries each service's own colour); the dot in front of a group title is the brand bar
 const TONES = {
-  mine: { ring: "bg-surface-2", text: "text-ink", dot: "bg-lime" },
-  brand: { ring: "bg-brand-soft", text: "text-brand-ink", dot: "bg-brand" },
-  navy: { ring: "bg-brand-soft", text: "text-navy", dot: "bg-navy" },
-  green: { ring: "bg-brand-soft", text: "text-ink", dot: "bg-brand" },
-  teal: { ring: "bg-brand-soft", text: "text-ink", dot: "bg-brand" },
+  mine: { ring: "bg-surface-2", text: "text-ink", dot: "bg-muted" },
+  brand: { ring: "bg-[linear-gradient(150deg,#f6f2ff,#e2d8ff)]", text: "text-brand-ink", dot: "bg-brand" },
+  navy: { ring: "bg-[linear-gradient(150deg,#f3effe,#dcd2f7)]", text: "text-navy", dot: "bg-navy" },
+  green: { ring: "bg-[linear-gradient(150deg,#ecf8f1,#cdeedb)]", text: "text-green", dot: "bg-green" },
+  teal: { ring: "bg-[linear-gradient(150deg,#eaf7f6,#c6e9e5)]", text: "text-[#0f766e]", dot: "bg-[#0f766e]" },
 } as const;
 
 /**
@@ -58,15 +57,14 @@ function BigCard({ href, label, icon, tone, line1, line2, wide = false, art }: {
   art?: { src: string; alt: string };
 }) {
   const t = TONES[tone];
-  const pic = (size: number, className = "") => art ? <img src={art.src} alt="" width={size} height={size} className={`object-contain ${className}`} style={{ width: size, height: size }} /> : <Icon3D name={icon} size={size} className={className} />;
-  // the 3D tile is the picture itself; an approved AI picture (no tile of its own) sits on a soft round
-  const ring = art ? t.ring : "";
+  // the Soft 3D picture is its own lavender tile: it fills the round frame; an AI picture (transparent) sits inside it
+  const pic = (size: number, className = "") => art ? <img src={art.src} alt="" width={size} height={size} className={`object-contain ${className}`} style={{ width: size, height: size }} /> : <Icon3D name={icon} size={64} className="!size-full !rounded-none !shadow-none" />;
   const card = "rounded-[20px] border border-line bg-surface shadow-[var(--shadow-card)] transition-transform hover:-translate-y-0.5";
   if (wide) {
     return (
       <section aria-label={label} className="min-w-0">
         <Link href={href} className={`flex items-center gap-3 px-4 py-3 ${card}`}>
-          <span className={`grid size-[52px] shrink-0 place-items-center rounded-full ${ring}`}>{pic(art ? 38 : 52)}</span>
+          <span className={`grid size-[56px] shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-brand/10 ${t.ring}`}>{pic(38)}</span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className={`font-display text-[17px] leading-tight font-bold ${t.text}`}>{label}</span>
             <span className="truncate text-[14px] font-semibold">{line1}</span>
@@ -80,10 +78,10 @@ function BigCard({ href, label, icon, tone, line1, line2, wide = false, art }: {
   return (
     <section aria-label={label} className="min-w-0">
       <Link href={href} className={`flex h-full flex-col items-center gap-1 px-1.5 pt-3 pb-2.5 text-center md:gap-1.5 md:px-3 md:pt-4 md:pb-3.5 ${card}`}>
-        <span className={`grid size-[52px] place-items-center rounded-full md:size-[64px] ${ring}`}>
-          {art ? pic(38, "md:!size-[48px]") : pic(52, "md:!size-[64px]")}
+        <span className={`grid size-[56px] place-items-center overflow-hidden rounded-full ring-1 ring-brand/10 md:size-[68px] ${t.ring}`}>
+          {pic(38, "md:!size-[48px]")}
         </span>
-        <span className={`w-full truncate font-display text-[14px] leading-tight font-bold min-[380px]:text-[15px] md:text-[17px] ${t.text}`}>{label}</span>
+        <span className={`w-full truncate font-display text-[15px] leading-tight font-bold md:text-[17px] ${t.text}`}>{label}</span>
         <span className="flex w-full min-w-0 flex-col">
           <span className="truncate text-[12.5px] leading-snug font-semibold md:text-[14px]">{line1}</span>
           {line2 && <span className="hidden truncate text-[12px] text-muted md:block">{line2}</span>}
@@ -108,8 +106,8 @@ function oneGrid(groups: MenuGroup[]): ServiceItem[] {
 function MenuTile({ s }: { s: MenuItem }) {
   return (
     <Link href={s.href} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 text-center">
-      <span className="icon-tile relative grid size-12 place-items-center rounded-[16px] transition-transform group-hover:-translate-y-0.5 min-[380px]:size-14 min-[380px]:rounded-[18px]">
-        <Icon3D name={s.icon === "goal" ? "assessment" : s.icon} size={40} />
+      <span className="icon-tile relative grid size-14 place-items-center rounded-[18px] transition-transform group-hover:-translate-y-0.5">
+        <Icon3D name={s.icon === "goal" ? "assessment" : s.icon} size={56} />
         {s.badge ? (
           <span className="num absolute -top-1.5 -right-1.5 min-w-5 rounded-full border-2 border-surface bg-red px-1 text-center text-[11px] leading-4 font-semibold text-on-accent">
             {s.badge > 9 ? "9+" : s.badge}<span className="sr-only"> ต้องทำ</span>
@@ -131,7 +129,7 @@ function Menu({ groups }: { groups: MenuGroup[] }) {
       {groups.map((g) => (
         <section key={g.key} aria-label={`เมนู${g.title}`} className="py-3">
           <div className="mb-1 flex items-center gap-2 px-2">
-            <span className={`h-4 w-1 rounded-full ${TONES[g.tone].dot}`} aria-hidden />
+            <span className={`size-2.5 rounded-full ${TONES[g.tone].dot}`} aria-hidden />
             <h2 className={`text-[15px] font-bold ${TONES[g.tone].text}`}>{g.title}</h2>
             {g.link && <Link href={g.link.href} className="ml-auto inline-flex items-center gap-0.5 text-[13px] font-medium text-muted hover:text-ink">{g.link.label}<ChevronRight size={14} aria-hidden /></Link>}
           </div>
@@ -338,10 +336,10 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
       <InstallCard />
 
       {/* what needs attention */}
-      {intakeFlag === "sent" && <p role="status" className="rounded-[16px] bg-green-soft px-4 py-2.5 text-[15px] text-green">ส่งแบบประเมินแล้ว</p>}
+      {intakeFlag === "sent" && <p role="status" className="rounded-[14px] bg-green-soft px-4 py-2.5 text-[15px] text-green">ส่งแบบประเมินแล้ว</p>}
       <HealthNudge row={health} back="/client" hasSession={upcoming.length > 0 || live.length > 0} />
       {(!health || health.status === "draft") && !guideOn && !(hasGym && !hs.done) && (
-        <Link href="/client/intake" className="flex items-center gap-3 rounded-[16px] border border-brand/40 bg-brand-soft px-4 py-3.5">
+        <Link href="/client/intake" className="flex items-center gap-3 rounded-[14px] border border-brand/40 bg-brand-soft px-4 py-3.5">
           <ClipboardList size={22} className="shrink-0 text-brand-ink" aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-brand-ink">{health?.health_done_at ? "อีกขั้นเดียว: ตั้งเป้าหมายและตารางฝึก" : "เริ่มต้น: ทำแบบประเมินสุขภาพและเป้าหมาย"}</span>
@@ -351,7 +349,7 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
         </Link>
       )}
       {health?.status === "clearance" && !health.clearance_received_at && (
-        <Link href="/client/intake" className="flex items-center gap-3 rounded-[16px] border border-red/40 bg-red-soft px-4 py-3.5">
+        <Link href="/client/intake" className="flex items-center gap-3 rounded-[14px] border border-red/40 bg-red-soft px-4 py-3.5">
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">ต้องมีใบรับรองแพทย์ก่อนเริ่มฝึก</span>
             <span className="block text-sm">จากคำตอบแบบประเมิน ส่งใบรับรองให้โค้ชออนไลน์ หรือนำฉบับจริงให้เทรนเนอร์ที่ยิมดู แล้วเริ่มได้ทันที</span>
@@ -360,7 +358,7 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
         </Link>
       )}
       {redAlerts.length > 0 && (
-        <Link href="/client/athlete" className="flex items-center gap-3 rounded-[16px] border border-red/40 bg-red-soft px-4 py-3.5">
+        <Link href="/client/athlete" className="flex items-center gap-3 rounded-[14px] border border-red/40 bg-red-soft px-4 py-3.5">
           <Siren size={22} className="shrink-0 text-red" aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-red">{redAlerts[0].title}</span>
@@ -370,7 +368,7 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
         </Link>
       )}
       {unreadMsgs.length > 0 && coach && (
-        <Link href="/client/chat" className="flex items-center gap-3 rounded-[16px] border border-line bg-surface px-4 py-3 hover:bg-surface-2">
+        <Link href="/client/chat" className="flex items-center gap-3 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3 hover:bg-surface-2">
           <Avatar name={coach.trainer.full_name} />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium text-brand-ink">ข้อความใหม่จากโค้ช{unreadMsgs.length > 1 ? ` (${unreadMsgs.length})` : ""}</span>
@@ -381,7 +379,7 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
       )}
       <RenewCard clientId={profile.id} member={member} workoutsDone={doneRes.count ?? 0} weightDelta={weightDelta} />
       {unreadReport && (
-        <Link href={`/client/reports/${unreadReport.id}`} className="flex items-center gap-3 rounded-[16px] border border-line bg-surface px-4 py-3.5 hover:bg-surface-2">
+        <Link href={`/client/reports/${unreadReport.id}`} className="flex items-center gap-3 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3.5 hover:bg-surface-2">
           <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-ink"><FileText size={20} aria-hidden /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium text-brand-ink">โค้ชส่งสรุปเดือนนี้มาแล้ว</span>
@@ -393,7 +391,7 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
 
       {/* today, both sides together */}
       <section aria-labelledby="today-h" className="flex flex-col gap-3">
-        <h2 id="today-h" className="fp-bar text-lg font-bold">วันนี้ของคุณ</h2>
+        <h2 id="today-h" className="text-lg font-semibold">วันนี้ของคุณ</h2>
         <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${gymToday.length && (coach || training) ? "lg:grid-cols-3" : ""}`}>
           {gymToday.slice(0, 2).map((s) => (
             <Link key={s.id} href="/client/onsite" className="hero relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[20px] p-4 text-white shadow-[var(--shadow-card)]">
@@ -416,14 +414,14 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
                 <span className="block truncate font-display text-2xl font-semibold">{training.title || "Workout"}</span>
                 <span className="mt-2 flex items-center justify-between gap-2">
                   <span className="text-sm text-white/85">{training.workout_exercises.length} ท่า</span>
-                  <span className={`inline-flex h-11 items-center gap-1 rounded-full px-4 font-display text-[15px] font-semibold ${trainingDone ? "bg-white/20" : "bg-white text-brand-ink"}`}>
+                  <span className={`inline-flex h-11 items-center gap-1 rounded-full px-4 font-display text-[15px] font-semibold ${trainingDone ? "bg-white/20" : "btn-key"}`}>
                     {trainingDone ? "ฝึกเสร็จแล้ว" : "เริ่มฝึก"} <ChevronRight size={16} aria-hidden />
                   </span>
                 </span>
               </span>
             </Link>
           ) : (
-            <div className="flex min-h-36 flex-col justify-between rounded-[20px] border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
+            <div className="flex min-h-36 flex-col justify-between rounded-[16px] border border-line bg-surface p-4">
               <span className="text-sm text-muted">โปรแกรมออนไลน์วันนี้</span>
               <span>
                 <span className="block font-display text-xl font-semibold">{todays.length ? "วันพัก" : "ไม่มีโปรแกรม"}</span>
@@ -431,7 +429,7 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
               </span>
             </div>
           ))}
-          <Link href="/client/meals" className="flex min-h-36 flex-col justify-between rounded-[20px] border border-line bg-[linear-gradient(150deg,#ffffff,#f3efff)] p-4 shadow-[var(--shadow-card)] hover:brightness-[1.01]">
+          <Link href="/client/meals" className="flex min-h-36 flex-col justify-between rounded-[16px] border border-[#ffd9c9] p-4 hover:brightness-[1.01]" style={{ background: "linear-gradient(150deg,#fff6f2,#ffe3d8)" }}>
             <span className="flex items-start justify-between text-sm text-ink/80">
               อาหารวันนี้
               <Icon3D name="meal" size={56} className="-mt-1 -mr-1" />

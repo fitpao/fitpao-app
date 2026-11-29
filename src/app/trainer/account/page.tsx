@@ -42,7 +42,7 @@ export default async function TrainerAccountPage() {
           <span className="rounded-full px-3 py-1 text-sm font-semibold" style={{ background: RANKS[rank].soft, color: RANKS[rank].color }}>{RANKS[rank].label}</span>
         </div>
         <details className="mt-3 border-t border-white/15 pt-3">
-          <summary className="cursor-pointer text-sm font-medium text-white underline decoration-lime decoration-2 underline-offset-4">แก้ไขโปรไฟล์</summary>
+          <summary className="cursor-pointer text-sm font-medium text-lime">แก้ไขโปรไฟล์</summary>
           <div className="mt-3 rounded-[16px] bg-surface p-4 text-ink"><ProfileForm name={me.full_name} phone={me.phone} nameLocked={!!me.approved_at} /></div>
         </details>
       </section>

@@ -68,7 +68,7 @@ export default async function ClientWorkoutsPage({ searchParams }: { searchParam
 
       {dayWorkouts.map((w) =>
         w.is_rest_day ? (
-          <section key={w.id} className="flex items-start gap-3 rounded-[14px] border border-line bg-surface p-4">
+          <section key={w.id} className="flex items-start gap-3 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
             <Moon className="mt-0.5 text-muted" size={20} aria-hidden />
             <div>
               <h2 className="font-semibold">วันพัก</h2>

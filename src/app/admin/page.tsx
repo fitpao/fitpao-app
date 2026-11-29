@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, Banknote, ChevronRight, CircleUserRound, Dumbbell, Layers, ShieldCheck, Target, TrendingUp, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
+import { ChevronRight, TrendingUp } from "lucide-react";
 import { requireAdmin } from "@/lib/admin";
 import { formatDateTime, formatThaiDate, toLocalISODate, todayISO } from "@/lib/dates";
 import { formatTHB } from "@/lib/format";
@@ -22,18 +22,15 @@ type Overview = Record<
 >;
 const ROLE = { trainer: "เทรนเนอร์", client: "ลูกค้า", admin: "ผู้ดูแล" } as const;
 
-function Tile({ label, value, sub, href, tone, icon: Icon }: { label: string; value: string; sub?: string; href?: string; tone?: "yellow" | "red"; icon?: LucideIcon }) {
+function Tile({ label, value, sub, href, tone }: { label: string; value: string; sub?: string; href?: string; tone?: "yellow" | "red" }) {
   const body = (
-    <span className="flex items-start gap-3">
-      {Icon && <span className="hidden size-10 shrink-0 place-items-center rounded-[12px] bg-brand-soft text-brand-ink sm:grid"><Icon size={22} aria-hidden /></span>}
-      <span className="min-w-0">
-        <span className="block text-sm text-muted">{label}</span>
-        <span className="num block font-display text-[24px] leading-tight font-bold md:text-[26px]">{value}</span>
-        {sub && <span className={`mt-0.5 block text-xs ${tone === "red" ? "text-red" : tone === "yellow" ? "text-ink/80" : "text-muted"}`}>{sub}</span>}
-      </span>
-    </span>
+    <>
+      <p className="text-sm text-muted">{label}</p>
+      <p className="num font-display text-2xl font-semibold">{value}</p>
+      {sub && <p className={`text-xs ${tone === "red" ? "text-red" : "text-muted"}`}>{sub}</p>}
+    </>
   );
-  const cls = `rounded-[18px] border bg-surface px-4 py-3.5 shadow-[var(--shadow-card)] ${tone === "yellow" ? "border-yellow" : tone === "red" ? "border-red" : "border-line"}`;
+  const cls = `rounded-[16px] border bg-surface px-4 py-3 ${tone === "yellow" ? "border-yellow" : tone === "red" ? "border-red" : "border-line"}`;
   return href ? <Link href={href} className={`${cls} hover:bg-surface-2`}>{body}</Link> : <div className={cls}>{body}</div>;
 }
 
@@ -77,7 +74,7 @@ export default async function AdminOverview() {
     <div className="flex flex-col gap-5">
       <PageHeader title="ภาพรวมระบบ" description={formatThaiDate(today, "long")} />
       {priceAsks.length > 0 && (
-        <Link href="/admin/profile-requests" role="status" className="flex items-center gap-3 rounded-[16px] border border-yellow bg-yellow-soft px-4 py-3 text-[15px] hover:brightness-[0.98]">
+        <Link href="/admin/profile-requests" role="status" className="flex items-center gap-3 rounded-[14px] border border-yellow bg-yellow-soft px-4 py-3 text-[15px] hover:brightness-[0.98]">
           <TrendingUp size={20} className="shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">
             <b>เทรนเนอร์ขอปรับราคา {priceAsks.length} รายการ</b> รอตรวจหลักฐานและอนุมัติ
@@ -89,11 +86,10 @@ export default async function AdminOverview() {
       <AdminMenu items={nav} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile icon={Wallet} label="ลูกค้าจ่ายเดือนนี้" value={formatTHB(cur.gross)} sub={growth == null ? `${cur.count} รายการ` : `${growth >= 0 ? "+" : ""}${growth}% จากเดือนก่อน`} href="/admin/revenue" />
-        <Tile icon={Target} label="ฟิตเป้าได้เดือนนี้" value={formatTHB(cur.fee)} sub={`เทรนเนอร์และยิมได้ ${formatTHB(cur.coach)}`} href="/admin/revenue" />
-        <Tile icon={Layers} label="ลูกค้าที่มีแพ็กเกจ" value={`${o.active_subs ?? 0}`} sub={`${athleteOn ? `นักกีฬา ${o.athlete_subs ?? 0} · ` : ""}หมดใน 14 วัน ${o.expiring_14d ?? 0}`} href="/admin/users?role=client" />
+        <Tile label="ลูกค้าจ่ายเดือนนี้" value={formatTHB(cur.gross)} sub={growth == null ? `${cur.count} รายการ` : `${growth >= 0 ? "+" : ""}${growth}% จากเดือนก่อน`} href="/admin/revenue" />
+        <Tile label="ฟิตเป้าได้เดือนนี้" value={formatTHB(cur.fee)} sub={`เทรนเนอร์และยิมได้ ${formatTHB(cur.coach)}`} href="/admin/revenue" />
+        <Tile label="ลูกค้าที่มีแพ็กเกจ" value={`${o.active_subs ?? 0}`} sub={`${athleteOn ? `นักกีฬา ${o.athlete_subs ?? 0} · ` : ""}หมดใน 14 วัน ${o.expiring_14d ?? 0}`} href="/admin/users?role=client" />
         <Tile
-          icon={Banknote}
           label="รอโอนให้เทรนเนอร์"
           value={formatTHB(o.payouts_processing_satang ?? 0)}
           sub={`${o.payouts_processing ?? 0} คำขอ`}
@@ -101,25 +97,23 @@ export default async function AdminOverview() {
           tone={(o.payouts_processing ?? 0) > 0 ? "yellow" : undefined}
         />
         <Tile
-          icon={Dumbbell}
           label="เทรนเนอร์"
           value={`${o.trainers ?? 0}`}
           sub={(o.trainers_pending ?? 0) > 0 ? `รออนุมัติ ${o.trainers_pending} คน` : undefined}
           href={(o.trainers_pending ?? 0) > 0 ? "/admin/users?status=pending" : "/admin/users?role=trainer"}
           tone={(o.trainers_pending ?? 0) > 0 ? "yellow" : undefined}
         />
-        <Tile icon={Users} label="ลูกค้า" value={`${o.clients ?? 0}`} sub={`ยังไม่มีเทรนเนอร์ ${o.no_trainer ?? 0}`} href="/admin/users?role=client&status=no_trainer" tone={(o.no_trainer ?? 0) > 0 ? "yellow" : undefined} />
-        <Tile icon={UserPlus} label="สมัครใหม่ 7 วัน" value={`${o.new_7d ?? 0}`} href="/admin/users" />
-        <Tile icon={CircleUserRound} label="บัญชีที่ถูกระงับ" value={`${o.suspended ?? 0}`} sub={`คลิปรอโค้ชตรวจ ${o.form_checks_pending ?? 0}`} href="/admin/users?status=suspended" />
+        <Tile label="ลูกค้า" value={`${o.clients ?? 0}`} sub={`ยังไม่มีเทรนเนอร์ ${o.no_trainer ?? 0}`} href="/admin/users?role=client&status=no_trainer" tone={(o.no_trainer ?? 0) > 0 ? "yellow" : undefined} />
+        <Tile label="สมัครใหม่ 7 วัน" value={`${o.new_7d ?? 0}`} href="/admin/users" />
+        <Tile label="บัญชีที่ถูกระงับ" value={`${o.suspended ?? 0}`} sub={`คลิปรอโค้ชตรวจ ${o.form_checks_pending ?? 0}`} href="/admin/users?status=suspended" />
         <Tile
-          icon={ShieldCheck}
           label="คำขอ PDPA ที่รอ"
           value={`${o.data_requests_open ?? 0}`}
           sub={(o.breaches_open ?? 0) > 0 ? `เหตุข้อมูลรั่วไหลเปิดอยู่ ${o.breaches_open}` : (o.data_requests_due_7d ?? 0) > 0 ? `ครบกำหนดใน 7 วัน ${o.data_requests_due_7d}` : "ตอบภายใน 30 วัน"}
           href="/admin/pdpa"
           tone={(o.breaches_open ?? 0) > 0 ? "red" : (o.data_requests_due_7d ?? 0) > 0 ? "yellow" : undefined}
         />
-        <Tile icon={Activity} label="หมวดนักกีฬา" value={athleteOn ? "เปิดอยู่" : "ปิดอยู่"} sub="เปิดหรือปิดที่สวิตช์ฟีเจอร์" href="/admin/settings" />
+        <Tile label="หมวดนักกีฬา" value={athleteOn ? "เปิดอยู่" : "ปิดอยู่"} sub="เปิดหรือปิดที่สวิตช์ฟีเจอร์" href="/admin/settings" />
       </div>
 
       <Panel>

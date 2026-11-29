@@ -2,34 +2,61 @@ import Image from "next/image";
 import Link from "next/link";
 import { ICON, LOGO, type BrandIcon } from "@/lib/brand-assets";
 
-/** ฟิตเป้า (fitpao) — ชื่อ สโลแกน และสีหลักตาม CI 6.62 (FitPao: Electric Purple / Deep Purple / Energy Lime) */
-export const BRAND = { th: "ฟิตเป้า", en: "fitpao", tagline: "ฟิตตรงเป้า ก้าวไปด้วยกัน", purple: "#7047EB", deepPurple: "#321574", lime: "#C7F36B" } as const;
+/**
+ * FitPao (ฟิตเป้า) — names, tagline and the main CI colours (FitPao 6.62, handoff 6.61 tokens.json).
+ * `orange` / `navy` are the 6.61 colours, kept only so nothing that may still read them breaks; use purple / deepPurple / lime.
+ */
+export const BRAND = {
+  th: "ฟิตเป้า",
+  en: "fitpao",
+  name: "FitPao",
+  tagline: "ฟิตตรงเป้า ก้าวไปด้วยกัน",
+  taglineEn: "TRAIN • EAT • PROGRESS • COACH",
+  purple: "#7047EB",
+  deepPurple: "#321574",
+  lime: "#C7F36B",
+  midnight: "#17172B",
+  orange: "#FF5A36",
+  navy: "#14345C",
+} as const;
 
 /**
- * The app icon (the ring with the lime segment and the dot, no text) — used where the app itself is meant
- * (install card, the getting-started guide). Not placed in front of the wordmark: the "o" of FitPao already is the symbol.
- * `id` is accepted for older callers (the SVG version needed it) and ignored.
+ * The symbol alone: the "o" of the approved FitPao wordmark (purple ring, lime quarter, purple core). A raster cut from the
+ * approved wordmark (public/brand/fitpao-mark.webp) until the vector master is signed off — not a redrawn vector.
+ * `id` is accepted for the old SVG version's callers and no longer needed.
  */
-export function Mark({ size = 32, className = "" }: { size?: number; className?: string; id?: string }) {
+export function Mark({ size = 32, className = "", white = false }: { size?: number; className?: string; id?: string; white?: boolean }) {
   return (
-    <Image src={LOGO.icon} alt="" aria-hidden width={size} height={size} unoptimized draggable={false}
-      className={`shrink-0 select-none rounded-[24%] ${className}`} />
+    <Image
+      src={white ? LOGO.markWhite : LOGO.mark}
+      alt=""
+      aria-hidden
+      width={size}
+      height={size}
+      unoptimized
+      draggable={false}
+      className={`shrink-0 select-none ${className}`}
+    />
   );
 }
 
-/** the FitPao wordmark (gradient purple, the "o" is the target ring); `white` = the reverse for the deep-purple sidebar */
+/**
+ * The approved FitPao wordmark: italic "FitPao", the "o" a target ring with its upper right in lime.
+ * Gradient purple on light backgrounds; `white` = the reverse (white letters and ring, lime and core kept), drawn from the
+ * same approved raster, for the Deep Purple sidebar and purple bands.
+ */
 export function Wordmark({ height = 30, white, className = "" }: { height?: number; white?: boolean; className?: string }) {
   return (
     <Image
       src={white ? LOGO.wordmarkWhite : LOGO.wordmark}
-      alt={`FitPao ${BRAND.th}`}
-      width={Math.round(height * LOGO.wordmarkRatio)}
+      alt={`${BRAND.name} ${BRAND.th}`}
+      width={Math.round(height * LOGO.ratio)}
       height={height}
       unoptimized
       priority
       draggable={false}
-      className={`block h-auto max-w-full select-none ${className}`}
-      style={{ height, width: "auto" }}
+      className={`block select-none ${className}`}
+      style={{ height, width: Math.round(height * LOGO.ratio) }}
     />
   );
 }
@@ -43,23 +70,22 @@ export function Logo({ href = "/", height = 28, white }: { href?: string; height
 }
 
 /**
- * The full lockup (wordmark, TRAIN • EAT • PROGRESS • COACH, the swoosh) for sign-in and marketing pages.
- * height = the height of the wordmark part, like before; the picture is taller because of the line under it.
+ * The full lockup for sign-in and marketing: the wordmark, TRAIN • EAT • PROGRESS • COACH and the swoosh (approved art),
+ * then the Thai name and tagline as live text. `height` = the wordmark's height; `white` = on a purple band.
  */
 export function BrandLockup({ height = 56, href, white = false }: { height?: number; href?: string; white?: boolean }) {
-  const h = Math.round(height * 1.62);
+  const w = Math.round(height * LOGO.lockupRatioToWordmark);
   const body = (
-    <Image
-      src={white ? LOGO.lockupWhite : LOGO.lockup}
-      alt={`FitPao ${BRAND.th} — ${BRAND.tagline}`}
-      width={Math.round(h * LOGO.lockupRatio)}
-      height={h}
-      unoptimized
-      priority
-      draggable={false}
-      className="block h-auto max-w-full select-none"
-      style={{ height: h, width: "auto" }}
-    />
+    <>
+      {white ? (
+        <Wordmark height={height} white />
+      ) : (
+        <Image src={LOGO.lockup} alt={`${BRAND.name} ${BRAND.th} — ${BRAND.taglineEn}`} width={w} height={Math.round(w / LOGO.lockupRatio)} unoptimized priority draggable={false} className="block h-auto max-w-full select-none" style={{ width: w }} />
+      )}
+      <span className={`mt-3 block font-display text-[15px] font-medium ${white ? "text-white/85" : "text-muted"}`}>
+        {BRAND.th} · {BRAND.tagline}
+      </span>
+    </>
   );
   const cls = "mx-auto flex flex-col items-center text-center";
   return href ? (
@@ -72,8 +98,8 @@ export function BrandLockup({ height = 56, href, white = false }: { height?: num
 }
 
 /**
- * A Soft 3D icon from the brand set: each picture is its own light tile, so it is shown with rounded corners and,
- * inside an `.icon-tile`, fills the tile (globals.css). Decoration: the words next to it carry the meaning.
+ * A Premium Soft 3D icon (decoration: the words next to it say what it is). Each picture is its own light lavender tile
+ * (handoff 6.61): on its own it gets rounded corners and a soft shadow; inside an `.icon-tile` it fills the tile.
  */
 export function Icon3D({ name, size = 40, className = "" }: { name: BrandIcon; size?: number; className?: string }) {
   return (
@@ -84,7 +110,7 @@ export function Icon3D({ name, size = 40, className = "" }: { name: BrandIcon; s
       height={size}
       unoptimized
       draggable={false}
-      className={`fp-icon select-none rounded-[24%] ${className}`}
+      className={`fp-3d select-none ${className}`}
     />
   );
 }

@@ -31,7 +31,7 @@ export default async function AdminWellnessPage({ searchParams }: { searchParams
     <div className="flex flex-col gap-5">
       <PageHeader title="Wellness" description="กายภาพ โภชนาการ นวด โยคะ/พิลาทิส · ลูกค้าจองในแอป จ่ายที่ร้าน ฟิตเป้าเก็บค่าธรรมเนียมตามนัดที่เสร็จ วางบิลสิ้นเดือน" action={<Link href="/admin/wellness/billing" className={buttonClass("secondary", "sm")}>วางบิลรายเดือน</Link>} />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {missing && <p role="alert" className="rounded-[14px] bg-yellow-soft px-4 py-2.5 text-[15px]">ยังไม่ได้รันไฟล์ SQL 20261210000000_wellness.sql ใน Supabase</p>}
+      {missing && <p role="alert" className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">ยังไม่ได้รันไฟล์ SQL 20261210000000_wellness.sql ใน Supabase</p>}
 
       <Panel>
         <PanelHeader title="เปิด/ปิดให้ลูกค้าเห็น (แยกตามประเภท)" />

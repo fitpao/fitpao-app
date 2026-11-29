@@ -33,7 +33,7 @@ const FEEL = ["เบามาก", "เบา", "พอดี", "หนัก",
 
 function Tile({ label, value, unit, sub }: { label: string; value: string; unit?: string; sub?: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-[14px] border border-line bg-surface px-4 py-3">
+    <div className="min-w-0 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-0.5 truncate font-display text-xl font-semibold">
         <span className="num">{value}</span>

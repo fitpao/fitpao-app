@@ -9,13 +9,13 @@ function layout({ site, heading, rows, button, footer }: { site: string; heading
   return `<!doctype html><html lang="th"><body style="margin:0;background:#f8f7fc;font-family:Arial,'Noto Sans Thai',sans-serif;color:#17172b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e2dcef;border-top:4px solid #7047eb;border-radius:16px">
-<tr><td style="padding:24px 24px 8px"><img src="${esc(`${site}/brand/logo-email.png`)}" width="180" height="46" alt="ฟิตเป้า (fitpao)" style="display:block;border:0;font-size:20px;font-weight:700;color:#17172b"></td></tr>
+<tr><td style="padding:24px 24px 8px"><img src="${esc(`${site}/brand/logo-email.png`)}" width="180" height="59" alt="ฟิตเป้า (fitpao)" style="display:block;border:0;font-size:20px;font-weight:700;color:#17172b"></td></tr>
 <tr><td style="padding:8px 24px;font-size:16px;line-height:1.6">
 <p style="margin:0 0 16px;font-size:18px;font-weight:700">${esc(heading)}</p>
 ${rows.join("\n")}
 <p style="margin:20px 0"><a href="${esc(button.href)}" style="display:inline-block;background:#7047eb;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:700">${esc(button.label)}</a></p>
 </td></tr>
-<tr><td style="padding:16px 24px 24px;border-top:1px solid #e2dcef;color:#625d78;font-size:12px"><strong style="color:#17172b">ฟิตเป้า</strong> · ฟิตตรงเป้า ก้าวไปด้วยกัน<br>${esc(footer)}</td></tr>
+<tr><td style="padding:16px 24px 24px;border-top:1px solid #e2dcef;color:#625d78;font-size:12px"><strong style="color:#321574">ฟิตเป้า</strong> · ฟิตตรงเป้า ก้าวไปด้วยกัน<br>${esc(footer)}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 

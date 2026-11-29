@@ -107,8 +107,8 @@ export default async function TrainerDashboard({ searchParams }: { searchParams:
       )}
 
       {/* looking after clients, one tap each; แบบประเมิน, โปรแกรม, อาหาร, อาหารเสริม ask whose first (README 6.43) */}
-      <nav aria-label="ดูแลลูกค้า" className="rounded-[20px] border border-line bg-surface px-1.5 py-3.5 md:px-4">
-        <h2 className="fp-bar px-2.5 pb-2 text-[16px] font-bold md:px-0">ดูแลลูกค้า</h2>
+      <nav aria-label="ดูแลลูกค้า" className="rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] px-1.5 py-3 md:px-4">
+        <h2 className="px-2.5 pb-1 text-[15px] font-bold md:px-0">ดูแลลูกค้า</h2>
         <ul className="grid grid-cols-3 gap-y-2 sm:grid-cols-6">
           {([
             ["/trainer/pick?for=intake", "แบบประเมิน", "results", intakeWaiting],
@@ -133,11 +133,11 @@ export default async function TrainerDashboard({ searchParams }: { searchParams:
 
       {/* the two money doors: one wallet for every channel, and every price in one place (README 6.32) */}
       <nav aria-label="เงินและราคา" className="grid grid-cols-2 gap-3">
-        <Link href="/trainer/earnings" className="flex flex-col items-start gap-2 rounded-[14px] border border-line bg-surface p-3 hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-3">
+        <Link href="/trainer/earnings" className="flex flex-col items-start gap-2 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-3 hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-3">
           <span className="icon-tile grid size-14 shrink-0 place-items-center rounded-[18px]"><Icon3D name="wallet" size={42} /></span>
-          <span className="min-w-0"><span className="block font-semibold">กระเป๋ารายได้</span><span className="num block text-[20px] leading-tight font-bold text-brand-ink">{formatTHB(Number(balance))}</span><span className="block text-xs text-muted">ถอนได้</span></span>
+          <span className="min-w-0"><span className="block font-semibold">กระเป๋ารายได้</span><span className="num block text-sm text-muted">ถอนได้ {formatTHB(Number(balance))}</span></span>
         </Link>
-        <Link href="/trainer/prices" className="relative flex flex-col items-start gap-2 rounded-[14px] border border-line bg-surface p-3 hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-3">
+        <Link href="/trainer/prices" className="relative flex flex-col items-start gap-2 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-3 hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-3">
           <span className="icon-tile relative grid size-14 shrink-0 place-items-center rounded-[18px]">
             <Icon3D name="price" size={42} />
             {askNews > 0 && <span className="num absolute -top-1 -right-1 min-w-5 rounded-full bg-red px-1.5 text-center text-[11px] leading-5 font-semibold text-on-accent">{askNews}</span>}
@@ -163,14 +163,14 @@ export default async function TrainerDashboard({ searchParams }: { searchParams:
                 key={l}
                 href={filter === l ? "/trainer" : `/trainer?level=${l}`}
                 aria-current={filter === l ? "true" : undefined}
-                className={`rounded-[14px] border bg-surface px-4 py-3 hover:bg-surface-2 ${filter === l ? "border-brand ring-1 ring-brand" : "border-line"}`}
+                className={`rounded-[16px] border bg-surface px-4 py-3 hover:bg-surface-2 ${filter === l ? "border-brand ring-1 ring-brand" : "border-line"}`}
               >
                 <p className="flex items-center gap-1.5 text-sm text-muted"><span className={`size-2 rounded-full ${DOT[l]}`} aria-hidden /> {LEVEL[l].label}</p>
                 <p className="font-display text-2xl font-semibold"><span className="num">{count(l)}</span> <span className="text-sm font-normal text-muted">คน</span></p>
                 <p className="text-xs text-muted">{LEVEL[l].hint}</p>
               </Link>
             ))}
-            <div className="rounded-[14px] border border-line bg-surface px-4 py-3">
+            <div className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3">
               <p className="text-sm text-muted">ฝึกตามแผน 14 วัน</p>
               <p className="num font-display text-2xl font-semibold">{adh.due ? `${Math.round((adh.done / adh.due) * 100)}%` : "-"}</p>
               <p className="text-xs text-muted">ทุกคนรวม {adh.done}/{adh.due} วันฝึก</p>

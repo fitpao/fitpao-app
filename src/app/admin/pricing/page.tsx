@@ -53,10 +53,10 @@ export default async function AdminPricingPage({ searchParams }: { searchParams:
         description="ค่าธรรมเนียมแพลตฟอร์มและวันรอถอนตามระดับโค้ช ราคากลางของเทรนที่ยิม และช่วงราคาของยิม ทุกการเปลี่ยนถูกบันทึกในบันทึกการใช้งาน รายการที่ลูกค้าจ่ายแล้วใช้ค่าเดิมเสมอ"
       />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {missing && <p role="alert" className="rounded-[14px] bg-yellow-soft px-4 py-2.5 text-[15px]">{PRICING_MISSING}</p>}
+      {missing && <p role="alert" className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">{PRICING_MISSING}</p>}
       {row.data?.updated_at && by && <p className="-mt-2 text-xs text-muted">แก้ล่าสุด {formatThaiDate(row.data.updated_at.slice(0, 10), "full")} โดย {by}</p>}
 
-      <nav aria-label="หมวดราคา" className="flex gap-1 overflow-x-auto rounded-[16px] bg-surface-2 p-1">
+      <nav aria-label="หมวดราคา" className="flex gap-1 overflow-x-auto rounded-[14px] bg-surface-2 p-1">
         {TABS.map((t) => (
           <Link
             key={t.key}

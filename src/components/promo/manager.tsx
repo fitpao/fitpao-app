@@ -22,7 +22,7 @@ export async function PromoManager({ as, userId, ownerId, ownerName }: { as: "gy
   const sells = as === "gym" ? "บัตรรายวัน สมาชิก และ PT ของยิม" : "แพ็กเทรน";
   return (
     <div className="flex flex-col gap-5">
-      {why && <p className="rounded-[14px] bg-yellow-soft px-4 py-2.5 text-[15px]">{why} จึงยังเข้าร่วมแคมเปญหรือซื้อโฆษณาไม่ได้</p>}
+      {why && <p className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">{why} จึงยังเข้าร่วมแคมเปญหรือซื้อโฆษณาไม่ได้</p>}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">แคมเปญลดราคา</h2>
@@ -75,7 +75,7 @@ export async function PromoManager({ as, userId, ownerId, ownerName }: { as: "gy
                 {a.edited_at && <p className="text-xs text-muted">ทีมงานแก้ไขข้อความหรือกลุ่มเป้าหมายเมื่อ {formatDateTime(a.edited_at)}</p>}
                 {a.placement === "home" && !["rejected", "canceled"].includes(a.status) && (
                   // the owner's own graphic for the card (README 6.55): the admin approves it first, to keep one look across the app
-                  <details className="rounded-[16px] border border-line px-3 py-2">
+                  <details className="rounded-[14px] border border-line px-3 py-2">
                     <summary className="cursor-pointer text-sm font-medium text-brand-ink">
                       {a.image_pending ? "รูปโฆษณา: รอแอดมินอนุมัติ" : a.image_path ? "รูปโฆษณา: แสดงอยู่ · เปลี่ยน/เอาออก" : "ใช้รูปกราฟิกของคุณแทนการ์ด"}
                     </summary>

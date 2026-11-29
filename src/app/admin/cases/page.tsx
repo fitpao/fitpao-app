@@ -17,7 +17,7 @@ export default async function CasesPage({ searchParams }: { searchParams: Promis
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title="แฟ้มคดี" description="เรื่องร้องเรียนและปัญหาของเทรนเนอร์ บันทึกตามลำดับเวลา แก้หรือลบไม่ได้ การระงับเทรนเนอร์ทุกครั้งเข้าแฟ้มอัตโนมัติ เปิดแฟ้มใหม่ได้จากหน้าผู้ใช้ของเทรนเนอร์" />
-      <nav aria-label="สถานะ" className="flex gap-1 rounded-[16px] bg-surface-2 p-1">
+      <nav aria-label="สถานะ" className="flex gap-1 rounded-[14px] bg-surface-2 p-1">
         {[["", "เปิดอยู่"], ["closed", "ปิดแล้ว"]].map(([k, l]) => <Link key={k} href={k ? `/admin/cases?s=${k}` : "/admin/cases"} aria-current={(closed ? "closed" : "") === k ? "page" : undefined} className={`flex-1 rounded-[9px] px-3 py-2 text-center text-sm ${(closed ? "closed" : "") === k ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted"}`}>{l}</Link>)}
       </nav>
       <Panel>

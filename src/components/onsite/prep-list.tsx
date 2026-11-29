@@ -43,7 +43,7 @@ export function PrepList({ sessionId, items, done: initial }: { sessionId: strin
           );
         })}
       </ul>
-      {err && <p role="alert" className="mt-2 text-xs text-[#ffd2c6]">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-xs text-[#ffc9d4]">{err}</p>}
     </div>
   );
 }

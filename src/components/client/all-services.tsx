@@ -11,12 +11,12 @@ import { Icon3D, type BrandIcon } from "@/components/brand";
  */
 export interface ServiceItem { href: string; label: string; icon: BrandIcon | "goal"; badge?: number; /** something new, no count */ dot?: boolean }
 
-/** where: the phone pages or the wide grid ("goal" = แบบประเมิน: the goal tile of the 3D set) */
-function Tile({ s }: { s: ServiceItem; where: "m" | "d" }) {
+/** where: the phone pages or the wide grid (each draws its own Mark, so one hidden copy can't blank the other) */
+function Tile({ s, where }: { s: ServiceItem; where: "m" | "d" }) {
   return (
     <Link href={s.href} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 text-center">
-      <span className="icon-tile relative grid size-12 place-items-center rounded-[16px] transition-transform group-hover:-translate-y-0.5 min-[380px]:size-14 min-[380px]:rounded-[18px]">
-        <Icon3D name={s.icon === "goal" ? "assessment" : s.icon} size={40} />
+      <span className="icon-tile relative grid size-14 place-items-center rounded-[18px] transition-transform group-hover:-translate-y-0.5">
+        <Icon3D name={s.icon === "goal" ? "assessment" : s.icon} size={56} />
         {s.badge ? (
           <span className="num absolute -top-1.5 -right-1.5 min-w-5 rounded-full border-2 border-surface bg-red px-1 text-center text-[11px] leading-4 font-semibold text-on-accent">
             {s.badge > 9 ? "9+" : s.badge}
@@ -34,7 +34,7 @@ export function AllServices({ items }: { items: ServiceItem[] }) {
   const [page, setPage] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   return (
-    <nav aria-label="เมนูทั้งหมด" className="rounded-[20px] border border-line bg-surface px-2 pt-3 pb-2.5 shadow-[var(--shadow-card)] md:px-4">
+    <nav aria-label="เมนูทั้งหมด" className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-2 pt-3 pb-2.5 md:px-4">
       <div className="md:hidden">
         <div
           ref={strip}

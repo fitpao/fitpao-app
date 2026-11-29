@@ -13,7 +13,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
         <main style={{ maxWidth: 420, margin: "0 auto", padding: "64px 16px" }}>
           <h1 style={{ fontSize: 22 }}>เปิดหน้านี้ไม่สำเร็จ</h1>
           <p style={{ color: "#625d78", lineHeight: 1.6 }}>ระบบบันทึกปัญหานี้ไว้แล้ว ลองใหม่อีกครั้ง ถ้ายังไม่ได้ แจ้งทีมงาน</p>
-          <button type="button" onClick={() => retry()} style={{ height: 40, padding: "0 20px", borderRadius: 999, border: 0, background: "#7047eb", color: "#fff", fontWeight: 700 }}>ลองใหม่</button>
+          <button type="button" onClick={() => retry()} style={{ height: 44, padding: "0 22px", borderRadius: 999, border: 0, background: "#7047eb", color: "#fff", fontWeight: 700 }}>ลองใหม่</button>
         </main>
       </body>
     </html>

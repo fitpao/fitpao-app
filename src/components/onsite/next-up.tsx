@@ -33,7 +33,7 @@ export function NextUp({ s, now, starts }: { s: SessionRow; now: number; starts:
   const trainer = s.trainer?.full_name ?? "เทรนเนอร์";
   const free = freeToChange(s, now);
   return (
-    <section aria-label="นัดถัดไป" data-next-up className="hero overflow-hidden rounded-[24px] text-white shadow-[var(--shadow-card)]">
+    <section aria-label="นัดถัดไป" data-next-up className="overflow-hidden rounded-[24px] bg-[linear-gradient(150deg,#6a3fe3,#321574)] text-white shadow-[var(--shadow-card)]">
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-semibold opacity-80">{live ? "กำลังเทรนอยู่" : "นัดถัดไป"}</span>

@@ -68,7 +68,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
     <div className="flex flex-col gap-5">
       <PageHeader title="กระเป๋ารายได้" description={showOnsite ? "รายได้ทุกช่องทาง (ออนไลน์ ที่ยิม นอกสถานที่) รวมในกระเป๋าเดียว ถอนครั้งเดียว หักค่าธรรมเนียมแล้ว" : "ค่าเทรนที่ลูกค้าจ่ายผ่านแอป หักค่าธรรมเนียมแพลตฟอร์มแล้ว"} action={<RankChip rank={rank} />} />
 
-      <section aria-label="ยอดเงิน" className="hero relative overflow-hidden rounded-[20px] p-5 pr-24 text-on-accent shadow-[var(--shadow-card)]">
+      <section aria-label="ยอดเงิน" className="relative overflow-hidden rounded-[14px] bg-nav p-5 pr-24 text-on-accent">
         <Icon3D name="wallet" size={88} className="pointer-events-none absolute -right-2 -bottom-3 rotate-[-8deg] opacity-90" />
         <p className="text-sm opacity-80">ถอนได้ตอนนี้</p>
         <p className="num font-display text-[40px] leading-tight font-semibold">{formatTHB(bal.available, { decimals: true })}</p>

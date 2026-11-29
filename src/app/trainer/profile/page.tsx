@@ -53,7 +53,7 @@ export default async function MyProfilePage({ searchParams }: { searchParams: Pr
       />
 
       {news.map((r) => (
-        <div key={r.id} role="status" className={`flex flex-wrap items-center gap-3 rounded-[16px] px-4 py-3 text-[15px] ${r.status === "approved" ? "bg-green-soft" : "bg-red-soft"}`}>
+        <div key={r.id} role="status" className={`flex flex-wrap items-center gap-3 rounded-[14px] px-4 py-3 text-[15px] ${r.status === "approved" ? "bg-green-soft" : "bg-red-soft"}`}>
           <span className="min-w-0 flex-1">
             {r.status === "approved" ? `แอดมินอนุมัติการแก้${KIND[r.kind] ?? "โปรไฟล์"}แล้ว` : `แอดมินยังไม่อนุมัติการแก้${KIND[r.kind] ?? "โปรไฟล์"}`}
             {r.note && <span className="block text-sm">เหตุผล: {r.note}</span>}

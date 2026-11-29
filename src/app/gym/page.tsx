@@ -38,24 +38,21 @@ export default async function GymCounterPage({ searchParams }: { searchParams: P
       <PageHeader title="เคาน์เตอร์" description={`${gym.name} · สแกน QR ในแอปของลูกค้าหรือเทรนเนอร์ ระบบบอกทันทีว่าเข้าได้หรือไม่`} />
       <AdminNotice ok={sp.ok} error={sp.error} />
       {(!gym.partner || !sw.gyms || gym.paused) && (
-        <p className="rounded-[14px] bg-yellow-soft px-4 py-2.5 text-[15px]">
+        <p className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">
           {!gym.partner ? "ยิมนี้ยังไม่ได้เปิดขายในแอป ผู้ดูแลฟิตเป้าเปิดให้เมื่อพร้อม ตั้งรายการขายไว้ก่อนได้" : !sw.gyms ? "ฟิตเป้ายังไม่เปิดยิมพาร์ทเนอร์ให้ผู้ใช้เห็น ตั้งรายการขายไว้ก่อนได้" : "ปิดการขายชั่วคราวอยู่ บัตรที่ขายไปแล้วยังสแกนได้"}
         </p>
       )}
-      {/* the counter: one purple card, the scan box inside (6.62) */}
-      <section aria-labelledby="scan-h" className="hero rounded-[22px] p-4 shadow-[var(--shadow-card)] md:p-6">
-        <div className="mb-3 flex items-center gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-[14px] border-2 border-lime/80 text-lime"><ScanLine size={26} aria-hidden /></span>
-          <div className="min-w-0">
-            <h2 id="scan-h" className="text-[20px] leading-tight font-bold">สแกน QR เข้าใช้บริการ</h2>
-            <p className="text-sm text-white/80">QR จากแอปสมาชิกหรือแอปเทรนเนอร์ (ฟิตเป้า)</p>
-          </div>
+      {/* the counter's scan box on a purple card with lime scan corners (FitPao 6.62; same ScanBox and action) */}
+      <section className="hero rounded-[22px] p-3 shadow-[var(--shadow-card)] md:p-4">
+        <div className="flex items-center gap-3 px-1 pt-1 pb-3">
+          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-[14px] border-2 border-lime/90 text-lime"><ScanLine size={26} /></span>
+          <p className="font-display text-lg leading-tight font-semibold">สแกน QR เข้าใช้บริการ</p>
         </div>
-        <ScanBox />
+        <div className="rounded-[16px] bg-surface p-3 text-ink md:p-4"><ScanBox /></div>
       </section>
       <div className="grid grid-cols-2 gap-3">
-        <Panel className="flex flex-col items-start gap-2 p-3.5 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-3 md:p-4"><Icon3D name="gym" size={44} className="shrink-0" /><span className="min-w-0"><span className="block text-sm text-muted">เข้ายิมวันนี้</span><span className="num block text-[26px] leading-tight font-bold">{rows.length} <span className="text-sm font-normal text-muted">คน</span></span></span></Panel>
-        <Panel className="flex flex-col items-start gap-2 p-3.5 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-3 md:p-4"><Icon3D name="tag" size={44} className="shrink-0" /><span className="min-w-0"><span className="block text-sm text-muted">ขายในแอปวันนี้</span><span className="num block truncate text-[22px] leading-tight font-bold md:text-[26px]">{formatTHB(sold)}</span></span></Panel>
+        <Panel className="flex items-center gap-2.5 p-3.5 md:gap-3 md:p-4"><span className="icon-tile grid size-10 shrink-0 rounded-[12px] md:size-12 md:rounded-[14px]" aria-hidden><Icon3D name="workout" size={48} /></span><span className="min-w-0"><span className="block text-[13px] whitespace-nowrap text-muted md:text-sm">เข้ายิมวันนี้</span><span className="num block text-2xl font-semibold">{rows.length} <span className="text-sm font-normal text-muted">คน</span></span></span></Panel>
+        <Panel className="flex items-center gap-2.5 p-3.5 md:gap-3 md:p-4"><span className="icon-tile grid size-10 shrink-0 rounded-[12px] md:size-12 md:rounded-[14px]" aria-hidden><Icon3D name="wallet" size={48} /></span><span className="min-w-0"><span className="block text-[13px] whitespace-nowrap text-muted md:text-sm">ขายในแอปวันนี้</span><span className="num block truncate text-2xl font-semibold">{formatTHB(sold)}</span></span></Panel>
       </div>
       {withTrainers.length > 0 && (
         <Panel>

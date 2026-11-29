@@ -1,12 +1,10 @@
 "use client";
 
-// The section's 3D tile in front of a page's title (6.62; on the right of a navy band in 6.56–6.61): picked from the page's
-// address, so every page that uses PageHeader gets the picture of its section without each page choosing one. Decoration only.
+// The Soft 3D tile beside a page's title (PageHeader; FitPao 6.62): picked from the page's address, so every
+// page that uses PageHeader gets the picture of its section without each page choosing one. Decoration only.
 import { usePathname } from "next/navigation";
 import { Icon3D, type BrandIcon } from "@/components/brand";
 
-// 6.62: every key is now one tile of the same set, so no key needs swapping any more
-const ORIGINAL: Partial<Record<BrandIcon, BrandIcon>> = {};
 
 /** a path segment → the picture for pages under it (the last segment that has one wins: /trainer/clients/x/supplements → supplement) */
 const BY_SEGMENT: Record<string, BrandIcon> = {
@@ -28,10 +26,9 @@ export function BandArt({ icon }: { icon?: BrandIcon }) {
   let pick = icon;
   for (let i = segs.length - 1; !pick && i >= 0; i--) pick = BY_SEGMENT[segs[i]];
   if (!pick) return null;
-  pick = ORIGINAL[pick] ?? pick;
   return (
-    <span aria-hidden className="band-art pointer-events-none shrink-0">
-      <Icon3D name={pick} size={64} className="size-12 md:size-14" />
+    <span aria-hidden className="icon-tile pointer-events-none grid size-12 shrink-0 place-items-center rounded-[16px] md:size-14 md:rounded-[18px]">
+      <Icon3D name={pick} size={56} />
     </span>
   );
 }

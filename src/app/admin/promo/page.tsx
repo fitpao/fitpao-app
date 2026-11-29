@@ -32,8 +32,8 @@ export default async function AdminPromoPage({ searchParams }: { searchParams: P
     <div className="flex flex-col gap-5">
       <PageHeader title="ดีลและโฆษณา" description="แคมเปญลดราคาที่ยิมและเทรนเนอร์เข้าร่วม โค้ดส่วนลดจากพาร์ทเนอร์ และโฆษณาที่ต้องตรวจก่อนขึ้น" />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {!sw.ads && <p className="rounded-[14px] bg-yellow-soft px-4 py-2.5 text-[15px]">สวิตช์ “ดีล แคมเปญ และโฆษณา” ปิดอยู่ ลูกค้ายังไม่เห็นสิ่งที่ตั้งไว้ที่นี่ เปิดได้ที่ <Link href="/admin/settings" className="font-medium text-brand-ink underline">สวิตช์ฟีเจอร์</Link></p>}
-      <nav aria-label="ดีลและโฆษณา" className="flex gap-1 overflow-x-auto rounded-[16px] bg-surface-2 p-1">
+      {!sw.ads && <p className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">สวิตช์ “ดีล แคมเปญ และโฆษณา” ปิดอยู่ ลูกค้ายังไม่เห็นสิ่งที่ตั้งไว้ที่นี่ เปิดได้ที่ <Link href="/admin/settings" className="font-medium text-brand-ink underline">สวิตช์ฟีเจอร์</Link></p>}
+      <nav aria-label="ดีลและโฆษณา" className="flex gap-1 overflow-x-auto rounded-[14px] bg-surface-2 p-1">
         {TABS.map((x) => <Link key={x.key} href={x.key ? `/admin/promo?tab=${x.key}` : "/admin/promo"} aria-current={tab === x.key ? "page" : undefined} className={`flex-1 rounded-[9px] px-3 py-2 text-center text-sm whitespace-nowrap ${tab === x.key ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted"}`}>{x.label}</Link>)}
       </nav>
       {tab === "" && <Campaigns t={t} ps={ps} pName={pName} db={db} />}
@@ -86,7 +86,7 @@ async function Campaigns({ t, ps, pName, db }: { t: string; ps: Ps; pName: (id: 
             <Label>ส่วนลดต่ำสุด %<Input name="min_pct" type="number" min={5} max={70} defaultValue={10} required className="num" /></Label>
             <Label>ส่วนลดสูงสุด %<Input name="max_pct" type="number" min={5} max={70} defaultValue={30} required className="num" /></Label>
             <Label>ร่วมกับพาร์ทเนอร์<Select name="partner_id" defaultValue=""><option value="">ไม่มี</option>{ps.filter((p) => p.active).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Label>
-            <div className="grid grid-cols-2 gap-3"><Label>สี 1<Input name="tone1" type="color" defaultValue="#7047eb" /></Label><Label>สี 2<Input name="tone2" type="color" defaultValue="#321574" /></Label></div>
+            <div className="grid grid-cols-2 gap-3"><Label>สี 1<Input name="tone1" type="color" defaultValue="#ff7a45" /></Label><Label>สี 2<Input name="tone2" type="color" defaultValue="#e2461c" /></Label></div>
           </div>
           <fieldset className="flex flex-col gap-1.5"><legend className="text-sm font-medium">ลดอะไร</legend><div className="flex flex-wrap gap-2">{ITEMS.map((i) => <label key={i} className={check}><input type="checkbox" name="covers" value={i} defaultChecked={i !== "pt"} className="sr-only" />{ITEM_LABEL[i]}</label>)}</div></fieldset>
           <div className="flex flex-wrap items-end gap-3 rounded-md border border-line p-3">

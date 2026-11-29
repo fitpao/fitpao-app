@@ -29,7 +29,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
   const ch = CHANNELS.some((c) => c.v === sp.ch) ? (sp.ch as "" | "packs" | "gym" | "ads") : "";
   const { db } = await requireAdmin();
   const tabs = (
-    <nav aria-label="ช่องทาง" className="flex gap-1 overflow-x-auto rounded-[16px] bg-surface-2 p-1">
+    <nav aria-label="ช่องทาง" className="flex gap-1 overflow-x-auto rounded-[14px] bg-surface-2 p-1">
       {CHANNELS.map((c) => <Link key={c.v} href={c.v ? `/admin/payments?ch=${c.v}` : "/admin/payments"} aria-current={ch === c.v ? "page" : undefined} className={`flex-1 rounded-[9px] px-3 py-2 text-center text-sm whitespace-nowrap ${ch === c.v ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted"}`}>{c.label}</Link>)}
     </nav>
   );

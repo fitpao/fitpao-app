@@ -37,7 +37,7 @@ export default async function GymQuestsPage({ searchParams }: { searchParams: Pr
     <div className="flex flex-col gap-5">
       <PageHeader title="ภารกิจ" description="ลูกค้าที่เล่นภารกิจฟิตเป้าเช็คอินที่ยิมเพื่อเก็บแต้ม ยิมตั้งภารกิจของตัวเองพร้อมรางวัลที่เคาน์เตอร์ได้" />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {!sw.quests && <p className="rounded-[14px] bg-yellow-soft px-4 py-2.5 text-[15px]">ฟิตเป้ายังไม่เปิดภารกิจให้ลูกค้า รางวัลที่ให้ไปแล้วยังสแกนที่เคาน์เตอร์ได้</p>}
+      {!sw.quests && <p className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">ฟิตเป้ายังไม่เปิดภารกิจให้ลูกค้า รางวัลที่ให้ไปแล้วยังสแกนที่เคาน์เตอร์ได้</p>}
 
       {sw.quests && (
         <Panel className="flex flex-col items-start gap-4 p-4 sm:flex-row sm:items-center">

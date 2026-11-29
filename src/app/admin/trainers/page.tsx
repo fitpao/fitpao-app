@@ -16,7 +16,7 @@ export const metadata = { title: "เทรนเนอร์และยิม"
 
 function Tile({ label, value, sub, href }: { label: string; value: string; sub?: string; href?: string }) {
   const body = <><p className="text-sm text-muted">{label}</p><p className="num font-display text-2xl font-semibold">{value}</p>{sub && <p className="text-xs text-muted">{sub}</p>}</>;
-  return href ? <Link href={href} className="rounded-[14px] border border-line bg-surface px-4 py-3 hover:bg-surface-2">{body}</Link> : <div className="rounded-[14px] border border-line bg-surface px-4 py-3">{body}</div>;
+  return href ? <Link href={href} className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3 hover:bg-surface-2">{body}</Link> : <div className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3">{body}</div>;
 }
 
 /** how trainers and gyms are doing: who sells, who needs a look, what is waiting */

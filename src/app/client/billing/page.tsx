@@ -121,7 +121,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             <form
               key={p.id}
               action={choosePackage}
-              className={`relative flex flex-col rounded-[16px] border bg-surface p-5 ${featured ? "border-accent ring-1 ring-accent" : "border-line"}`}
+              className={`relative flex flex-col rounded-[14px] border bg-surface p-5 ${featured ? "border-accent ring-1 ring-accent" : "border-line"}`}
             >
               {featured && <span className="absolute -top-3 left-5 rounded-full bg-brand-fill px-2.5 py-0.5 text-xs font-semibold text-on-brand">แนะนำ</span>}
               <input type="hidden" name="package_id" value={p.id} />

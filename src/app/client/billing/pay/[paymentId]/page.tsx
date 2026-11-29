@@ -37,7 +37,7 @@ export default async function MockPayPage({ params }: { params: Promise<{ paymen
         โหมดทดสอบ: หน้านี้จำลองหน้าชำระเงินของ gateway ไม่มีการตัดเงินจริง
       </p>
 
-      <section className="rounded-[16px] border border-line bg-surface p-5">
+      <section className="rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-5">
         <p className="text-sm text-muted">ยอดชำระ</p>
         <p className="num text-4xl font-bold">{formatTHB(payment.amount_satang, { decimals: true })}</p>
         <p className="mt-1 text-[15px]">

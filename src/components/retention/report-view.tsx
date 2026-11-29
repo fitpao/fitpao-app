@@ -14,7 +14,7 @@ export const reportPeriod = (r: Pick<ProgressReport, "period_start" | "period_en
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-[14px] border border-line bg-surface px-4 py-3">
+    <div className="flex min-w-0 flex-col rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3">
       <span className="text-xs text-muted">{label}</span>
       <span className="num truncate font-display text-2xl font-semibold">{value}</span>
       {sub && <span className="num truncate text-xs text-muted">{sub}</span>}
@@ -52,7 +52,7 @@ export function ReportView({ r, coachName, footer }: { r: ReportLike; coachName?
 
   return (
     <article className="flex flex-col gap-4" aria-label={reportTitle(r)}>
-      <header className="hero rounded-[20px] p-5 text-on-accent">
+      <header className="rounded-[14px] bg-nav p-5 text-on-accent">
         <p className="num text-sm opacity-80">{reportPeriod(r)} · {REPORT_DAYS} วัน</p>
         <h2 className="mt-0.5 font-display text-2xl font-semibold">{reportTitle(r)}</h2>
         {coachName && <p className="mt-3 text-sm opacity-85">จาก{coachName}</p>}
@@ -61,14 +61,14 @@ export function ReportView({ r, coachName, footer }: { r: ReportLike; coachName?
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{tiles.map((t) => <Tile key={t.label} {...t} />)}</div>
 
       {r.note.trim() && (
-        <section className="rounded-[14px] border border-line bg-surface p-4">
+        <section className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
           <h3 className="mb-1.5 font-semibold">จากโค้ช</h3>
           <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">{r.note}</p>
         </section>
       )}
 
       <div className={`grid gap-4 md:items-start ${s.lifts.length ? "md:grid-cols-2" : ""}`}>
-        <section className="rounded-[14px] border border-line bg-surface p-4">
+        <section className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
           <h3 className="mb-3 font-semibold">วินัยเดือนนี้</h3>
           <ul className="flex flex-col gap-3.5">
             <Meter label="การฝึก" a={s.done} b={s.planned} unit="ครั้ง" />
@@ -78,7 +78,7 @@ export function ReportView({ r, coachName, footer }: { r: ReportLike; coachName?
           </ul>
         </section>
         {s.lifts.length > 0 && (
-          <section className="rounded-[14px] border border-line bg-surface">
+          <section className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)]">
             <h3 className="px-4 pt-4 pb-2 font-semibold">ความแข็งแรง</h3>
             <ul className="divide-y divide-line">
               {s.lifts.map((l) => {
@@ -100,7 +100,7 @@ export function ReportView({ r, coachName, footer }: { r: ReportLike; coachName?
       </div>
 
       {r.next_goals.length > 0 && (
-        <section className="rounded-[14px] border border-line bg-surface p-4">
+        <section className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
           <h3 className="mb-2 font-semibold">เป้าหมายเดือนหน้า</h3>
           <ol className="flex flex-col gap-2">
             {r.next_goals.map((g, i) => (

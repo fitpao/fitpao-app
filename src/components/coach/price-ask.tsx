@@ -75,7 +75,7 @@ export function PriceAskForm({ userId, rankLabel, floor, current, monthly }: {
   const [month, setMonth] = useState(monthly ? String(Math.max(monthly.current, monthly.floor) / 100) : "");
   if (!open) return <Opener label="ขอปรับราคาเทรนที่ยิม" hint="มีราคาเดิมที่ที่อื่น ผลงาน หรือใบรับรองเพิ่ม? ขออัปค่าตัวได้ แอดมินดูหลักฐานแล้วอนุมัติ" onOpen={() => setOpen(true)} />;
   return (
-    <form action={action} aria-label="ขอปรับราคาเทรนที่ยิม" className="flex flex-col gap-3 rounded-[16px] border border-line p-3">
+    <form action={action} aria-label="ขอปรับราคาเทรนที่ยิม" className="flex flex-col gap-3 rounded-[14px] border border-line p-3">
       <p className="text-sm">ราคาต่อครั้งใช้ทั้งที่ยิมและนอกสถานที่ (ค่าเดินทางตั้งเองแยก) <Badge>ราคากลางระดับ {rankLabel} {baht(floor.rate)}/ครั้ง</Badge></p>
       <div className="grid grid-cols-2 gap-3">
         <Label hint={`ไม่ต่ำกว่า ${baht(floor.rate)} · สูงสุด ${baht(floor.max)}`}>
@@ -115,7 +115,7 @@ export function OnlinePriceAskForm({ userId, rows, maxTimes }: { userId: string;
   const [prices, setPrices] = useState<Record<string, string>>(() => Object.fromEntries(rows.map((r) => [r.id, String(r.current / 100)])));
   if (!open) return <Opener label="ขอปรับราคาเทรนออนไลน์" hint="ตั้งราคาแพ็กเกจของคุณเองได้ ไม่ต่ำกว่าราคากลาง แอดมินดูหลักฐานแล้วอนุมัติ" onOpen={() => setOpen(true)} />;
   return (
-    <form action={action} aria-label="ขอปรับราคาเทรนออนไลน์" className="flex flex-col gap-3 rounded-[16px] border border-line p-3">
+    <form action={action} aria-label="ขอปรับราคาเทรนออนไลน์" className="flex flex-col gap-3 rounded-[14px] border border-line p-3">
       <p className="text-sm">ใส่ราคาใหม่เฉพาะแพ็กที่ต้องการเปลี่ยน (บาท) อนุมัติแล้วลูกค้าของคุณเห็นและจ่ายราคานี้ราคาเดียว ตั้งแต่ซื้อหรือต่ออายุครั้งถัดไป</p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {rows.map((r) => (

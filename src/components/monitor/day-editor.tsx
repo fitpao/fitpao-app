@@ -52,7 +52,7 @@ export function DayEditor({ clientId, workoutId, initial, backHref, library }: {
   return (
     <div className="flex flex-col gap-4">
       <ExerciseDatalist lib={library} />
-      <section className="flex flex-wrap items-end gap-3 rounded-[14px] border border-line bg-surface p-4">
+      <section className="flex flex-wrap items-end gap-3 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
         <Label>ชื่อวัน<Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Push / Lower A / Full body" className="w-60" /></Label>
         <label className="flex h-10 items-center gap-2 text-sm">
           <input type="checkbox" checked={rest} onChange={(e) => setRest(e.target.checked)} className="size-4 accent-[var(--brand)]" /> วันพัก
@@ -63,7 +63,7 @@ export function DayEditor({ clientId, workoutId, initial, backHref, library }: {
       {!rest && (
         <ol className="flex flex-col gap-3">
           {exs.map((ex, i) => (
-            <li key={ex.key} className="rounded-[14px] border border-line bg-surface p-3">
+            <li key={ex.key} className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-3">
               <div className="flex items-center gap-2">
                 <span className="num w-5 text-sm text-muted">{i + 1}</span>
                 <Input list={EX_LIST} value={ex.name} onChange={(e) => upd(ex.key, { name: e.target.value })} onBlur={() => snapName(library, ex.name) !== ex.name && upd(ex.key, { name: snapName(library, ex.name) })} placeholder="พิมพ์หรือเลือกท่า" aria-label="ชื่อท่า" autoComplete="off" maxLength={60} />
@@ -94,7 +94,7 @@ export function DayEditor({ clientId, workoutId, initial, backHref, library }: {
         </Button>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-3">
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="size-4 accent-[var(--brand)]" /> แจ้งลูกค้าทางแชท
         </label>

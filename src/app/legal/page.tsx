@@ -10,7 +10,7 @@ export default function LegalIndex() {
     <>
       <h1 className="text-2xl font-semibold">เอกสารและนโยบาย</h1>
       <p className="mt-2 text-[15px] text-muted">ข้อตกลงและนโยบายทั้งหมดของฟิตเป้า แต่ละฉบับมีเลขเวอร์ชัน และระบบเก็บเวลาที่คุณยอมรับแต่ละฉบับไว้</p>
-      <ul className="mt-6 divide-y divide-line rounded-[16px] border border-line bg-surface">
+      <ul className="mt-6 divide-y divide-line rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)]">
         {LEGAL_ORDER.map((k) => {
           const d = LEGAL[k];
           return (

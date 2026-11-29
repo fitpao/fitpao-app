@@ -23,7 +23,7 @@ function A({ to, children }: { to: Parameters<typeof legalHref>[0]; children: Re
 }
 function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto rounded-[14px] border border-line">
+    <div className="overflow-x-auto rounded-[16px] border border-line">
       <table className="w-full min-w-[560px] text-left text-sm">
         <thead className="bg-surface-2"><tr>{head.map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
         <tbody className="divide-y divide-line">{rows.map((r, i) => <tr key={i} className="align-top">{r.map((c, j) => <td key={j} className="px-3 py-2">{c}</td>)}</tr>)}</tbody>
