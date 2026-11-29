@@ -269,18 +269,8 @@ export default async function ClientDetailPage({
                                       {ex.set_logs.length ? (
                                         [...ex.set_logs]
                                           .sort((a, b) => a.set_number - b.set_number)
-                                          .map((l, i) => {
-                                            // lighter than prescribed = the client couldn't manage it today
-                                            const light = ex.weight_kg != null && l.weight_kg != null && Number(l.weight_kg) < Number(ex.weight_kg);
-                                            return (
-                                              <span key={l.set_number}>
-                                                {i > 0 && ", "}
-                                                <span className={light ? "font-semibold text-red" : undefined} title={light ? "ต่ำกว่าที่สั่ง" : undefined}>
-                                                  {`${l.weight_kg ?? "BW"}×${l.reps ?? "-"}`}
-                                                </span>
-                                              </span>
-                                            );
-                                          })
+                                          .map((l) => `${l.weight_kg ?? "BW"}×${l.reps ?? "-"}`)
+                                          .join(", ")
                                       ) : (
                                         <span className="text-muted">-</span>
                                       )}
@@ -289,9 +279,6 @@ export default async function ClientDetailPage({
                                 ))}
                               </tbody>
                             </table>
-                            {w.workout_exercises.some((ex) => ex.weight_kg != null && ex.set_logs.some((l) => l.weight_kg != null && Number(l.weight_kg) < Number(ex.weight_kg))) && (
-                              <p className="mt-2 text-xs text-muted"><span className="font-semibold text-red">ตัวแดง</span> = ลูกค้ายกเบากว่าที่สั่ง</p>
-                            )}
                           </div>
                         )}
                       </details>
