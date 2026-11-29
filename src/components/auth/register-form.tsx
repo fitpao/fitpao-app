@@ -31,6 +31,9 @@ export function RegisterForm({ defaultCode, texts }: { defaultCode?: string; tex
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      {/* React resets the form after a failed submit; the radios would fall back to "client" while the screen
+          (and its documents) still show the chosen role, so the role is sent from state instead (6.62 fix). */}
+      <input type="hidden" name="role" value={role} />
       <fieldset>
         <legend className="mb-2 text-sm font-medium">สมัครในฐานะ</legend>
         <div className="grid grid-cols-2 gap-2">
@@ -43,7 +46,7 @@ export function RegisterForm({ defaultCode, texts }: { defaultCode?: string; tex
             >
               <input
                 type="radio"
-                name="role"
+                name="role_pick"
                 value={value}
                 checked={role === value}
                 onChange={() => setRole(value)}
