@@ -45,6 +45,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="min-h-dvh antialiased">
         {children}
+        {/* DEMO BUILD ONLY: switch role from any page */}
+        <a href="/demo" className="fixed right-2 bottom-[92px] z-50 rounded-full bg-ink/85 px-3 py-1.5 text-[11px] font-semibold text-white shadow-[var(--shadow-card)] md:bottom-4">เดโม · เปลี่ยนบทบาท</a>
         <PwaSetup />
       </body>
     </html>
