@@ -7,14 +7,14 @@ import { Badge } from "@/components/ui/misc";
 export function AlertList({ alerts }: { alerts: Alert[] }) {
   if (!alerts.length)
     return (
-      <p className="flex items-center gap-2 rounded-[16px] bg-green-soft px-4 py-3 text-[15px] text-green">
+      <p className="flex items-center gap-2 rounded-[10px] bg-green-soft px-4 py-3 text-[15px] text-green">
         <CheckCircle2 size={18} aria-hidden /> ค่าล่าสุดอยู่ในเกณฑ์ปกติ
       </p>
     );
   return (
     <ul className="flex flex-col gap-2">
       {alerts.map((a) => (
-        <li key={a.key} className={`flex gap-3 rounded-[16px] px-4 py-3 ${a.tone === "red" ? "bg-red-soft" : "bg-yellow-soft"}`}>
+        <li key={a.key} className={`flex gap-3 rounded-[10px] px-4 py-3 ${a.tone === "red" ? "bg-red-soft" : "bg-yellow-soft"}`}>
           {a.tone === "red" ? <Siren size={20} className="mt-0.5 shrink-0 text-red" aria-hidden /> : <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden />}
           <div className="min-w-0">
             <p className={`font-semibold ${a.tone === "red" ? "text-red" : ""}`}>{a.title}</p>

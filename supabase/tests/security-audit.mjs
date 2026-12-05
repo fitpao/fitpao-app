@@ -46,8 +46,10 @@ try {
   const buckets = (await db.query("select id, public from storage.buckets order by 1")).rows;
   console.log(`INFO  storage buckets: ${buckets.map((b) => `${b.id}${b.public ? " (public)" : ""}`).join(", ")}`);
   // promo pictures, approved coach photos, gyms' logos/covers, approved AI pictures and the profile pictures people chose to
-  // add are public to read (by exact path: no one can list them); nothing else (README 6.43, 6.48, 6.54)
-  ok(buckets.filter((b) => b.public).every((b) => ["promo", "coach-photos", "gym-photos", "ai-assets", "avatars"].includes(b.id)), "only the promo pictures, approved coach photos, gym logos/covers, approved AI pictures and profile pictures are public");
+  // add are public to read (by exact path: no one can list them), and the QR of the account people pay to (README 6.63,
+  // shown on the page to pay); nothing else (README 6.43, 6.48, 6.54) — slips stay private (pay-slips)
+  ok(buckets.filter((b) => b.public).every((b) => ["promo", "coach-photos", "gym-photos", "ai-assets", "avatars", "pay-info"].includes(b.id)), "only the promo pictures, approved coach photos, gym logos/covers, approved AI pictures, profile pictures and the payment QR are public");
+  ok(buckets.some((b) => b.id === "pay-slips" && !b.public), "transfer slips are private");
   const avatarRead = (await db.query("select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects' and cmd = 'SELECT' and (coalesce(qual, '') like '%avatars%')")).rows;
   ok(avatarRead.length === 0, "no one can list the profile pictures (no read policy: a picture opens only by its exact address)");
   ok(buckets.some((b) => b.id === "ai-drafts" && !b.public), "AI drafts and reference pictures stay private");

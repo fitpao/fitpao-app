@@ -2,28 +2,29 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Icon3D, type BrandIcon } from "@/components/brand";
+import { Icon3D, Mark, type BrandIcon } from "@/components/brand";
 
 /**
  * Every page of the client app in one grid (ของฉัน, เทรนออนไลน์ and เทรนออนไซด์ together; back in 6.61 as the default), like a super-app's
  * service grid: on a phone two rows of five that swipe sideways a page at a time, with a bar showing which page;
  * on a wide screen all of them at once.
  */
-export interface ServiceItem { href: string; label: string; icon: BrandIcon | "goal"; badge?: number; /** something new, no count */ dot?: boolean }
+export interface ServiceItem { href: string; label: string; icon: BrandIcon | "goal"; badge?: number; /** something new, no count */ dot?: boolean; /** read out after the label (the coach's name on เทรนเนอร์ของฉัน) */ hint?: string }
 
 /** where: the phone pages or the wide grid (each draws its own Mark, so one hidden copy can't blank the other) */
 function Tile({ s, where }: { s: ServiceItem; where: "m" | "d" }) {
   return (
     <Link href={s.href} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 text-center">
       <span className="icon-tile relative grid size-14 place-items-center rounded-[18px] transition-transform group-hover:-translate-y-0.5">
-        <Icon3D name={s.icon === "goal" ? "assessment" : s.icon} size={56} />
+        {s.icon === "goal" ? <Mark size={32} id={`fpm-grid-${where}`} /> : <Icon3D name={s.icon} size={40} />}
         {s.badge ? (
           <span className="num absolute -top-1.5 -right-1.5 min-w-5 rounded-full border-2 border-surface bg-red px-1 text-center text-[11px] leading-4 font-semibold text-on-accent">
             {s.badge > 9 ? "9+" : s.badge}
           </span>
         ) : s.dot ? <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-surface bg-red" aria-hidden /> : null}
       </span>
-      <span className="max-w-full overflow-hidden text-[11px] leading-tight min-[380px]:text-[11.5px] font-semibold tracking-[-0.01em] text-ellipsis whitespace-nowrap">{s.label}{s.badge ? <span className="sr-only"> ({s.badge} รายการ)</span> : null}</span>
+      {/* a label with a line break (เทรนเนอร์\nของฉัน) shows as two lines; the rest stay on one line, cut with … */}
+      <span className={`relative max-w-full overflow-hidden text-[11px] leading-tight min-[380px]:text-[11.5px] font-semibold tracking-[-0.01em] ${s.label.includes("\n") ? "whitespace-pre" : "text-ellipsis whitespace-nowrap"}`}>{s.label}{s.hint ? <span className="sr-only"> ({s.hint})</span> : null}{s.badge ? <span className="sr-only"> ({s.badge} รายการ)</span> : null}</span>
     </Link>
   );
 }
@@ -34,7 +35,7 @@ export function AllServices({ items }: { items: ServiceItem[] }) {
   const [page, setPage] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   return (
-    <nav aria-label="เมนูทั้งหมด" className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-2 pt-3 pb-2.5 md:px-4">
+    <nav aria-label="เมนูทั้งหมด" className="rounded-[10px] border border-line bg-surface px-2 pt-3 pb-2.5 md:px-4">
       <div className="md:hidden">
         <div
           ref={strip}

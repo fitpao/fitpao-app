@@ -14,6 +14,8 @@ export interface IncomeRow {
   id: string; channel: IncomeChannel; at: string; client: string; what: string;
   /** what the client paid */ paid: number; feePct: number; /** the trainer's after the fee (+ travel, all theirs) */ net: number;
   availableAt: string;
+  /** held until an admin decides where the client came from (README 6.70): never withdrawable before that */
+  held?: boolean;
 }
 
 const DAY = 86_400_000;

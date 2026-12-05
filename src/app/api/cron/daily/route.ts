@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendExpiryReminders } from "@/lib/notify";
 import { sendSessionReminders } from "@/lib/notify-onsite";
 import { reportError } from "@/lib/monitoring";
+import { sendOwnPackReminders } from "@/lib/own-pack-reminders";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -45,6 +46,12 @@ export async function GET(request: Request) {
   } catch (e) {
     await reportError(e, { job: "expiry_reminders" });
     result.reminders = { error: e instanceof Error ? e.message : String(e) };
+  }
+  try {
+    result.ownPacks = await sendOwnPackReminders();
+  } catch (e) {
+    await reportError(e, { job: "own_pack_reminders" });
+    result.ownPacks = { error: e instanceof Error ? e.message : String(e) };
   }
   return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
 }

@@ -34,7 +34,7 @@ export default async function SessionRecap({ params }: { params: Promise<{ id: s
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <Link href="/client/onsite" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink"><ArrowLeft size={16} aria-hidden /> นัดของฉัน</Link>
-      <section aria-label="สรุปหลังเทรน" className="rounded-[24px] bg-[linear-gradient(150deg,#6a3fe3,#321574)] p-5 text-white shadow-[var(--shadow-card)]">
+      <section aria-label="สรุปหลังเทรน" className="rounded-[24px] bg-[linear-gradient(135deg,#8a66f2,#6238dd)] p-5 text-white shadow-[var(--shadow-card)]">
         <p className="flex items-center gap-2 text-sm font-semibold opacity-90"><Sparkles size={16} aria-hidden /> สรุปหลังเทรน</p>
         <p className="mt-1 text-[26px] leading-tight font-bold">{s.status !== "done" ? "ยังไม่จบเซสชัน" : r.bests.length ? `สถิติใหม่ ${r.bests.length} ท่า!` : "เทรนเสร็จแล้ว เก่งมาก!"}</p>
         <p className="mt-1 text-sm opacity-90">{d} {time} · กับ{trainer} · {whereText(s)}</p>

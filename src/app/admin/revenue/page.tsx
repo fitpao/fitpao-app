@@ -15,7 +15,7 @@ export const metadata = { title: "รายได้" };
 const TABS = [{ key: "", label: "สรุป" }, { key: "trainers", label: "เทรนเนอร์" }, { key: "gyms", label: "ยิม" }];
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return <div className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3"><p className="text-sm text-muted">{label}</p><p className="num font-display text-2xl font-semibold">{value}</p>{sub && <p className="text-xs text-muted">{sub}</p>}</div>;
+  return <div className="rounded-[10px] border border-line bg-surface px-4 py-3"><p className="text-sm text-muted">{label}</p><p className="num font-display text-2xl font-semibold">{value}</p>{sub && <p className="text-xs text-muted">{sub}</p>}</div>;
 }
 
 /** who sold what and who got what, by the month the client paid, with each sale's own fee */
@@ -43,7 +43,7 @@ export default async function AdminRevenuePage({ searchParams }: { searchParams:
         </form>
         <a href={`/admin/revenue/export?m=${month}&kind=${tab || "summary"}`} className={buttonClass("secondary", "md", "ml-auto")}><Download size={16} aria-hidden /> CSV สำหรับบัญชี</a>
       </div>
-      <nav aria-label="รายได้" className="flex gap-1 overflow-x-auto rounded-[14px] bg-surface-2 p-1">
+      <nav aria-label="รายได้" className="flex gap-1 overflow-x-auto rounded-[12px] bg-surface-2 p-1">
         {TABS.map((t) => <Link key={t.key} href={qs(t.key ? { tab: t.key } : {})} aria-current={tab === t.key ? "page" : undefined} className={`flex-1 rounded-[9px] px-3 py-2 text-center text-sm whitespace-nowrap ${tab === t.key ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted"}`}>{t.label}</Link>)}
       </nav>
 

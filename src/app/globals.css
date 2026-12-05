@@ -1,19 +1,15 @@
 @import "tailwindcss";
 
-/* FitPao CI 6.62 — "Premium Sport Minimal" (handoff 6.61: 03-design/tokens.json, theme-proposal.css).
-   Canvas white / soft lavender · Electric Purple #7047EB = brand and primary actions (white labels) ·
-   Deep Purple #321574 = desktop sidebar, headings on bands, dark cards · Energy Lime #C7F36B = the one key action
-   on a screen (Midnight labels, never white) · Midnight #17172B = text.
-   Supporting colours keep their meaning only: blue = water and the second chart series, orange = energy / calories /
-   promo, gold = stars and lightning. Status colours stay separate from the brand: green = done / on target,
-   amber = waiting, red = missed / over. Every text pair passes WCAG AA (4.5:1); --brand (#7047EB) on white is 5.3:1,
-   --brand-ink (#5030B5) 8.4:1. One light theme on purpose (the phone's dark mode doesn't flip it).
-   Fonts are served from this site (no Google Fonts request): Barlow for Latin letters and numbers, Kanit for Thai,
-   both SIL OFL 1.1 (public/fonts/OFL files). */
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/barlow/Barlow-400.woff2") format("woff2"); }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/barlow/Barlow-500.woff2") format("woff2"); }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/barlow/Barlow-600.woff2") format("woff2"); }
-@font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/barlow/Barlow-700.woff2") format("woff2"); }
+/* ฟิตเป้า (FitPao) CI 6.62 — "Premium Sport Minimal" (UX/UI handoff 6.61, 03-design/tokens.json).
+   White / Lavender canvas, Electric Purple #7047EB for actions and links, Deep Purple #321574 for the desktop menu and
+   hero cards, Midnight #17172B for text. Energy Lime #C7F36B only for the key action of a screen (.btn-3d), always with
+   Midnight text. Blue = water / second chart series, orange = energy or promo, gold = stars. Status colours stay separate
+   from the brand: green = done / on target, amber = waiting, red = missed / over. Every text pair passes WCAG AA (4.5:1). */
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/barlow/Barlow-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/barlow/Barlow-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/barlow/Barlow-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/barlow/Barlow-Bold.woff2") format("woff2"); }
+/* Kanit for Thai (Barlow has no Thai letters, so the browser takes them from Kanit) */
 @font-face { font-family: "Kanit"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/kanit/Kanit-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Kanit"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/kanit/Kanit-Medium.woff2") format("woff2"); }
 @font-face { font-family: "Kanit"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/kanit/Kanit-SemiBold.woff2") format("woff2"); }
@@ -22,50 +18,48 @@
   color-scheme: light;
   --bg: #f8f7fc;
   --surface: #ffffff;
-  --surface-2: #f3effe;
+  --surface-2: #f3efff;
   --ink: #17172b;
   --muted: #625d78;
   --line: #e2dcef;
-  --shadow-card: 0 1px 2px rgba(50, 21, 116, 0.04), 0 8px 22px -10px rgba(50, 21, 116, 0.14);
+  --shadow-card: 0 2px 5px rgba(50, 21, 116, 0.05), 0 6px 18px rgba(50, 21, 116, 0.07);
   --brand: #7047eb;
-  --brand-ink: #5030b5;
-  --brand-soft: #f0ebff;
-  --navy: #321574; /* the old name stays (classes bg-navy / text-navy): now Deep Purple */
+  --brand-ink: #5030b5; /* purple text and links on white (8.0:1) */
+  --brand-soft: #f3efff;
+  --navy: #321574; /* deep purple (the token keeps its old name so nothing else has to change) */
   --accent: #7047eb;
-  --brand-fill: #7047eb; /* solid purple behind white labels/icons */
+  --brand-fill: #7047eb; /* solid purple behind white labels (5.5:1) */
   --on-brand: #ffffff;
-  /* chat: light thread, white bubbles for the other person, lavender bubbles for mine */
-  --chat-bg: #f4f2f9;
-  --chat-mine: #e8e1ff;
+  --lime: #c7f36b;
+  --lime-soft: #f2fbdd;
+  --on-lime: #17172b;
+  --gold: #f5b82e;
+  --water: #169fe3;
+  --orange: #ff783e;
+  /* chat: light lavender thread, white bubbles for the other person, soft purple bubbles for mine */
+  --chat-bg: #f4f2fa;
+  --chat-mine: #e9e2ff;
   --green: #08734e;
   --green-soft: #ddf4ea;
   --yellow: #f2a900;
   --yellow-soft: #fff2cc;
   --red: #c42740;
   --red-soft: #fde6ea;
-  --bar: #c4bbe0;
+  --bar: #b9aedb;
   --nav: #321574;
-  --nav-fg: #f3effe;
-  --nav-muted: #c9bdec;
+  --nav-fg: #f3efff;
+  --nav-muted: #d2c4ef;
   --nav-active: #7047eb;
   --nav-active-fg: #ffffff;
   --strip: #24114e;
-  --strip-fg: #f3effe;
+  --strip-fg: #f3efff;
   --on-accent: #ffffff;
-  --video-bg: #11101b;
+  --video-bg: #13111f;
   --hero-from: #321574;
-  --hero-to: #6a3fe3;
-  /* chart series: purple first, blue second (3:1 on white, separable for colour-blind readers) */
+  --hero-to: #7047eb;
+  /* chart series: purple first, blue second (handoff: charts purple primary, blue secondary, lime target) */
   --series-1: #7047eb;
   --series-2: #0878b2;
-  /* brand extras (tokens.json) */
-  --lime: #c7f36b;
-  --on-lime: #17172b;
-  --lime-deep: #8bc221;
-  --fp-blue: #38bdf8;
-  --water: #169fe3;
-  --energy: #ff783e;
-  --gold: #f5b82e;
   --font-text: "Barlow", "Kanit", "Noto Sans Thai", "Leelawadee UI", Tahoma, system-ui, sans-serif;
   --font-head: "Barlow", "Kanit", "Noto Sans Thai", "Leelawadee UI", Tahoma, system-ui, sans-serif;
 }
@@ -106,15 +100,11 @@
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
   --color-lime: var(--lime);
+  --color-lime-soft: var(--lime-soft);
   --color-on-lime: var(--on-lime);
-  --color-energy: var(--energy);
-  --color-water: var(--water);
   --color-gold: var(--gold);
-  /* rounder corners everywhere (tokens.json radius: input 14, card 18, pill 999) */
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-2xl: 22px;
+  --color-water: var(--water);
+  --color-orange: var(--orange);
 }
 
 @layer base {
@@ -125,8 +115,7 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-text);
-    line-height: 1.55;
-    font-weight: 400;
+    line-height: 1.6;
     /* viewport-fit=cover: keep content clear of the notch when an iPhone is turned sideways */
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
@@ -135,44 +124,7 @@
   h2,
   h3 {
     font-family: var(--font-head);
-    line-height: 1.3;
-    text-wrap: balance;
-  }
-  ::selection {
-    background: var(--lime);
-    color: var(--on-lime);
-  }
-  /* paragraphs: avoid a lonely last word (Thai has no spaces, so a short last line reads as a broken word) */
-  p,
-  li,
-  dd {
-    text-wrap: pretty;
-  }
-  /* native checkboxes, radios, sliders and progress bars in the brand purple (they were the browser's own blue/green) */
-  input[type="checkbox"],
-  input[type="radio"],
-  input[type="range"],
-  progress {
-    accent-color: var(--brand);
-  }
-  /* the "choose file" button of a native file input: a soft lavender pill like the app's secondary buttons */
-  input[type="file"] {
-    font-size: 14px;
-    color: var(--muted);
-  }
-  input[type="file"]::file-selector-button {
-    margin-right: 10px;
-    height: 36px;
-    padding: 0 14px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--brand-soft);
-    color: var(--brand-ink);
-    font: 600 14px var(--font-text);
-    cursor: pointer;
-  }
-  input[type="file"]::file-selector-button:hover {
-    border-color: rgba(112, 71, 235, 0.4);
+    line-height: 1.25;
   }
   :focus-visible {
     outline: 2px solid var(--brand-ink);
@@ -190,62 +142,44 @@
   }
 }
 
-/* ตัวเลขน้ำหนัก/เรป ให้ความกว้างเท่ากัน อ่านเป็นคอลัมน์ได้ (Barlow มีตัวเลขกว้างเท่ากัน: tnum) */
+/* ตัวเลขน้ำหนัก/เรป/เงิน ให้ความกว้างเท่ากัน อ่านเป็นคอลัมน์ได้ (Barlow มีตัวเลขกว้างเท่ากัน) */
 .num {
   font-family: var(--font-text);
   font-variant-numeric: tabular-nums;
 }
 
-/* แถบหัว / การ์ดบริการสีม่วง: ม่วงเข้มไล่ไปม่วงสด มีแสงไลม์จาง ๆ ที่มุม (ใช้กับ hero และการ์ดบริการเท่านั้น) */
+/* hero / service card: deep purple → electric purple, a lime glow in the corner (handoff: gradient only on hero and service cards) */
 .hero {
   background:
-    radial-gradient(70% 110% at 100% 0%, rgba(199, 243, 107, 0.22) 0%, rgba(199, 243, 107, 0) 55%),
-    radial-gradient(90% 120% at 0% 100%, rgba(141, 107, 245, 0.45) 0%, rgba(141, 107, 245, 0) 60%),
-    linear-gradient(155deg, var(--hero-to) 0%, var(--hero-from) 78%);
+    radial-gradient(70% 110% at 100% 100%, rgba(199, 243, 107, 0.22) 0%, rgba(199, 243, 107, 0) 55%),
+    radial-gradient(90% 120% at 100% 0%, rgba(160, 120, 255, 0.35) 0%, rgba(160, 120, 255, 0) 55%),
+    linear-gradient(150deg, var(--hero-from) 0%, #4a22a8 55%, var(--hero-to) 100%);
   color: #fff;
 }
 
-/* ปุ่มหลัก (primary): ม่วง ตัวหนังสือขาว แสงบนเล็กน้อย เงาม่วงด้านล่าง */
+/* the screen's key action: Energy Lime, Midnight label (lime is never used for anything else) */
 .btn-3d {
-  background: linear-gradient(180deg, #7a53ee 0%, #7047eb 55%, #6238dd 100%);
-  color: var(--on-brand);
-  box-shadow: 0 8px 16px -8px rgba(112, 71, 235, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: linear-gradient(180deg, #d6f88d 0%, #c7f36b 55%, #b4e24f 100%);
+  color: var(--on-lime);
+  box-shadow: 0 6px 14px -6px rgba(110, 150, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(60, 90, 0, 0.12);
 }
 .btn-3d:hover {
+  filter: brightness(1.03);
+}
+/* ordinary primary buttons: Electric Purple, white label */
+.btn-primary {
+  background: linear-gradient(180deg, #7d58f0 0%, #7047eb 55%, #6238dd 100%);
+  color: var(--on-brand);
+  box-shadow: 0 6px 14px -7px rgba(98, 56, 221, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.btn-primary:hover {
   filter: brightness(1.06);
 }
 
-/* ปุ่มสำคัญที่สุดของหน้า (key action): ไลม์ ตัวหนังสือ Midnight — ใช้หน้าละปุ่มเดียว (เข้าสู่ระบบ สมัคร เช็คอิน เริ่มฝึก) */
-.btn-key {
-  background: linear-gradient(180deg, #d6fb86 0%, #c7f36b 55%, #b6e553 100%);
-  color: var(--on-lime);
-  box-shadow: 0 10px 20px -10px rgba(120, 170, 30, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-.btn-key:hover {
-  filter: brightness(1.03);
-}
-.btn-key:focus-visible {
-  outline: 2px solid var(--brand-ink);
-  outline-offset: 3px;
-}
-
-/* ไอคอน Soft 3D: ภาพแต่ละไฟล์เป็นแผ่น tile พื้นลาเวนเดอร์อยู่แล้ว (handoff 6.61) — กรอบนี้แค่ตัดมุมโค้ง ใส่ขอบบางและเงาเบา
-   ภาพเต็มกรอบเสมอ ไม่ซ้อนพื้นสองชั้น */
+/* the soft tile under a 3D icon (lavender, like the approved icon sheet) */
 .icon-tile {
-  background: #f5f1fc;
-  box-shadow: inset 0 0 0 1px rgba(112, 71, 235, 0.1), 0 4px 10px -6px rgba(50, 21, 116, 0.35);
-}
-.icon-tile > img.fp-3d {
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: inherit !important;
-  box-shadow: none !important;
-  filter: none !important;
-}
-/* a 3D picture on its own (not in a tile): a small rounded tile of its own */
-.fp-3d {
-  border-radius: 26%;
-  box-shadow: inset 0 0 0 1px rgba(112, 71, 235, 0.08), 0 4px 10px -6px rgba(50, 21, 116, 0.35);
+  background: linear-gradient(160deg, #fdfcff 0%, #efe9ff 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(50, 21, 116, 0.05), 0 1px 2px rgba(50, 21, 116, 0.06), 0 4px 10px -6px rgba(50, 21, 116, 0.18);
 }
 
 /* แถบเลื่อนแนวนอนที่ไม่โชว์ scrollbar (ตารางไอคอนหน้าแรก ปัดซ้ายขวาทีละหน้า) */
@@ -299,25 +233,25 @@
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* ================================================================ 6.62 (FitPao CI)
-   A page title (PageHeader) is plain now: a 3D tile, the title and its note on the canvas (.page-head, ui/misc.tsx).
-   .page-band stays for the few profile / summary bands that are a page's hero (account pages, a client's header for
-   the trainer, the client's day): Deep Purple → Electric Purple with a lime glow. */
+/* ================================================================ the page's header band (PageHeader, README 6.56/6.62).
+   6.62: light and plain (handoff: "App header เรียบ") — white to lavender with a faint purple and lime glow, Midnight words,
+   the section's 3D icon on the right. Cards that are a person or a plan (account, a client's header, today's training) use
+   `.page-band.band-dark`: the deep purple hero, white words. */
 .page-band {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  color: #fff;
-  border-radius: 20px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
   padding: 18px 18px 20px;
   background:
-    radial-gradient(70% 110% at 100% 0%, rgba(199, 243, 107, 0.2) 0%, rgba(199, 243, 107, 0) 55%),
-    radial-gradient(90% 120% at 0% 100%, rgba(141, 107, 245, 0.45) 0%, rgba(141, 107, 245, 0) 60%),
-    linear-gradient(155deg, var(--hero-to) 0%, var(--hero-from) 78%);
-  box-shadow: 0 16px 30px -22px rgba(50, 21, 116, 0.8);
+    radial-gradient(60% 140% at 100% 0%, rgba(112, 71, 235, 0.14) 0%, rgba(112, 71, 235, 0) 62%),
+    radial-gradient(50% 120% at 0% 100%, rgba(199, 243, 107, 0.2) 0%, rgba(199, 243, 107, 0) 60%),
+    linear-gradient(180deg, #ffffff 0%, #f5f1ff 100%);
 }
 @media (min-width: 768px) {
-  .page-band { padding: 24px 28px 26px; border-radius: 24px; }
+  .page-band { padding: 24px 28px 26px; }
 }
 /* first thing on the page, on a phone: edge to edge under the top bar */
 @media (max-width: 767.98px) {
@@ -325,47 +259,108 @@
   main > :first-child > .page-band:first-child,
   main > :first-child > :first-child > .page-band:first-child {
     margin: -20px -16px 16px;
-    border-radius: 0 0 24px 24px;
+    border-width: 0 0 1px;
+    border-radius: 0 0 22px 22px;
     padding: 14px 16px 20px;
   }
 }
-/* words in the band are white; white things inside it (a form, a white button, a status pill) keep their own colours */
-.page-band .text-muted { color: rgba(255, 255, 255, 0.82); }
-.page-band .text-ink { color: #fff; }
-.page-band .text-brand-ink { color: var(--lime); }
-.page-band .bg-surface { color: var(--ink); }
-.page-band .bg-surface .text-ink, .page-band :is(input, select, textarea).text-ink { color: var(--ink); }
-.page-band .bg-surface .text-muted { color: var(--muted); }
-.page-band .bg-surface .text-brand-ink { color: var(--brand-ink); }
-.page-band :is(.bg-surface-2, .bg-yellow-soft, .bg-green-soft, .bg-red-soft, .bg-brand-soft).text-ink { color: var(--ink); }
-.page-band :is(.bg-surface-2, .bg-yellow-soft, .bg-green-soft, .bg-red-soft, .bg-brand-soft).text-muted { color: var(--muted); }
-.page-band :is(.bg-surface-2, .bg-yellow-soft, .bg-green-soft, .bg-red-soft, .bg-brand-soft).text-brand-ink { color: var(--brand-ink); }
-.page-band .band-art { opacity: 0.97; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25)); }
+.page-band .band-art { filter: drop-shadow(0 8px 12px rgba(50, 21, 116, 0.18)); }
+
+.page-band.band-dark {
+  color: #fff;
+  border-color: transparent;
+  background:
+    radial-gradient(70% 110% at 100% 100%, rgba(199, 243, 107, 0.2) 0%, rgba(199, 243, 107, 0) 55%),
+    radial-gradient(90% 120% at 100% 0%, rgba(160, 120, 255, 0.35) 0%, rgba(160, 120, 255, 0) 55%),
+    linear-gradient(150deg, var(--hero-from) 0%, #4a22a8 55%, var(--hero-to) 100%);
+}
+/* words in the dark band are white; white things inside it (a form, a white button, a status pill) keep their own colours */
+.band-dark .text-muted { color: rgba(255, 255, 255, 0.82); }
+.band-dark .text-ink { color: #fff; }
+.band-dark .text-brand-ink { color: var(--lime); }
+.band-dark .bg-surface { color: var(--ink); }
+.band-dark .bg-surface .text-ink, .band-dark :is(input, select, textarea).text-ink { color: var(--ink); }
+.band-dark .bg-surface .text-muted { color: var(--muted); }
+.band-dark .bg-surface .text-brand-ink { color: var(--brand-ink); }
+.band-dark :is(.bg-surface-2, .bg-yellow-soft, .bg-green-soft, .bg-red-soft, .bg-brand-soft).text-ink { color: var(--ink); }
+.band-dark :is(.bg-surface-2, .bg-yellow-soft, .bg-green-soft, .bg-red-soft, .bg-brand-soft).text-muted { color: var(--muted); }
+.band-dark :is(.bg-surface-2, .bg-yellow-soft, .bg-green-soft, .bg-red-soft, .bg-brand-soft).text-brand-ink { color: var(--brand-ink); }
 
 /* a section heading class from the V5 look (6.49); plain again */
 .fp-bar { }
 
-/* the client home's banner: the athletes on the right, the words on purple on the left */
-.hero.hero-athletes {
-  background-color: #321574;
-  background-image:
-    linear-gradient(90deg, #321574 0%, rgba(50, 21, 116, 0.86) 34%, rgba(50, 21, 116, 0) 64%),
-    url("/brand/v5/hero-athletes.webp"),
-    radial-gradient(60% 90% at 100% 100%, rgba(199, 243, 107, 0.35) 0%, rgba(199, 243, 107, 0) 60%),
-    linear-gradient(155deg, var(--hero-to) 0%, var(--hero-from) 80%);
-  background-repeat: no-repeat;
-  background-position: 0 0, right -12px top 0, 0 0, 0 0;
-  background-size: 100% 100%, auto 84%, 100% 100%, 100% 100%;
-}
-@media (min-width: 768px) {
-  .hero.hero-athletes { background-position: 0 0, right 3% top 0, 0 0, 0 0; background-size: 100% 100%, auto 84%, 100% 100%, 100% 100%; }
+/* the client home's banner (README 6.73): the kids picture, whole, full width, height:auto (no face cut). Only the bell
+   sits on its plain top corner; no words on it. The service cards may overlap the shoes, and paint above the banner. */
+.fp-kids { position: relative; overflow: hidden; background: #521a97; color: #fff; }
+.fp-kids + div { position: relative; z-index: 3; }
+.fp-kids-top { position: absolute; inset: 0 0 auto 0; z-index: 2; padding: 8px 12px 0; }
+.fp-kids-img img { display: block; width: 100%; height: auto; }
+@media (min-width: 48rem) {
+  .fp-kids { border-radius: 20px; }
+  .fp-kids-top { padding: 16px 20px 0; }
 }
 
-/* the soft lavender canvas behind the sign-in pages, with the brand's purple and lime light in the corners */
-.auth-canvas {
+/* sign-in / sign-up pages: lavender with soft purple and lime sweeps in the corners (handoff: approved login) */
+.auth-bg {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background:
-    radial-gradient(60% 40% at 100% 0%, rgba(112, 71, 235, 0.22) 0%, rgba(112, 71, 235, 0) 70%),
-    radial-gradient(55% 35% at 0% 100%, rgba(112, 71, 235, 0.2) 0%, rgba(112, 71, 235, 0) 70%),
-    radial-gradient(45% 30% at 100% 100%, rgba(199, 243, 107, 0.28) 0%, rgba(199, 243, 107, 0) 70%),
-    linear-gradient(180deg, #fbfaff 0%, #f3effe 100%);
+    radial-gradient(55% 32% at 0% 0%, rgba(112, 71, 235, 0.22) 0%, rgba(112, 71, 235, 0) 70%),
+    radial-gradient(50% 28% at 100% 100%, rgba(112, 71, 235, 0.26) 0%, rgba(112, 71, 235, 0) 70%),
+    radial-gradient(40% 22% at 15% 100%, rgba(199, 243, 107, 0.32) 0%, rgba(199, 243, 107, 0) 70%),
+    linear-gradient(180deg, #fbfaff 0%, #f3efff 100%);
 }
+.auth-bg main, .auth-bg footer { position: relative; z-index: 1; }
+
+/* the first screen for someone signed out (README 6.65): the splash design — lavender, a purple panel with a lime edge */
+.welcome-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+/* the slides fill the screen exactly (a definite height lets the pictures stretch to the panel) */
+.welcome-frame.welcome-bg { height: 100dvh; min-height: 600px; }
+@media (min-width: 768px) {
+  /* a computer: the same phone-shaped screen in the middle of the page */
+  .welcome-frame { width: 430px; min-height: min(880px, calc(100dvh - 48px)); margin: 24px auto; border-radius: 32px; box-shadow: 0 30px 80px -30px rgba(50, 21, 116, 0.45); }
+  .welcome-frame.welcome-bg { height: min(880px, calc(100dvh - 48px)); min-height: 640px; }
+  body:has(.welcome-frame) { background: linear-gradient(160deg, #f6f2ff 0%, #e9e0ff 100%); }
+}
+.welcome-bg {
+  background:
+    radial-gradient(70% 40% at 0% 0%, rgba(176, 140, 255, 0.35) 0%, rgba(176, 140, 255, 0) 70%),
+    radial-gradient(60% 40% at 100% 18%, rgba(176, 140, 255, 0.3) 0%, rgba(176, 140, 255, 0) 70%),
+    linear-gradient(180deg, #faf8ff 0%, #efe8ff 100%);
+}
+/* the athletes picture fades into the page at the edges and into the panel at the bottom */
+.welcome-hero {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%);
+}
+.welcome-panel {
+  position: relative;
+  padding: 8px 24px max(28px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #5a2cc4 0%, #4a21a8 55%, #3a1888 100%);
+  color: #fff;
+}
+/* blends the slide's foot (picture or sweep) into the panel */
+.welcome-panel::before {
+  content: "";
+  position: absolute;
+  inset: -26px 0 auto;
+  height: 27px;
+  background: linear-gradient(180deg, rgba(90, 44, 196, 0) 0%, #5a2cc4 100%);
+  pointer-events: none;
+}
+.welcome-choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 80px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  transition: transform 0.12s ease;
+}
+.welcome-choice:active { transform: translateY(1px); }

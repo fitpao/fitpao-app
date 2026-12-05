@@ -18,6 +18,7 @@ import { safePath } from "@/lib/safe-path";
 import { consentItem, signupDocs, signupField, LEGAL } from "@/lib/legal";
 import { userAgent } from "@/lib/request";
 import type { UserRole } from "@/types/db";
+import { connectOnJoin } from "@/lib/seats";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -202,6 +203,8 @@ export async function joinTrainer(_prev: FormState, formData: FormData): Promise
   const supabase = await createClient();
   const { error } = await supabase.rpc("join_trainer", { p_code: code });
   if (error) return { error: error.message };
+  // สมาชิกเทรนเนอร์ V2 (README 6.68; nothing while that switch is off): the coach's own client gets a connected seat
+  const byo = await connectOnJoin((await getUserId())!).catch((e) => { console.error("[seats] join", e); return null; });
   revalidatePath("/client", "layout");
-  return { message: "เชื่อมกับเทรนเนอร์แล้ว" };
+  return { message: byo ? `เชื่อมกับเทรนเนอร์แล้ว · ${byo}` : "เชื่อมกับเทรนเนอร์แล้ว" };
 }

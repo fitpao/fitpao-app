@@ -23,6 +23,17 @@ export async function adminSetSwitch(formData: FormData) {
   // features still being moved in from the demo can't be turned on yet
   if (enabled && info.locked) done(BACK, `${label}: ${info.locked}`, true);
 
+  // สมาชิกเทรนเนอร์ V2 opens only once the admin approved the plan prices and the fee policy (README 6.71)
+  if (enabled && key === "trainer_v2") {
+    const [plans, pol] = await Promise.all([
+      db.from("trainer_saas_plan_versions").select("plan_key").eq("status", "approved"),
+      db.from("fee_policy_versions").select("id").eq("status", "approved").limit(1),
+    ]);
+    const have = new Set((plans.data ?? []).map((r) => r.plan_key as string));
+    if (plans.error || pol.error) done(BACK, "ยังไม่ได้รันไฟล์ SQL ของสมาชิกเทรนเนอร์ V2 (20261220000000 ถึง 20261222000000)", true);
+    const lack = [...(["free", "coach", "pro"] as const).filter((k) => !have.has(k)).map((k) => `ราคาแพ็ก ${k.toUpperCase()}`), ...(pol.data?.length ? [] : ["อัตราค่าคอม"])];
+    if (lack.length) done("/admin/trainer-v2", `อนุมัติ${lack.join(", ")} ที่หน้านี้ก่อน แล้วจึงเปิดสวิตช์`, true);
+  }
   const { data: current, error: readError } = await db.from("feature_switches").select("enabled").eq("key", key).maybeSingle();
   if (readError) done(BACK, SWITCHES_MISSING, true);
   if (current && current.enabled === enabled) done(BACK, `${label}${enabled ? "เปิด" : "ปิด"}อยู่แล้ว`);

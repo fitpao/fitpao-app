@@ -71,11 +71,6 @@ export async function getMembership(supabase: SupabaseClient, clientId: string):
   return membershipFrom((data ?? []) as SubscriptionWithPackage[]);
 }
 
-/** the package covering today (not a renewal queued for later) */
-export async function getActiveSubscription(supabase: SupabaseClient, clientId: string) {
-  return (await getMembership(supabase, clientId)).current;
-}
-
 /** days until everything paid runs out */
 export function daysLeft(sub: Pick<Subscription, "current_period_end"> | null): number {
   if (!sub?.current_period_end) return 0;

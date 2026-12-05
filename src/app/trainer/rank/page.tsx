@@ -52,7 +52,7 @@ export default async function RankPage() {
 
       {/* a dated fee change from the admin: told ahead only when it changes this coach's rank */}
       {upcoming && (upcoming.table[rank].feePct !== table[rank].feePct || upcoming.table[rank].holdDays !== table[rank].holdDays) && (
-        <p role="note" className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">
+        <p role="note" className="rounded-[10px] bg-yellow-soft px-4 py-2.5 text-[15px]">
           ตั้งแต่ {formatThaiDate(upcoming.from, "full")} ค่าธรรมเนียมระดับ {spec.label} เป็น {upcoming.table[rank].feePct}% และถอนได้หลังลูกค้าจ่าย {upcoming.table[rank].holdDays} วัน
           {terms?.fee_pct != null || terms?.hold_days != null ? " (เงื่อนไขพิเศษของคุณยังใช้ตามเดิม)" : ""} รายการที่ลูกค้าจ่ายก่อนวันนั้นใช้ค่าเดิม
         </p>
@@ -105,7 +105,7 @@ export default async function RankPage() {
             const t = RANKS[r];
             const mine = r === rank;
             return (
-              <div key={r} className="flex flex-col gap-3 rounded-[16px] border bg-surface p-4" style={{ borderColor: mine ? t.color : "var(--line)", borderWidth: mine ? 2 : 1 }}>
+              <div key={r} className="flex flex-col gap-3 rounded-[10px] border bg-surface p-4" style={{ borderColor: mine ? t.color : "var(--line)", borderWidth: mine ? 2 : 1 }}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 text-lg font-semibold" style={{ color: t.color }}><Medal size={20} aria-hidden /> {t.label}</span>
                   {mine ? <Badge tone="blue">ระดับของคุณ</Badge> : r !== "bronze" && meets(stats, r) ? <Badge tone="green">ผ่านเงื่อนไข</Badge> : null}

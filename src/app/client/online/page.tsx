@@ -3,6 +3,7 @@ import { Check, ChevronRight, Circle, Dumbbell, MessageCircle, Moon, Pill, Utens
 import { Icon3D, type BrandIcon } from "@/components/brand";
 import { getMyCoach, requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { byoConnected } from "@/lib/coach-access";
 import { addDays, formatThaiDate, formatTime, isISODate, todayISO } from "@/lib/dates";
 import { getMembership, neverPaid, paidNow } from "@/lib/subscription";
 import { loadOnlineDay, loadWeekTrain } from "@/lib/online-day-data";
@@ -44,7 +45,8 @@ export default async function ClientOnlinePage({ searchParams }: { searchParams:
   const [coach, member] = await Promise.all([getMyCoach(me.id), getMembership(supabase, me.id)]);
   const first = coach?.trainer.full_name.split(" ")[0] || "โค้ช";
   if (!coach) return <EmptyState title="ยังไม่มีโค้ชออนไลน์" body="ใส่รหัสเชิญจากโค้ชที่หน้าแรก" action={<Link href="/client" className={buttonClass("secondary", "sm")}>ไปหน้าแรก</Link>} />;
-  if (neverPaid(member))
+  const byo = await byoConnected(supabase, me.id); // the coach's own client, connected (README 6.68)
+  if (neverPaid(member) && !byo)
     return (
       <div className="flex flex-col gap-4">
         <PageHeader title="เทรนออนไลน์" />
@@ -67,9 +69,9 @@ export default async function ClientOnlinePage({ searchParams }: { searchParams:
         <Avatar name={coach.trainer.full_name} size={50} />
         <div className="min-w-0 flex-1">
           <h1 className="text-[26px] leading-tight font-bold md:text-[32px]">เทรนออนไลน์</h1>
-          <p className="truncate text-sm text-muted">กับ{first}{paidNow(member) ? ` · แพ็กเกจเหลือ ${member.daysLeft} วัน` : " · แพ็กเกจหมดแล้ว"}</p>
+          <p className="truncate text-sm text-muted">กับ{first}{paidNow(member) ? ` · แพ็กเกจเหลือ ${member.daysLeft} วัน` : byo ? " · เชื่อมแอปกับโค้ชแล้ว" : " · แพ็กเกจหมดแล้ว"}</p>
         </div>
-        <Link href="/client/chat" className="relative inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface px-4 text-[15px] font-semibold text-navy hover:bg-surface-2" aria-label={`แชท${first}${nUnread ? ` มีข้อความใหม่ ${nUnread}` : ""}`}>
+        <Link href="/client/chat" className="relative inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-[15px] font-semibold text-navy hover:bg-surface-2" aria-label={`แชท${first}${nUnread ? ` มีข้อความใหม่ ${nUnread}` : ""}`}>
           <MessageCircle size={18} aria-hidden /> แชท
           {nUnread > 0 && <span className="num absolute -top-1 -right-1 min-w-5 rounded-full bg-red px-1.5 text-center text-[11px] leading-5 font-semibold text-on-accent">{nUnread}</span>}
         </Link>
@@ -202,7 +204,7 @@ function TrainPanel({ x, date, today }: { x: OnlineDay; date: string; today: str
           {w.checkin?.client_note && <p className="border-t border-line px-4 py-2.5 text-sm text-muted">บันทึกถึงโค้ช: {w.checkin.client_note}</p>}
           {date <= today && (
             <div className="border-t border-line p-3">
-              <Link href={`/client/workouts?date=${date}`} className={buttonClass(w.checkin ? "secondary" : "primary", "md", "w-full")}>
+              <Link href={`/client/workouts?date=${date}`} className={buttonClass(w.checkin ? "secondary" : date === today ? "key" : "primary", "md", "w-full")}>
                 {w.checkin ? "ดูผลการฝึก" : x.sets.done ? "บันทึกเซ็ตต่อ" : date === today ? "เริ่มฝึก" : "บันทึกย้อนหลัง"} <ChevronRight size={16} aria-hidden />
               </Link>
             </div>
@@ -242,7 +244,7 @@ function MealsPanel({ x, date, today }: { x: OnlineDay; date: string; today: str
                   <span className="block text-xs font-medium text-muted">{MEAL_SLOT_LABEL[meal.slot as MealSlot]}</span>
                   <span className="block font-medium">{meal.name}</span>
                   {logs.length > 0 && <span className="block text-sm text-green">ส่งรูปแล้ว {formatTime(logs[0].created_at)}</span>}
-                  {fb && <span className="mt-1 block rounded-[16px] bg-brand-soft px-2.5 py-1.5 text-sm">โค้ช: {fb}</span>}
+                  {fb && <span className="mt-1 block rounded-[10px] bg-brand-soft px-2.5 py-1.5 text-sm">โค้ช: {fb}</span>}
                 </span>
                 {meal.calories != null && <span className="num shrink-0 text-sm text-muted">{meal.calories} kcal</span>}
               </li>

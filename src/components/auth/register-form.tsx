@@ -22,7 +22,7 @@ export function RegisterForm({ defaultCode, texts }: { defaultCode?: string; tex
 
   if (state?.message) {
     return (
-      <div className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-5">
+      <div className="rounded-[10px] border border-line bg-surface p-5">
         <h2 className="text-lg font-semibold">เช็คอีเมลของคุณ</h2>
         <p className="mt-2 text-[15px] text-muted">{state.message}</p>
       </div>
@@ -31,22 +31,19 @@ export function RegisterForm({ defaultCode, texts }: { defaultCode?: string; tex
 
   return (
     <form action={action} className="flex flex-col gap-4">
-      {/* React resets the form after a failed submit; the radios would fall back to "client" while the screen
-          (and its documents) still show the chosen role, so the role is sent from state instead (6.62 fix). */}
-      <input type="hidden" name="role" value={role} />
       <fieldset>
         <legend className="mb-2 text-sm font-medium">สมัครในฐานะ</legend>
         <div className="grid grid-cols-2 gap-2">
           {ROLES.map(({ value, title, body, Icon }) => (
             <label
               key={value}
-              className={`cursor-pointer rounded-[16px] border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
+              className={`cursor-pointer rounded-[10px] border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
                 role === value ? "border-brand bg-brand-soft" : "border-line bg-surface hover:bg-surface-2"
               }`}
             >
               <input
                 type="radio"
-                name="role_pick"
+                name="role"
                 value={value}
                 checked={role === value}
                 onChange={() => setRole(value)}
@@ -73,7 +70,7 @@ export function RegisterForm({ defaultCode, texts }: { defaultCode?: string; tex
         <Input name="password" type="password" autoComplete="new-password" minLength={8} required />
       </Label>
       {role === "trainer" && (
-        <p className="rounded-[16px] bg-surface-2 px-3 py-2.5 text-sm text-muted">
+        <p className="rounded-[10px] bg-surface-2 px-3 py-2.5 text-sm text-muted">
           บัญชีเทรนเนอร์ต้องรอผู้ดูแลอนุมัติก่อนรับลูกค้า หลังสมัครกรอกใบสมัครสั้น ๆ (ใบรับรอง ประสบการณ์) ได้ทันที
         </p>
       )}

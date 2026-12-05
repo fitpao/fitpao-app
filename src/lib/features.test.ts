@@ -15,7 +15,7 @@ test("athlete switch decides what is on sale", () => {
 });
 
 test("only known switches can be set", () => {
-  assert.deepEqual(SWITCH_KEYS, ["athlete", "client_tour", "coach_tour", "onsite", "find", "gyms", "quests", "ads", "wellness_physio", "wellness_diet", "wellness_massage", "wellness_yoga", "home_groups"]);
+  assert.deepEqual(SWITCH_KEYS, ["athlete", "client_tour", "coach_tour", "onsite", "find", "gyms", "quests", "ads", "wellness_physio", "wellness_diet", "wellness_massage", "wellness_yoga", "home_groups", "trainer_v2"]);
   for (const k of SWITCH_KEYS.filter((k) => k.startsWith("wellness_"))) assert.equal(DEFAULT_SWITCHES[k], false, "Wellness starts off");
   for (const k of SWITCH_KEYS) assert.equal(isSwitchKey(k), true);
   for (const bad of ["tour", "admin", "", null, 1, "athlete;drop", "client_tour "]) assert.equal(isSwitchKey(bad), false, String(bad));
@@ -38,7 +38,7 @@ test("phase 2–3 switches start off, stay off while locked, and follow onsite",
   const eff = effectiveSwitches(allOn);
   for (const k of SWITCH_KEYS) assert.equal(eff[k], !SWITCH_INFO[k].locked, `${k}: locked reads as off, the rest as set`);
   assert.equal(eff.athlete && eff.client_tour && eff.coach_tour, true, "switches that shipped are untouched");
-  assert.deepEqual(SWITCH_KEYS.filter((k) => SWITCH_INFO[k].locked), [], "every phase 2–3 step is in");
+  assert.deepEqual(SWITCH_KEYS.filter((k) => SWITCH_INFO[k].locked), [], "every phase 2–3 step is in (V2 waits for approved prices instead, actions/switches.ts)");
   assert.equal(effectiveSwitches({ ...allOn, onsite: false }).ads, false, "ads need onsite");
   assert.equal(effectiveSwitches({ ...allOn, onsite: false }).quests, false, "quests need onsite");
   for (const k of SWITCH_KEYS) for (const n of SWITCH_INFO[k].needs ?? []) assert.ok(SWITCH_KEYS.includes(n) && n !== k, `${k} needs ${n}`);

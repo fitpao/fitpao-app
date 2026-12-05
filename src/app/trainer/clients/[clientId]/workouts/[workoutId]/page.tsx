@@ -36,7 +36,7 @@ export default async function EditWorkoutDayPage({ params }: { params: Promise<{
         <p className="text-sm text-muted">แก้เฉพาะวันนี้ วันอื่นในโปรแกรมไม่เปลี่ยน</p>
       </div>
       {logged ? (
-        <div className="flex flex-col items-start gap-3 rounded-[16px] bg-yellow-soft px-4 py-3">
+        <div className="flex flex-col items-start gap-3 rounded-[10px] bg-yellow-soft px-4 py-3">
           <p className="text-[15px]">ลูกค้าบันทึกการฝึกวันนี้แล้ว จึงแก้ไม่ได้ เพื่อไม่ให้ผลที่บันทึกไว้หาย ถ้าต้องการปรับ ให้แก้วันถัดไปแทน</p>
           <ButtonLink href={back} size="sm" variant="secondary">กลับ</ButtonLink>
         </div>

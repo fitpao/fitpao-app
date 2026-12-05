@@ -36,5 +36,12 @@ export async function trainerIncome(trainerId: string, d: { feePct: number; hold
       client_name: (one(s.client) as { full_name: string } | null)?.full_name ?? null, gym: (one(s.gym) as { name: string } | null)?.name ?? null,
     })),
   ];
+  // held for an origin review (README 6.70; read on their own: those columns come with 20261221000000)
+  const [hp, hk] = await Promise.all([
+    createAdminClient().from("payments").select("id").eq("trainer_id", trainerId).eq("held_for_review", true).limit(200),
+    createAdminClient().from("session_packs").select("id").eq("trainer_id", trainerId).eq("held_for_review", true).limit(200),
+  ]);
+  const held = new Set([...(hp.error ? [] : hp.data ?? []).map((r) => `p:${r.id}`), ...(hk.error ? [] : hk.data ?? []).map((r) => `k:${r.id}`)]);
+  for (const r of rows) if (held.has(r.id)) { r.held = true; r.availableAt = "9999-12-31T00:00:00.000Z"; }
   return rows.sort((a, b) => b.at.localeCompare(a.at));
 }

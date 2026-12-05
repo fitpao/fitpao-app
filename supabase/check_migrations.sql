@@ -47,6 +47,11 @@ select migration, applied from (values
   (44, '20261215000000_ad_graphics.sql', exists(select 1 from information_schema.columns where table_schema='public' and table_name='ads' and column_name='image_note')),
   (45, '20261216000000_session_prep.sql', exists(select 1 from information_schema.columns where table_schema='public' and table_name='onsite_sessions' and column_name='prep_done')),
   (46, '20261217000000_home_groups.sql', exists(select 1 from pg_constraint where conname='feature_switches_key_check' and pg_get_constraintdef(oid) like '%home_groups%')),
-  (47, '20261229000000_bank_transfer.sql', to_regclass('public.transfer_reports') is not null)
+  (47, '20261218000000_bank_transfer.sql', to_regclass('public.transfer_slips') is not null),
+  (48, '20261219000000_trainer_paperwork.sql', to_regclass('public.trainer_receipts') is not null),
+  (49, '20261220000000_trainer_v2_p0.sql', to_regclass('public.trainer_client_seats') is not null),
+  (50, '20261221000000_trainer_v2_hybrid.sql', exists(select 1 from information_schema.columns where table_schema='public' and table_name='payments' and column_name='held_for_review')),
+  (51, '20261222000000_own_members_launch.sql', to_regclass('public.own_packs') is not null),
+  (52, '20261223000000_trainer_signs.sql', exists(select 1 from information_schema.columns where table_schema='public' and table_name='trainer_receipts' and column_name='seller_sign'))
 ) as m(n, migration, applied)
 order by n;

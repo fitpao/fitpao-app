@@ -43,10 +43,10 @@ export default async function AdminPayouts({ searchParams }: { searchParams: Pro
     <div className="flex flex-col gap-5">
       <PageHeader title="การถอนเงิน (เทรนเนอร์และยิม)" description={queue.length ? `รอโอน ${queue.length} คำขอ รวม ${formatTHB(total)}` : "ไม่มีคำขอค้าง"} />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      <p className="rounded-[16px] bg-surface-2 px-4 py-3 text-sm text-muted">
+      <p className="rounded-[10px] bg-surface-2 px-4 py-3 text-sm text-muted">
         ช่วงแรกแอดมินโอนเอง: กด “ดูเลขบัญชี” (ทุกครั้งถูกบันทึก) โอนจากแอปธนาคารของบริษัท แล้วใส่เลขอ้างอิงและกด “โอนแล้ว” คำขอที่ผิดปกติให้ตีกลับ ยอดจะคืนเข้ายอดถอนได้ แอดมินแก้บัญชีรับเงินของเทรนเนอร์หรือยิมไม่ได้
       </p>
-      {!key && <p role="alert" className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">ยังไม่ได้ตั้ง BANK_ACCOUNT_KEY บนเซิร์ฟเวอร์ จึงเปิดดูเลขบัญชีเต็มไม่ได้ และเทรนเนอร์/ยิมยังเพิ่มบัญชีรับเงินไม่ได้ (README หัวข้อ 6.15)</p>}
+      {!key && <p role="alert" className="rounded-[10px] bg-yellow-soft px-4 py-2.5 text-[15px]">ยังไม่ได้ตั้ง BANK_ACCOUNT_KEY บนเซิร์ฟเวอร์ จึงเปิดดูเลขบัญชีเต็มไม่ได้ และเทรนเนอร์/ยิมยังเพิ่มบัญชีรับเงินไม่ได้ (README หัวข้อ 6.15)</p>}
       {queue.length === 0 ? <EmptyState title="ไม่มีคำขอรอโอน" body="คำขอถอนเงินใหม่ของเทรนเนอร์และยิมจะขึ้นที่นี่" /> : (
         <Panel>
           <PanelHeader title="รอโอน" />

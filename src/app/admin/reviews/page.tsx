@@ -27,7 +27,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
     <div className="flex flex-col gap-5">
       <PageHeader title="รีวิวเทรนเนอร์" description="รีวิวมาจากลูกค้าที่เทรนจริงเท่านั้น ซ่อนได้เมื่อมีข้อมูลส่วนตัว คำหยาบ หรือไม่เกี่ยวกับการเทรน ไม่ซ่อนเพราะคะแนนต่ำ ทุกการซ่อนถูกบันทึกและผู้เขียนเห็นเหตุผล" />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      <nav aria-label="ตัวกรอง" className="flex gap-1 rounded-[14px] bg-surface-2 p-1">
+      <nav aria-label="ตัวกรอง" className="flex gap-1 rounded-[12px] bg-surface-2 p-1">
         {FILTERS.map((x) => (
           <Link key={x.key} href={x.key ? `/admin/reviews?f=${x.key}` : "/admin/reviews"} aria-current={f === x.key ? "page" : undefined}
             className={`flex-1 rounded-[9px] px-3 py-2 text-center text-sm whitespace-nowrap ${f === x.key ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted"}`}>{x.label}</Link>

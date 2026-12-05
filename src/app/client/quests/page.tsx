@@ -111,7 +111,7 @@ export default async function QuestsPage({ searchParams }: { searchParams: Promi
         <p className="text-sm text-muted">{ready ? `ภารกิจสำเร็จ รับได้ ${ready} อย่าง` : lv.next ? `อีก ${lv.next - x.total} XP ถึงเลเวล ${lv.level + 1} ${lv.nextName}` : "เลเวลสูงสุดแล้ว"}{rewardsReady.length ? ` · มีรางวัลรอใช้ ${rewardsReady.length}` : ""}</p>
       </Panel>
 
-      <nav aria-label="ภารกิจ" className="flex gap-1 overflow-x-auto rounded-[14px] bg-surface-2 p-1">
+      <nav aria-label="ภารกิจ" className="flex gap-1 overflow-x-auto rounded-[12px] bg-surface-2 p-1">
         {TABS.map((t) => (
           <Link key={t.key} href={t.key ? `/client/quests?tab=${t.key}` : "/client/quests"} aria-current={tab === t.key ? "page" : undefined}
             className={`flex-1 rounded-[9px] px-2.5 py-2 text-center text-sm whitespace-nowrap sm:px-3 ${tab === t.key ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted"}`}>
@@ -227,7 +227,7 @@ export default async function QuestsPage({ searchParams }: { searchParams: Promi
                 <SubmitButton variant="secondary">เพิ่ม</SubmitButton>
               </form>
               {friendRows.length > 0 && (
-                <ul className="divide-y divide-line rounded-[14px] border border-line">
+                <ul className="divide-y divide-line rounded-[12px] border border-line">
                   {friendRows.map((f) => (
                     <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                       <span>{f.nickname} <span className="text-xs text-muted">· {f.s}</span></span>

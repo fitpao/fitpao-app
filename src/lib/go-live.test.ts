@@ -23,6 +23,13 @@ test("go-live: payments", () => {
   assert.equal(state({ ...ready, BEAM_WEBHOOK_SECRET: "" }, "รับเงิน"), "warn");
   assert.match(goLiveChecks({ ...ready, PAYMENT_PROVIDER: "mock", ALLOW_MOCK_PAYMENTS: "true" }, true).find((c) => c.label === "รับเงิน")!.detail, /ห้ามใช้กับเว็บจริง/);
 });
+test("go-live: paying by transfer (the first phase) — ready once the account is set; no Beam keys needed", () => {
+  const t = { ...ready, PAYMENT_PROVIDER: "transfer", BEAM_ENV: undefined, BEAM_MERCHANT_ID: undefined, BEAM_API_KEY: undefined, BEAM_WEBHOOK_SECRET: undefined };
+  assert.equal(state(t, "รับเงิน"), "ok");
+  assert.equal(goLiveChecks(t, true).filter((r) => r.state === "warn").length, 0);
+  assert.equal(goLiveChecks(t, true, false).find((c) => c.label.startsWith("รับเงิน"))!.state, "warn");
+  assert.match(goLiveChecks(t, false, false).find((c) => c.label.startsWith("รับเงิน"))!.detail, /bank_transfer/);
+});
 test("go-live: database, site, bank key, cron", () => {
   assert.equal(state(ready, "ฐานข้อมูล", false), "warn");
   assert.equal(state({ ...ready, NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }, "ที่อยู่เว็บ"), "warn");

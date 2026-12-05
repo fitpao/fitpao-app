@@ -265,7 +265,7 @@ export default async function ProfileRequestsPage({ searchParams }: { searchPara
  */
 function AskTable({ rows }: { rows: { key: string; label: string; standard: number | null; current: number | null; ask: number; cap: number | null }[] }) {
   return (
-    <div className="overflow-hidden rounded-[16px] border border-line">
+    <div className="overflow-hidden rounded-[10px] border border-line">
       <div className="hidden grid-cols-[minmax(0,1fr)_7rem_8rem_9rem] gap-2 bg-surface-2 px-3 py-2 text-xs font-medium text-muted sm:grid">
         <span>แพ็ก</span><span className="text-right">ราคากลาง</span><span className="text-right">ลูกค้าเห็นตอนนี้</span><span className="text-right">ขอใหม่</span>
       </div>

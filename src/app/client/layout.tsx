@@ -1,5 +1,6 @@
 import { getMyCoach, requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { byoConnected } from "@/lib/coach-access";
 import { getMembership } from "@/lib/subscription";
 import { athleteEnabled, getSwitches } from "@/lib/switches";
 import { unreadNotices } from "@/components/onsite/notices";
@@ -12,7 +13,6 @@ import { packsOf } from "@/lib/onsite-data";
 import { clientTabs } from "@/lib/care";
 import { neverPaid } from "@/lib/subscription";
 import { avatarSrc } from "@/lib/avatar";
-import { PendingTransferBanner } from "@/components/billing/pending-transfer-banner";
 
 export default async function ClientLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole("client");
@@ -36,8 +36,19 @@ export default async function ClientLayout({ children }: { children: React.React
   // unread at the gym too (README 6.45; 0 before that SQL is run)
   const gymUnread = await supabase.from("gym_messages").select("id", { count: "exact", head: true }).neq("sender_id", profile.id).is("read_at", null).then((r) => (r.error ? 0 : r.count ?? 0));
   const athlete = (await athleteEnabled()) && member.current?.package.tier === "athlete";
-  const renewBadge = member.renewDue || member.expired ? 1 : 0;
+  // a client connected to their coach as the coach's own client (BYO, README 6.68) needs no package for online coaching
+  const byo = coach ? await byoConnected(supabase, profile.id) : false;
+  const never = neverPaid(member) && !byo;
+  const renewBadge = !byo && (member.renewDue || member.expired) ? 1 : 0;
   const sw = await getSwitches();
+  // เอกสารจากเทรนเนอร์ (README 6.67): only once a trainer has sent a form or a receipt; the badge is forms still to fill
+  const [openForms, anyForm, anyReceipt, anyOwn] = await Promise.all([
+    supabase.from("client_forms").select("id", { count: "exact", head: true }).eq("client_id", profile.id).eq("status", "sent"),
+    supabase.from("client_forms").select("id", { count: "exact", head: true }).eq("client_id", profile.id),
+    supabase.from("trainer_receipts").select("id", { count: "exact", head: true }).eq("client_id", profile.id),
+    supabase.from("own_packs").select("id", { count: "exact", head: true }).eq("client_id", profile.id),
+  ]);
+  const papers = (anyForm.error ? 0 : anyForm.count ?? 0) + (anyReceipt.error ? 0 : anyReceipt.count ?? 0) + (anyOwn.error ? 0 : anyOwn.count ?? 0);
   // one menu for both ways of training (README 6.26): ของฉัน is shared; the phone bar shows what this client uses
   const [packs, gymNotices] = sw.onsite ? await Promise.all([packsOf({ client: profile.id }), unreadNotices(profile.id)]) : [[], 0];
   const gym = sw.onsite && packs.length > 0;
@@ -51,6 +62,7 @@ export default async function ClientLayout({ children }: { children: React.React
     { href: "/client/supplements", label: "อาหารเสริม", icon: "supps", art: "supplement", group: MINE },
     // everything bought in the app: gym passes and memberships, packs with trainers, the online package (README 6.50)
     { href: "/client/wallet", label: "กระเป๋าของฉัน", short: "กระเป๋า", icon: "wallet", art: "wallet", group: MINE },
+    ...(papers ? [{ href: "/client/forms", label: "เอกสารจากเทรนเนอร์", short: "เอกสาร", icon: "reports", group: MINE, badge: openForms.error ? 0 : openForms.count ?? 0 } as NavItem] : []),
     // เฟส 4 Wellness (README 6.46): while any kind is switched on
     ...(["physio", "diet", "massage", "yoga"].some((k) => sw[`wellness_${k}` as keyof typeof sw]) ? [{ href: "/client/wellness", label: "Wellness", icon: "health", group: MINE } as NavItem] : []),
     ...(athlete ? [{ href: "/client/athlete", label: "สุขภาพนักกีฬา", icon: "athlete", art: "results", badge: openAsks.count ?? 0, group: MINE } as NavItem] : []),
@@ -58,14 +70,14 @@ export default async function ClientLayout({ children }: { children: React.React
     // before the first package: the program page (it says to choose a package), chat and the packages
     ...(coach ? [
       // วันนี้: the day at a glance (README 6.40), once there's a package
-      ...(neverPaid(member) ? [] : [{ href: "/client/online", label: "วันนี้", icon: "today", group: ONLINE } as NavItem]),
+      ...(never ? [] : [{ href: "/client/online", label: "วันนี้", icon: "today", group: ONLINE } as NavItem]),
       { href: "/client/workouts", label: "ฝึก", icon: "workouts", art: "workout", group: ONLINE },
       { href: "/client/chat", label: gym ? "แชท" : "แชทโค้ช", short: "แชท", icon: "chat", art: "chat", badge: (unread.count ?? 0) + gymUnread, group: ONLINE },
-      ...(neverPaid(member) ? [] : [
+      ...(never ? [] : [
         { href: "/client/form-check", label: "ตรวจฟอร์ม", icon: "video", art: "formcheck", group: ONLINE },
         { href: "/client/reports", label: "สรุปรายเดือน", icon: "reports", art: "chart", badge: unreadReports.count ?? 0, group: ONLINE },
       ]),
-      { href: "/client/billing", label: neverPaid(member) ? "เลือกแพ็กเกจ" : "แพ็กเกจออนไลน์", icon: "billing", art: "package", badge: renewBadge || (neverPaid(member) ? 1 : 0), group: ONLINE },
+      { href: "/client/billing", label: never ? "เลือกแพ็กเกจ" : "แพ็กเกจออนไลน์", icon: "billing", art: "package", badge: renewBadge || (never ? 1 : 0), group: ONLINE },
     ] as NavItem[] : []),
     ...(gym ? [{ href: "/client/onsite", label: "นัดเทรนที่ยิม", short: "นัดที่ยิม", icon: "calendar", art: "calendar", badge: gymNotices, group: GYM } as NavItem] : []),
     // a client who trains only at the gym chats with their trainer there (README 6.45)
@@ -80,12 +92,7 @@ export default async function ClientLayout({ children }: { children: React.React
   const items = all.map((i) => ({ ...i, mobile: tabs.has(i.href) }));
 
   // the online package banner shows on the online coaching pages only (OnlineBanner reads the path)
-  const banner = (
-    <>
-      <PendingTransferBanner userId={profile.id} />
-      {member.current || member.next ? null : <OnlineBanner expired={member.expired} />}
-    </>
-  );
+  const banner = member.current || member.next ? null : <OnlineBanner expired={member.expired} />;
 
   return (
     <AppShell items={items} name={profile.full_name} avatar={avatarSrc(profile.avatar_url)} roleLabel="ลูกค้า" homeHref="/client" accountHref="/client/account" banner={banner}>

@@ -21,7 +21,6 @@ export async function publishStaged(db: Db, uploader: string, staged: string, bu
   await db.storage.from("pic-staging").remove([staged]);
   return up.error ? null : path;
 }
-export const gymPhotoUrl = (db: Db, p: string | null | undefined) => (p ? db.storage.from("gym-photos").getPublicUrl(p).data.publicUrl : null);
 
 /** log each self-made change with the value before (the team sees them on แก้ข้อมูล and may put one back) */
 export async function logSelfEdits(db: Db, by: string, target: { type: "coach" | "gym"; id: string }, before: Record<string, unknown>, after: Record<string, unknown>, fields: string[]) {

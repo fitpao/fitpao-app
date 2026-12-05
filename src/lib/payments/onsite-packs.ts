@@ -16,6 +16,7 @@ import { isShortMapsLink, latLngFromText, metres, resolveMapsLink } from "@/lib/
 import { notify } from "@/lib/notify-onsite";
 import { activeProviderId, getProvider, mockAllowed } from "./index";
 import type { PaymentEvent } from "./types";
+import { quoteOrder, settleOrder } from "@/lib/hybrid";
 
 export const ONSITE_OFF = "เทรนเนอร์ที่ยิมยังไม่เปิดให้บริการ";
 
@@ -164,6 +165,10 @@ export async function startPackCheckout({ clientId, email, offerId, place }: { c
     if (q.codeId) await settleCode(id, "pack", false);
     throw new Error(error?.message ?? "สร้างรายการไม่สำเร็จ");
   }
+  // สมาชิกเทรนเนอร์ V2 (README 6.70; nothing while the switch is off): a pack bought in the app is a marketplace purchase
+  // unless the pair already has an origin or a paid past; the fee base is the trainer's part (price + subsidy + code)
+  await quoteOrder({ kind: "session_pack", orderId: pack.id, trainerId: offer.trainer.id, clientId, baseSatang: q.price + q.subsidy + q.off, trial: q.kind === "trial", marketplace: true })
+    .catch((e) => console.error("[hybrid] pack checkout", e));
   const back = `${siteUrl()}/client/onsite`;
   const checkout = await getProvider(providerId)!.createCheckout({
     paymentId: pack.id,
@@ -203,13 +208,18 @@ export async function applySessionPackEvent(event: PaymentEvent): Promise<"appli
     return data?.length ? "applied" : "ignored";
   }
   const [standing, cfg] = await Promise.all([loadRank(db, k.trainer_id, "onsite"), getPricing()]);
+  // the Hybrid quote bound at checkout decides the fee (README 6.70); no quote / legacy: the rank fee as before
+  // (read on its own: before 20261221000000 that column doesn't exist and the pack must still be paid)
+  const { data: qrow } = await db.from("session_packs").select("quote_id").eq("id", k.id).maybeSingle();
+  const v2 = await settleOrder(k.id, (qrow as { quote_id?: string | null } | null)?.quote_id, k.trainer_id);
+  const fee = v2.kind === "v2" ? { fee_pct: v2.feePct, held_for_review: v2.held } : { fee_pct: standing.feePct };
   const today = todayISO();
   const { data: claimed } = await db
     .from("session_packs")
     .update({
       status: "paid", paid_at: new Date().toISOString(), raw_event: event.raw as object,
       // the money waits at least the days the client may still change their mind (README 6.35)
-      fee_pct: standing.feePct, hold_days: packHold(cfg, standing.holdDays), gym_fee_pct: cfg.gym.feePct, gym_hold_days: packHold(cfg, cfg.gym.holdDays),
+      ...fee, hold_days: packHold(cfg, standing.holdDays), gym_fee_pct: cfg.gym.feePct, gym_hold_days: packHold(cfg, cfg.gym.holdDays),
       expires_on: packExpiry(cfg, k, today),
     })
     .eq("id", k.id)

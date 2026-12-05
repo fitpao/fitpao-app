@@ -29,11 +29,11 @@ export default async function AiImagesPage({ searchParams }: { searchParams: Pro
       <PageHeader title="สร้างภาพ AI" description="สร้างหรือแก้ภาพด้วย OpenAI เก็บไว้ในคลัง อนุมัติก่อน แล้วจึงนำไปใส่ในแอป" />
       <AdminNotice ok={sp.ok} error={sp.error} />
       {!ready && (
-        <p role="alert" className="rounded-[16px] bg-yellow-soft px-4 py-3 text-[15px]">
+        <p role="alert" className="rounded-[10px] bg-yellow-soft px-4 py-3 text-[15px]">
           ยังไม่ได้ตั้ง <code className="font-mono text-sm">OPENAI_API_KEY</code> ฝั่งเซิร์ฟเวอร์ จึงยังสร้างภาพไม่ได้ (คลังและการอนุมัติยังใช้ได้) ตั้งที่ Vercel → Project → Settings → Environment Variables แล้ว Redeploy — ดู README 6.48
         </p>
       )}
-      <nav aria-label="สร้างภาพ AI" className="flex gap-1 overflow-x-auto rounded-[14px] bg-surface-2 p-1">
+      <nav aria-label="สร้างภาพ AI" className="flex gap-1 overflow-x-auto rounded-[12px] bg-surface-2 p-1">
         {TABS.map((x) => <Link key={x.key} href={x.key ? `/admin/ai-images?tab=${x.key}` : "/admin/ai-images"} aria-current={tab === x.key ? "page" : undefined} className={`flex-1 rounded-[9px] px-3 py-2 text-center text-sm whitespace-nowrap ${tab === x.key ? "bg-surface font-semibold text-ink shadow-sm" : "text-muted"}`}>{x.label}</Link>)}
       </nav>
       {tab === "" && <Make adminId={admin.id} ready={ready} refId={sp.ref} />}
@@ -69,7 +69,7 @@ async function Make({ adminId, ready, refId }: { adminId: string; ready: boolean
 function Thumb({ id, src, title, status }: { id: string; src?: string | null; title: string; status?: AiStatus }) {
   return (
     <Link href={`/admin/ai-images/${id}`} className="group flex flex-col gap-1.5">
-      <span className="relative block aspect-square overflow-hidden rounded-[16px] border border-line bg-[conic-gradient(#f3effe_25%,#fff_0_50%,#f3effe_0_75%,#fff_0)] bg-[length:16px_16px]">
+      <span className="relative block aspect-square overflow-hidden rounded-[10px] border border-line bg-[conic-gradient(#eef2f8_25%,#fff_0_50%,#eef2f8_0_75%,#fff_0)] bg-[length:16px_16px]">
         {src ? <img src={src} alt={title} loading="lazy" className="size-full object-contain transition group-hover:scale-[1.02]" /> : <span className="grid size-full place-items-center text-xs text-muted">ไม่มีไฟล์</span>}
         {status && <span className="absolute top-1.5 left-1.5"><Badge tone={AI_STATUS[status].tone === "neutral" ? "neutral" : AI_STATUS[status].tone}>{AI_STATUS[status].label}</Badge></span>}
       </span>
@@ -111,7 +111,7 @@ async function Slots() {
           return (
             <li key={s.slot}>
               <Panel className="flex items-center gap-3 p-3">
-                <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-[16px] border border-line bg-surface-2">
+                <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-line bg-surface-2">
                   {r ? <img src={assetUrl(r.public_path)!} alt={r.alt} className="size-full object-contain" /> : <span className="px-1 text-center text-[11px] text-muted">ภาพเดิมของแอป</span>}
                 </span>
                 <span className="min-w-0 flex-1">

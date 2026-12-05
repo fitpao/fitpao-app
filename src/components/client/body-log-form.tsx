@@ -82,7 +82,7 @@ export function BodyLogForm({ userId, today }: { userId: string; today: string }
       </Label>
       <div className="flex flex-col justify-end gap-1.5">
         <input
-          ref={fileInput} type="file" aria-hidden accept="image/jpeg,image/png,image/webp,image/heic" className="sr-only" tabIndex={-1}
+          ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="sr-only" tabIndex={-1}
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
         {file ? (

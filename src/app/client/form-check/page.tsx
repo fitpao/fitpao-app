@@ -4,6 +4,7 @@ import { getMyCoach, requireRole } from "@/lib/auth";
 import { getMembership, paidNow } from "@/lib/subscription";
 import { BuyFirst } from "@/components/client/buy-first";
 import { createClient } from "@/lib/supabase/server";
+import { byoConnected } from "@/lib/coach-access";
 import { formatDateTime } from "@/lib/dates";
 import { VideoUploadForm } from "@/components/client/video-upload-form";
 import { exerciseLibrary } from "@/lib/exercises-data";
@@ -24,7 +25,7 @@ export default async function ClientFormCheckPage() {
   const items = (data ?? []) as FormCheck[];
   // a form check goes to the coach while a package runs (the database checks the same)
   const [member, coach] = await Promise.all([getMembership(supabase, profile.id), getMyCoach(profile.id)]);
-  const paid = paidNow(member);
+  const paid = paidNow(member) || (await byoConnected(supabase, profile.id));
 
   return (
     <>

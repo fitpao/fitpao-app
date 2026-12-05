@@ -5,21 +5,24 @@ export type ToolIcon = "intake" | "health" | "workout" | "meal" | "consent" | "c
 
 export type Field =
   /** a label and a blank to write on; half = two per row; fill = prefilled from the page */
-  | { t: "line"; label: string; half?: boolean; fill?: "client" | "trainer" | "date" | "phone" | "cert" }
-  | { t: "lines"; label: string; n: number }
-  | { t: "check"; label?: string; options: string[] }
+  | { t: "line"; label: string; half?: boolean; fill?: "client" | "trainer" | "date" | "phone" | "cert"; by?: "trainer" }
+  | { t: "lines"; label: string; n: number; by?: "trainer" }
+  | { t: "check"; label?: string; options: string[]; by?: "trainer" }
   | { t: "yesno"; label: string; items: string[] }
-  | { t: "table"; cols: string[]; rows: number; first?: string[]; widths?: string[] }
+  | { t: "table"; cols: string[]; rows: number; first?: string[]; widths?: string[]; by?: "trainer" }
   | { t: "text"; body: string; tone?: "note" | "warn" }
   | { t: "list"; items: string[] }
   | { t: "sign"; who: { role: string; fill?: "client" | "trainer" }[] }
   | { t: "info"; items: { title: string; what: string; train: string; test: string }[] };
-export interface Section { title?: string; fields: Field[] }
+/** by: who fills it in the app (README 6.71). Unset = the client. "trainer": the trainer fills it before sending, the
+ * client reads it. "other": someone outside the app (a doctor) writes it on paper, so it isn't asked in the app. */
+export interface Section { title?: string; fields: Field[]; by?: "trainer" | "other" }
 export interface FormDef {
   key: string; title: string; sub: string; group: "start" | "safety" | "track" | "learn"; icon: ToolIcon;
   sections: Section[];
   /** a legal draft: show "have a lawyer check it" */ legal?: boolean;
   /** print this many copies on one page with a cut line (referral cards) */ copies?: number;
+  /** false: paper only, not sent to a client to fill in the app (a letter to a doctor) */ inApp?: boolean;
 }
 
 export const FORM_GROUPS: { key: FormDef["group"]; title: string; sub: string }[] = [
@@ -78,7 +81,7 @@ export const FORMS: FormDef[] = [
         { t: "check", label: "พ่อ แม่ หรือพี่น้องเป็นโรคหัวใจก่อนอายุ 55 (ชาย) / 65 (หญิง)", options: ["ใช่", "ไม่ใช่", "ไม่ทราบ"] },
         { t: "line", label: "แพทย์ประจำตัว (ชื่อ / โรงพยาบาล / เบอร์)" },
       ] },
-      { title: "ค่าที่วัดได้ (เทรนเนอร์กรอก)", fields: [
+      { title: "ค่าที่วัดได้ (เทรนเนอร์กรอก)", by: "trainer", fields: [
         { t: "table", cols: ["ชีพจรขณะพัก", "ความดัน", "น้ำหนัก (กก.)", "ส่วนสูง (ซม.)", "รอบเอว (ซม.)"], rows: 1 },
         { t: "text", tone: "warn", body: "ตอบ “ใช่” ข้อใดข้อหนึ่ง หรือความดันตั้งแต่ 160/100 ขึ้นไป: เทรนเนอร์จะขอให้ปรึกษาแพทย์ก่อนเริ่ม (ใช้ใบขอความเห็นแพทย์) หรือปรับโปรแกรมให้เหมาะ เทรนเนอร์ไม่วินิจฉัยหรือรักษาโรค" },
       ] },
@@ -100,7 +103,7 @@ export const FORMS: FormDef[] = [
         { t: "lines", label: "เคยมีเทรนเนอร์ไหม อะไรได้ผล อะไรไม่ได้ผล", n: 2 },
         { t: "line", label: "กีฬาที่เล่นหรือเคยแข่ง" },
       ] },
-      { title: "ทดสอบแรกเข้า (เทรนเนอร์กรอก)", fields: [
+      { title: "ทดสอบแรกเข้า (เทรนเนอร์กรอก)", by: "trainer", fields: [
         { t: "table", cols: ["รายการ", "ผล", "หมายเหตุ / ฟอร์มที่เห็น"], rows: 5, first: ["วิดพื้น (ครั้ง ต่อเนื่อง)", "แพลงก์ (วินาที)", "นั่งงอตัว (ซม.)", "ก้าวขึ้นลง 3 นาที (ชีพจรหลังทดสอบ)", "สควอทตัวเปล่า (สังเกตเข่า/สะโพก)"], widths: ["38%", "18%", "44%"] },
       ] },
     ],
@@ -146,10 +149,10 @@ export const FORMS: FormDef[] = [
     sections: [
       { fields: [
         { t: "text", body: "เรียน แพทย์ผู้ดูแล\n\n{client} ประสงค์จะเริ่มโปรแกรมออกกำลังกายกับ {trainer} ผู้ฝึกสอนส่วนบุคคลที่ได้รับการรับรอง ({cert}) จากการคัดกรองเบื้องต้นพบข้อที่ควรได้รับความเห็นจากแพทย์ก่อนเริ่ม จึงขอความกรุณาให้ความเห็นตามด้านล่าง" },
-        { t: "lines", label: "สิ่งที่พบจากการคัดกรอง", n: 2 },
-        { t: "lines", label: "โปรแกรมที่วางแผน (ประเภท ความถี่ ความหนัก ระยะเวลา)", n: 2 },
+        { t: "lines", label: "สิ่งที่พบจากการคัดกรอง", n: 2, by: "trainer" },
+        { t: "lines", label: "โปรแกรมที่วางแผน (ประเภท ความถี่ ความหนัก ระยะเวลา)", n: 2, by: "trainer" },
       ] },
-      { title: "ความเห็นแพทย์", fields: [
+      { title: "ความเห็นแพทย์", by: "other", fields: [
         { t: "check", options: ["ออกกำลังกายได้ ไม่มีข้อจำกัด", "ออกกำลังกายได้ โดยมีข้อจำกัดด้านล่าง", "ยังไม่ควรออกกำลังกาย จนกว่าจะได้รับการตรวจเพิ่ม"] },
         { t: "lines", label: "ข้อจำกัดหรือคำแนะนำ", n: 3 },
         { t: "line", label: "ชีพจรหรือความหนักสูงสุดที่แนะนำ", half: true }, { t: "line", label: "ยาที่มีผลต่อชีพจร/ความดัน", half: true },
@@ -163,7 +166,7 @@ export const FORMS: FormDef[] = [
     ],
   },
   {
-    key: "letter", group: "safety", icon: "chat", title: "จดหมายแนะนำตัวถึงแพทย์/นักกายภาพ", sub: "สร้างเครือข่ายส่งต่อกับคลินิกใกล้คุณ",
+    key: "letter", group: "safety", icon: "chat", inApp: false, title: "จดหมายแนะนำตัวถึงแพทย์/นักกายภาพ", sub: "สร้างเครือข่ายส่งต่อกับคลินิกใกล้คุณ",
     sections: [
       { fields: [
         { t: "line", label: "วันที่", fill: "date" },
@@ -184,9 +187,9 @@ export const FORMS: FormDef[] = [
     key: "referral", group: "safety", icon: "referral", copies: 2, title: "บัตรส่งต่อผู้เชี่ยวชาญ", sub: "ส่งลูกค้าไปพบแพทย์ นักกายภาพ หรือนักกำหนดอาหาร (2 ใบต่อหน้า)",
     sections: [
       { title: "บัตรส่งต่อ", fields: [
-        { t: "check", label: "ถึง", options: ["แพทย์", "นักกายภาพบำบัด", "นักกำหนดอาหาร", "อื่นๆ ______"] },
+        { t: "check", label: "ถึง", options: ["แพทย์", "นักกายภาพบำบัด", "นักกำหนดอาหาร", "อื่นๆ ______"], by: "trainer" },
         { t: "line", label: "ผู้รับบริการ", fill: "client" },
-        { t: "lines", label: "เหตุผลที่ส่งต่อ / สิ่งที่พบ", n: 2 },
+        { t: "lines", label: "เหตุผลที่ส่งต่อ / สิ่งที่พบ", n: 2, by: "trainer" },
         { t: "line", label: "ผู้ส่ง", half: true, fill: "trainer" }, { t: "line", label: "โทร", half: true, fill: "phone" },
         { t: "line", label: "วันที่", half: true, fill: "date" },
       ] },
@@ -197,12 +200,12 @@ export const FORMS: FormDef[] = [
     sections: [
       { fields: [
         { t: "line", label: "ผู้ซื้อ", half: true, fill: "client" }, { t: "line", label: "ผู้ฝึกสอน", half: true, fill: "trainer" },
-        { t: "table", cols: ["แพ็กเกจ", "จำนวนครั้ง", "ราคารวม (บาท)", "ใช้ภายใน"], rows: 1 },
-        { t: "line", label: "สถานที่ฝึก (ยิม)", half: true }, { t: "line", label: "วันที่ซื้อ", half: true, fill: "date" },
+        { t: "table", cols: ["แพ็กเกจ", "จำนวนครั้ง", "ราคารวม (บาท)", "ใช้ภายใน"], rows: 1, by: "trainer" },
+        { t: "line", label: "สถานที่ฝึก (ยิม)", half: true, by: "trainer" }, { t: "line", label: "วันที่ซื้อ", half: true, fill: "date" },
         { t: "list", items: [
           "ชำระเงินผ่านระบบฟิตเป้าเท่านั้น ไม่จ่ายเงินสดหรือโอนตรงให้ผู้ฝึกสอน ใบเสร็จออกจากระบบฟิตเป้า",
           "ฟิตเป้าจ่ายส่วนแบ่งให้ผู้ฝึกสอนตามรอบการจ่ายของแพลตฟอร์ม เรื่องนี้เป็นข้อตกลงระหว่างฟิตเป้ากับผู้ฝึกสอน และไม่ลดสิทธิ์คืนเงินของผู้ซื้อตามสัญญานี้",
-          "ฝึกครั้งละ 60 นาที เช็คอินด้วย QR ในแอปทุกครั้ง แทนการเซ็นชื่อ ครั้งที่เช็คอินแล้วนับว่าใช้แล้ว",
+          "ฝึกครั้งละ 60 นาที ทุกครั้งเช็คอินด้วย QR ในแอป หรือผู้ซื้อลงชื่ออิเล็กทรอนิกส์บนเครื่องของผู้ฝึกสอน ครั้งที่เช็คอินหรือลงชื่อแล้วนับว่าใช้แล้ว",
           "ยกเลิกหรือเลื่อนนัดได้ฟรี เมื่อแจ้งในแอปก่อนเวลานัดอย่างน้อย 12 ชั่วโมง แจ้งน้อยกว่านั้นหรือไม่มาภายใน 20 นาทีหลังเวลานัด นับเป็น 1 ครั้ง (ผู้ซื้อโต้แย้งได้ภายใน 24 ชั่วโมง)",
           "หากผู้ฝึกสอนไม่มา ยกเลิกกระชั้นชิด หรือเช็คอินไม่ตรงความจริง ผู้ซื้อได้ครั้งนั้นคืน",
           "ค่าเข้ายิม (ถ้ายิมเรียกเก็บ) แสดงแยกตอนซื้อ และเป็นของยิม ผู้ซื้อต้องปฏิบัติตามกฎของยิม",
@@ -233,7 +236,7 @@ export const FORMS: FormDef[] = [
     sections: [
       { fields: [
         { t: "line", label: "ชื่อ", fill: "client" },
-        { t: "table", cols: ["รายการ", "เริ่ม", "สัปดาห์ 4", "สัปดาห์ 8", "สัปดาห์ 12"], rows: 13, widths: ["32%", "17%", "17%", "17%", "17%"],
+        { t: "table", cols: ["รายการ", "เริ่ม", "สัปดาห์ 4", "สัปดาห์ 8", "สัปดาห์ 12"], rows: 13, by: "trainer", widths: ["32%", "17%", "17%", "17%", "17%"],
           first: ["วันที่", "น้ำหนัก (กก.)", "รอบเอว (ซม.)", "รอบสะโพก (ซม.)", "รอบอก (ซม.)", "รอบต้นแขน (ซม.)", "รอบต้นขา (ซม.)", "% ไขมัน (ถ้ามี)", "ชีพจรขณะพัก", "วิดพื้น (ครั้ง)", "แพลงก์ (วินาที)", "นั่งงอตัว (ซม.)", "ท่าหลัก ______ (กก.×ครั้ง)"] },
         { t: "lines", label: "ความรู้สึกโดยรวม การนอน พลังงาน", n: 2 },
         { t: "text", tone: "note", body: "ถ่ายรูปด้านหน้า ด้านข้าง ด้านหลัง ในแสง ชุด และเวลาเดิมทุก 4 สัปดาห์ วัดรอบตัวตอนเช้าก่อนกินอาหาร" },

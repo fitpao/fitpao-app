@@ -15,12 +15,12 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "portrait",
     background_color: "#F8F7FC",
-    theme_color: "#FFFFFF",
+    theme_color: "#321574",
     categories: ["health", "fitness", "lifestyle"],
     icons: [
       { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      // Android crops icons to a circle/squircle: these are full-bleed purple with the ring inside the 80% safe zone (FitPao 6.62)
+      // Android crops icons to a circle/squircle: full-bleed purple, the ring inside the safe zone (6.62)
       { src: "/brand/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
       { src: "/brand/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],

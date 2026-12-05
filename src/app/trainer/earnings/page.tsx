@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Building2, Info, MapPin, Smartphone, Dumbbell } from "lucide-react";
+import { BookOpen, Building2, ChevronRight, Info, MapPin, Smartphone, Dumbbell } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTime, formatThaiDate, todayISO, toLocalISODate } from "@/lib/dates";
@@ -20,6 +20,7 @@ import { trainerIncome } from "@/lib/wallet-data";
 import { byChannel, CHANNEL_LABEL, CHANNELS, lastMonths, monthlySplit, monthOf, type IncomeChannel } from "@/lib/wallet";
 import { IncomeChart } from "@/components/trainer/income-chart";
 import { Icon3D } from "@/components/brand";
+import { bookMonths, yearMonths } from "@/lib/account-book";
 
 export const metadata = { title: "กระเป๋ารายได้" };
 const MIN_PAYOUT = 30000;
@@ -27,7 +28,7 @@ const DAY = 86_400_000;
 
 
 const CH_ICON = { online: Smartphone, gym: Dumbbell, mobile: MapPin } as const;
-const CH_TONE = { online: "bg-series-1/12 text-series-1", gym: "bg-brand-soft text-brand-ink", mobile: "bg-brand-soft text-brand-ink" } as const;
+const CH_TONE = { online: "bg-brand-soft text-brand-ink", gym: "bg-series-2/10 text-series-2", mobile: "bg-series-2/10 text-series-2" } as const;
 
 /**
  * กระเป๋ารายได้ (README 6.32): one wallet for online coaching and ที่ยิม/นอกสถานที่: one balance, one withdrawal,
@@ -45,7 +46,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
     loadRank(supabase, trainer.id),
     getSwitches(),
   ]);
-  const income = await trainerIncome(trainer.id, { feePct, holdDays });
+  const income = await trainerIncome(trainer.id, { feePct, holdDays }, 1000);
   // a new account waiting for the admin (withdrawals keep going to the current one until approved)
   const { data: waitingBank } = await supabase.from("coach_profile_requests").select("bank_code, account_last4, holder_name, created_at").eq("kind", "bank").eq("status", "pending").maybeSingle();
   const raw = (balRes.data ?? { available: 0, pending: 0, processing: 0, paid_out: 0 }) as Balance;
@@ -63,6 +64,9 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
   const totalAll = used.reduce((a, c) => a + allTime[c].net, 0);
   const showOnsite = used.some((c) => c !== "online");
   const rows = ch ? income.filter((r) => r.channel === ch) : income;
+  // สมุดบัญชีรายรับ in brief: this month and this year (README 6.67)
+  const book = bookMonths(income, payouts, yearMonths(Number(today.slice(0, 4)), today.slice(0, 7)));
+  const bookNow = book.rows.at(-1)!;
 
   return (
     <div className="flex flex-col gap-5">
@@ -80,6 +84,16 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
           <Link href="/trainer/rank" className="underline underline-offset-4">ดูวิธีลดค่าธรรมเนียม</Link>
         </p>
       </section>
+
+      <Link href="/trainer/earnings/book" className="group flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-4 hover:border-brand/40">
+        <span className="flex items-center gap-2 font-semibold"><span className="grid size-9 place-items-center rounded-lg bg-brand-soft text-brand-ink"><BookOpen size={18} aria-hidden /></span>สมุดบัญชีรายรับ<ChevronRight size={18} className="ml-auto text-muted group-hover:text-ink" aria-hidden /></span>
+        <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+          <div><dt className="text-muted">ลูกค้าจ่าย เดือนนี้</dt><dd className="num font-semibold">{formatTHB(bookNow.gross)}</dd></div>
+          <div><dt className="text-muted">ค่าธรรมเนียม เดือนนี้</dt><dd className="num font-semibold">{formatTHB(bookNow.fee)}</dd></div>
+          <div><dt className="text-muted">รับสุทธิ เดือนนี้</dt><dd className="num font-semibold text-brand-ink">{formatTHB(bookNow.net)}</dd></div>
+          <div><dt className="text-muted">รับสุทธิ ปี {Number(today.slice(0, 4)) + 543}</dt><dd className="num font-semibold">{formatTHB(book.total.net)}</dd></div>
+        </dl>
+      </Link>
 
       <Panel>
         <PanelHeader title="รายได้แยกตามช่องทาง" action={<span className="text-xs text-muted">สุทธิ หลังหักค่าธรรมเนียม</span>} />
@@ -157,7 +171,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Pro
                     </div>
                     <div className="shrink-0 text-right">
                       <p className={`num font-semibold ${p.net < 0 ? "text-red" : ""}`}>{p.net < 0 ? "−" : "+"}{formatTHB(Math.abs(p.net), { decimals: true })}</p>
-                      {p.net < 0 ? null : ready ? <Badge tone="green">พร้อมถอน</Badge> : <Badge tone="yellow">ถอนได้ {formatThaiDate(toLocalISODate(p.availableAt), "short")}</Badge>}
+                      {p.net < 0 ? null : p.held ? <Badge tone="yellow">รอตรวจที่มาลูกค้า</Badge> : ready ? <Badge tone="green">พร้อมถอน</Badge> : <Badge tone="yellow">ถอนได้ {formatThaiDate(toLocalISODate(p.availableAt), "short")}</Badge>}
                     </div>
                   </li>
                 );

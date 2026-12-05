@@ -27,7 +27,7 @@ export default async function AdminGymsPage({ searchParams }: { searchParams: Pr
         description={`รายชื่อยิมที่ใช้ในแอป ทั้งยิมพาร์ทเนอร์และยิมที่เทรนเนอร์ไปสอน ตำแหน่งใช้เช็คอินและเรียงยิมใกล้ตัว${sw.gyms ? "" : " · ยังไม่เปิดให้ผู้ใช้เห็น (สวิตช์ยิมพาร์ทเนอร์)"}`}
       />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {missing && <p role="alert" className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">ยังไม่ได้รันไฟล์ SQL 20261116000000_phase2_foundation.sql ใน Supabase</p>}
+      {missing && <p role="alert" className="rounded-[10px] bg-yellow-soft px-4 py-2.5 text-[15px]">ยังไม่ได้รันไฟล์ SQL 20261116000000_phase2_foundation.sql ใน Supabase</p>}
 
       <Panel>
         <details open={!missing && all.length === 0}>

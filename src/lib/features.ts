@@ -40,13 +40,15 @@ export interface Switches {
   wellness_yoga: boolean;
   /** หน้าแรกลูกค้า (README 6.61): off = every icon in one grid like a super-app (7-Eleven); on = split into ของฉัน / เทรนออนไลน์ / เทรนออนไซด์ */
   home_groups: boolean;
+  /** สมาชิกเทรนเนอร์ V2 (README 6.68): FREE/COACH/PRO, ที่นั่งลูกค้า BYO, ค่าคอมแบบ Hybrid. ร่างนโยบาย: ล็อกปิดจนกว่าจะอนุมัติ */
+  trainer_v2: boolean;
 }
 export type SwitchKey = keyof Switches;
-export const SWITCH_KEYS: SwitchKey[] = ["athlete", "client_tour", "coach_tour", "onsite", "find", "gyms", "quests", "ads", "wellness_physio", "wellness_diet", "wellness_massage", "wellness_yoga", "home_groups"];
+export const SWITCH_KEYS: SwitchKey[] = ["athlete", "client_tour", "coach_tour", "onsite", "find", "gyms", "quests", "ads", "wellness_physio", "wellness_diet", "wellness_massage", "wellness_yoga", "home_groups", "trainer_v2"];
 export const isSwitchKey = (k: unknown): k is SwitchKey => typeof k === "string" && (SWITCH_KEYS as string[]).includes(k);
 
 /** used when the table cannot be read (e.g. the migration has not run yet): the way the app ran before switches */
-export const DEFAULT_SWITCHES: Switches = { athlete: true, client_tour: false, coach_tour: false, onsite: false, find: false, gyms: false, quests: false, ads: false, wellness_physio: false, wellness_diet: false, wellness_massage: false, wellness_yoga: false, home_groups: false };
+export const DEFAULT_SWITCHES: Switches = { athlete: true, client_tour: false, coach_tour: false, onsite: false, find: false, gyms: false, quests: false, ads: false, wellness_physio: false, wellness_diet: false, wellness_massage: false, wellness_yoga: false, home_groups: false, trainer_v2: false };
 
 export interface SwitchInfo {
   label: string; body: string; on: string; off: string; confirmOff?: string; phase?: string;
@@ -150,6 +152,14 @@ export const SWITCH_INFO: Record<SwitchKey, SwitchInfo> = {
     body: "ไอคอนเมนูบนหน้าแรกของลูกค้า: รวมทุกไอคอนในตารางเดียวแบบแอป 7-Eleven (ปัดซ้ายขวาทีละหน้า) หรือแยกเป็นหมวด ของฉัน / เทรนออนไลน์ / เทรนออนไซด์",
     on: "หน้าแรกแยกไอคอนเป็นหมวด ของฉัน / เทรนออนไลน์ / เทรนออนไซด์ พร้อมลิงก์โปรไฟล์โค้ชของแต่ละฝั่ง",
     off: "รวมทุกไอคอนในตารางเดียว มือถือเห็นทีละ 10 ไอคอน (2 แถว) ปัดซ้ายขวาดูหน้าถัดไป จอคอมเห็นทั้งหมด",
+  },
+  trainer_v2: {
+    label: "สมาชิกเทรนเนอร์ V2",
+    phase: "ข้อเสนอ V2",
+    body: "แพ็กสมาชิกเทรนเนอร์ FREE / COACH / PRO, ที่นั่งลูกค้าของโค้ชเอง (roster / เชื่อมแอป) และค่าคอมแบบ Hybrid (ลูกค้าโค้ชเอง 0%, จากแพลตฟอร์ม 10% แพ็กแรก / 5% ต่อแพ็ก)",
+    on: "เทรนเนอร์เห็นหน้าสมาชิกและซื้อแพ็กได้ ลูกค้าที่เชื่อมแอปกับโค้ช (BYO) ได้โปรแกรม อาหาร และตรวจฟอร์มโดยไม่ต้องซื้อแพ็กเกจ",
+    off: "ทุกอย่างเหมือนเดิม: โค้ชออนไลน์เริ่มงานเมื่อลูกค้าซื้อแพ็กเกจ ค่าธรรมเนียมตามระดับโค้ช",
+    // no longer locked in code (README 6.71): it opens only after the admin approves the prices and the fee policy
   },
 };
 

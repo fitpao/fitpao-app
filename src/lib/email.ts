@@ -8,8 +8,6 @@ import "server-only";
 export interface EmailMessage { to: string; subject: string; html: string; text: string }
 export type EmailResult = { status: "sent"; id: string } | { status: "skipped"; reason: string } | { status: "failed"; reason: string };
 
-export const emailConfigured = () => !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM;
-
 export async function sendEmail(m: EmailMessage): Promise<EmailResult> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;

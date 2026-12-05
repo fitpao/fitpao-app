@@ -596,6 +596,3 @@ export function generateProgram(i: Intake, start: string): GenProgram {
   const goalLabel = GOALS[i.goal].label;
   return { title: `${goalLabel} ${freq} วัน/สัปดาห์ (สร้างอัตโนมัติ)`, days, substitutions: subs, rules };
 }
-
-/** Default activity level from training days, used when the client hasn't chosen one */
-export const activityFromDays = (days: number): Activity => (days <= 1 ? "sedentary" : days <= 3 ? "light" : days <= 5 ? "moderate" : "active");

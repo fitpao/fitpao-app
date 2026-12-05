@@ -9,18 +9,17 @@ import { simulatePayment } from "@/actions/billing";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ButtonLink } from "@/components/ui/button";
 import { PAYMENT_COLUMNS, type Package, type PaymentRow } from "@/types/db";
-import { TransferPay } from "@/components/billing/transfer-pay";
 
-export const metadata = { title: "ชำระเงิน" };
+export const metadata = { title: "ชำระเงิน (ทดสอบ)" };
 
 /**
  * หน้าชำระเงินจำลอง — แทนที่หน้าของ Stripe/Omise ระหว่างพัฒนา
  * เมื่อเปลี่ยน PAYMENT_PROVIDER เป็น gateway จริง หน้านี้จะ 404 และลูกค้าถูกพาไปหน้าของ gateway แทน
  */
-export default async function PayPage({ params, searchParams }: { params: Promise<{ paymentId: string }>; searchParams: Promise<{ msg?: string }> }) {
-  const me = await requireRole("client");
+export default async function MockPayPage({ params }: { params: Promise<{ paymentId: string }> }) {
+  if (activeProviderId() !== "mock" || !mockAllowed()) notFound();
+  await requireRole("client");
   const { paymentId } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(paymentId)) notFound();
   const supabase = await createClient();
   const { data } = await supabase
     .from("payments")
@@ -31,20 +30,6 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const payment = data as unknown as PaymentRow & { subscription: { upgrade_of: string | null; current_period_end: string | null; package: Package } | null };
   const pkg = payment.subscription?.package;
   const upgrade = !!payment.subscription?.upgrade_of;
-  const what = upgrade
-    ? `อัปเกรดเป็น${pkg?.name ?? "แพ็กนักกีฬา"}${payment.subscription?.current_period_end ? ` ถึง ${formatThaiDate(toLocalISODate(payment.subscription.current_period_end), "short")}` : ""} (ส่วนต่างของวันที่เหลือ)`
-    : `แพ็กเกจ ${pkg?.name ?? ""}`;
-
-  // launch mode: bank transfer / PromptPay QR, confirmed by an admin
-  if (payment.provider === "transfer") {
-    return (
-      <div className="flex flex-col gap-4">
-        <h1 className="mx-auto w-full max-w-md text-xl font-semibold">ชำระเงิน</h1>
-        <TransferPay kind="payment" refId={payment.id} payerId={me.id} amountSatang={payment.amount_satang} title={what} open={payment.status === "pending"} paid={payment.status === "succeeded"} doneHref="/client/billing" doneLabel="กลับหน้าแพ็กเกจ" msg={(await searchParams).msg} />
-      </div>
-    );
-  }
-  if (payment.provider !== "mock" || activeProviderId() !== "mock" || !mockAllowed()) notFound();
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-5">
@@ -52,7 +37,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
         โหมดทดสอบ: หน้านี้จำลองหน้าชำระเงินของ gateway ไม่มีการตัดเงินจริง
       </p>
 
-      <section className="rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-5">
+      <section className="rounded-[12px] border border-line bg-surface p-5">
         <p className="text-sm text-muted">ยอดชำระ</p>
         <p className="num text-4xl font-bold">{formatTHB(payment.amount_satang, { decimals: true })}</p>
         <p className="mt-1 text-[15px]">

@@ -11,7 +11,7 @@ export function PlannerCard({ s, back }: { s: PlannerState | null; back: string 
   if (!s || (s.choices.length < 2 && !s.pending)) return null;
   const others = s.choices.filter((c) => c.id !== s.planner?.id);
   return (
-    <section aria-label="ผู้วางแผนอาหาร" className="flex flex-col gap-3 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
+    <section aria-label="ผู้วางแผนอาหาร" className="flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-4">
       <div className="flex items-center gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-navy"><UtensilsCrossed size={20} aria-hidden /></span>
         <div className="min-w-0 flex-1">

@@ -10,7 +10,7 @@ export function MenuSection({ title, items }: { title: string; items: MenuItem[]
   return (
     <section className="flex flex-col">
       <h2 className="mb-1 px-1 text-lg font-semibold">{title}</h2>
-      <ul className="overflow-hidden rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)]">
+      <ul className="overflow-hidden rounded-[12px] border border-line bg-surface">
         {items.map((m) => (
           <li key={m.href} className="border-b border-line last:border-0">
             <Link href={m.href} className="flex min-h-13 items-center gap-3 px-4 py-3 hover:bg-surface-2">
@@ -30,7 +30,7 @@ export function MenuSection({ title, items }: { title: string; items: MenuItem[]
 export function SignOutRow() {
   return (
     <form action={signOut}>
-      <button type="submit" className="flex w-full items-center gap-3 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3 text-[15px] font-medium text-red hover:bg-red-soft">
+      <button type="submit" className="flex w-full items-center gap-3 rounded-[12px] border border-line bg-surface px-4 py-3 text-[15px] font-medium text-red hover:bg-red-soft">
         <LogOut size={20} aria-hidden /> ออกจากระบบ
       </button>
     </form>

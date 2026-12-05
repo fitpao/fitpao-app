@@ -14,7 +14,7 @@ export function NotPaidYet({ clientId, name, expired, compact = false }: { clien
     : "ส่งโปรแกรม แผนอาหาร และอาหารเสริมได้เมื่อลูกค้าจ่ายแล้ว ระหว่างนี้อ่านแบบประเมินและแชทแนะนำแพ็กเกจได้";
   if (compact) {
     return (
-      <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] bg-yellow-soft px-4 py-3 text-[15px]">
+      <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] bg-yellow-soft px-4 py-3 text-[15px]">
         <span className="min-w-0 flex-1"><span className="font-semibold">{title}</span> · <span className="text-ink/80">{body}</span></span>
         <Link href={`/trainer/chat/${clientId}`} className="inline-flex items-center gap-1 text-sm font-medium text-brand-ink"><MessageCircle size={16} aria-hidden /> แชท</Link>
       </div>

@@ -184,8 +184,8 @@ export default async function AdminOnsitePage({ searchParams }: { searchParams: 
                     <form action={adminRefundSessions} className="flex flex-wrap gap-2">
                       <input type="hidden" name="pack_id" value={k.id as string} />
                       <Input name="sessions" type="number" min={1} max={k.sessions as number} required placeholder={k.kind === "monthly" ? "จำนวนเดือน" : "จำนวนครั้ง"} className="num h-9 w-28" aria-label={k.kind === "monthly" ? "จำนวนเดือนที่คืน" : "จำนวนครั้งที่คืน"} />
-                      <Input name="note" required maxLength={200} placeholder="เลขอ้างอิงคืนเงินใน Beam" className="h-9 w-52" aria-label="เหตุผล" />
-                      <ConfirmButton message="คืนเงินใน Beam แล้วใช่ไหม? ครั้งที่คืนจะจองไม่ได้ และยอดออกจากเงินของเทรนเนอร์/ยิม" className="h-9 rounded-md border border-line px-3 text-sm font-medium text-red">บันทึกคืน</ConfirmButton>
+                      <Input name="note" required maxLength={200} placeholder="เลขอ้างอิงการโอนคืน" className="h-9 w-52" aria-label="เหตุผล" />
+                      <ConfirmButton message="โอนคืนเงินให้ลูกค้าแล้วใช่ไหม? ครั้งที่คืนจะจองไม่ได้ และยอดออกจากเงินของเทรนเนอร์/ยิม" className="h-9 rounded-md border border-line px-3 text-sm font-medium text-red">บันทึกคืน</ConfirmButton>
                     </form>
                     <form action={adminExtendPack} className="flex flex-wrap gap-2">
                       <input type="hidden" name="pack_id" value={k.id as string} />

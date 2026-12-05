@@ -10,7 +10,7 @@ import { GRAPHIC_SIZE } from "@/lib/promo";
 export function GraphicField({ kind, id, has }: { kind: "campaign" | "ad" | "sponsor"; id: string; has: boolean }) {
   const folder = ({ campaign: "campaigns", ad: "ads", sponsor: "sponsors" } as const)[kind];
   return (
-    <details className="rounded-[14px] border border-line px-3 py-2">
+    <details className="rounded-[12px] border border-line px-3 py-2">
       <summary className="cursor-pointer text-sm font-medium text-brand-ink">{has ? "รูปกราฟิก: ใช้อยู่ · เปลี่ยน/เอาออก" : "ใส่รูปกราฟิกแทนการ์ด"}</summary>
       <div className="flex flex-col gap-3 pt-3">
         <UploadForm action={adminSetGraphic} folder={folder} label="รูปกราฟิก" submit="ใช้รูปนี้" className="flex flex-col gap-3"

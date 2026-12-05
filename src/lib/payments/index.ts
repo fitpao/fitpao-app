@@ -11,6 +11,7 @@ const providers: Record<ProviderId, PaymentProvider> = {
   stripe: stripeProvider,
   omise: omiseProvider,
   beam: beamProvider,
+  // bank transfer or QR, checked by an admin (README 6.63): the first way to pay, Beam comes later
   transfer: transferProvider,
 };
 

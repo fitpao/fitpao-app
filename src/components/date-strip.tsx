@@ -41,11 +41,11 @@ export function DateStrip({
               <Link
                 href={`${basePath}?date=${d}`}
                 aria-current={isSel ? "date" : undefined}
-                className={`flex flex-col items-center rounded-md py-1.5 transition-colors ${
-                  isSel ? "bg-brand-fill text-on-brand shadow-[0_8px_16px_-10px_rgba(112,71,235,0.9)]" : "hover:bg-surface"
+                className={`flex flex-col items-center rounded-[12px] py-1.5 transition-colors ${
+                  isSel ? "bg-brand-fill text-on-brand shadow-[0_6px_14px_-7px_rgba(98,56,221,0.7)]" : "hover:bg-surface"
                 }`}
               >
-                <span className={`text-[11px] ${isSel ? "font-medium text-on-brand" : d === today ? "font-semibold text-brand-ink" : "text-muted"}`}>
+                <span className={`text-[11px] ${isSel ? "text-white" : d === today ? "font-semibold text-brand-ink" : "text-muted"}`}>
                   {formatThaiDate(d, "weekdayShort")}
                 </span>
                 <span className="num text-base font-semibold">{Number(d.slice(8))}</span>

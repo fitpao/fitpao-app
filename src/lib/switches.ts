@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { canSell, DEFAULT_SWITCHES, effectiveSwitches, isSwitchKey, tiersFor, type Switches } from "@/lib/features";
+import { canSell, DEFAULT_SWITCHES, effectiveSwitches, isSwitchKey, type Switches } from "@/lib/features";
 
 /**
  * The live feature switches, read once per request from feature_switches.
@@ -27,11 +27,6 @@ export const getSwitches = cache(async (): Promise<Switches> => {
 
 export async function athleteEnabled() {
   return (await getSwitches()).athlete;
-}
-
-/** Package groups clients can see and buy right now */
-export async function sellableTiers() {
-  return tiersFor(await getSwitches());
 }
 
 /** Server-side guard for anything that would sell or start a package of this tier */

@@ -45,12 +45,12 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
       </form>
       <NearMe />
       {list.length === 0 ? (
-        <p className="rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 text-[15px] text-muted">ยังไม่พบเทรนเนอร์ตามที่เลือก ลองเปลี่ยนตัวกรอง</p>
+        <p className="rounded-[14px] border border-line bg-surface p-4 text-[15px] text-muted">ยังไม่พบเทรนเนอร์ตามที่เลือก ลองเปลี่ยนตัวกรอง</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map(({ item: t, ad }) => (
             <li key={t.id}>
-              <Link href={ad ? adOf.get(t.id)!.href : `/client/find/${t.id}${sp.near ? `?near=${encodeURIComponent(sp.near)}` : ""}`} className="flex items-start gap-3 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 hover:bg-surface-2" data-ad={ad ? "" : undefined}>
+              <Link href={ad ? adOf.get(t.id)!.href : `/client/find/${t.id}${sp.near ? `?near=${encodeURIComponent(sp.near)}` : ""}`} className="flex items-start gap-3 rounded-[14px] border border-line bg-surface p-4 hover:bg-surface-2" data-ad={ad ? "" : undefined}>
                 <span className="grid size-12 shrink-0 place-items-center rounded-full text-lg font-semibold" style={{ background: RANKS[t.rank].soft, color: RANKS[t.rank].color }}>{[...t.name.replace(/^โค้ช/, "").trim()][0] ?? "?"}</span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2 font-semibold">{t.name}<Badge tone="neutral"><Medal size={12} aria-hidden /> {RANKS[t.rank].label}</Badge>{ad && <span className="text-xs font-medium text-muted">โฆษณา</span>}</span>

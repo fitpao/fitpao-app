@@ -32,6 +32,7 @@ import { addDays } from "@/lib/dates";
 import { EXTEND_LATE_DAYS, extendError, refundError, refundUntil } from "@/lib/pack-requests";
 import { refundAmount } from "@/lib/onsite";
 import { PackRequests, type PackRequestView } from "@/components/onsite/pack-requests";
+import { WaitingTransfers } from "@/components/pay/waiting-transfers";
 
 export const metadata = { title: "เทรนที่ยิม" };
 
@@ -87,6 +88,7 @@ export default async function ClientOnsitePage({ searchParams }: { searchParams:
     <div className="flex flex-col gap-5">
       <PageHeader title="นัดของฉัน" description="เทรนกับเทรนเนอร์ที่ยิม · นัด เลื่อน หรือยกเลิกฟรีก่อนนัด 12 ชั่วโมง · ถึงยิมแล้วสแกน QR ของเทรนเนอร์" />
       <ReturnNotice status={sp.status} waiting={waiting} />
+      <WaitingTransfers userId={me.id} kinds={["session_pack"]} />
       <AdminNotice ok={sp.ok} error={sp.error} />
       <Notices userId={me.id} />
       {booked[0] ? (

@@ -30,7 +30,7 @@ export const LEGAL: Record<LegalKind, LegalDoc> = {
     summary: "บริการคืออะไร ข้อห้าม การระงับบัญชี และการระงับข้อพิพาท",
   },
   privacy: {
-    kind: "privacy", title: "ประกาศความเป็นส่วนตัว", version: "1.0", effective: "2026-11-10", audience: "ผู้ใช้ทุกคน", when: "ตอนสมัคร ก่อนเก็บข้อมูล",
+    kind: "privacy", title: "ประกาศความเป็นส่วนตัว", version: "1.1", effective: "2026-11-29", audience: "ผู้ใช้ทุกคน", when: "ตอนสมัคร ก่อนเก็บข้อมูล",
     summary: "เก็บข้อมูลอะไร ใช้ทำอะไร ส่งให้ใคร เก็บนานเท่าไร และสิทธิของคุณตาม PDPA",
   },
   health: {
@@ -38,7 +38,7 @@ export const LEGAL: Record<LegalKind, LegalDoc> = {
     summary: "เก็บข้อมูลสุขภาพอะไร ใครเห็น (โค้ชของคุณ) และถอนความยินยอมอย่างไร",
   },
   refund: {
-    kind: "refund", title: "นโยบายยกเลิกและคืนเงิน", version: "1.0", effective: "2026-11-10", audience: "ลูกค้า", when: "ตอนสมัคร และหน้าแพ็กเกจก่อนชำระเงิน",
+    kind: "refund", title: "นโยบายยกเลิกและคืนเงิน", version: "1.1", effective: "2026-11-29", audience: "ลูกค้า", when: "ตอนสมัคร และหน้าแพ็กเกจก่อนชำระเงิน",
     summary: "คืนเงินได้ภายในกี่วัน กรณีเปลี่ยนโค้ช และกรณีโค้ชถูกระงับ",
   },
   disclaimer: {

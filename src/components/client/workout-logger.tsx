@@ -99,7 +99,7 @@ export function WorkoutLogger({ workout, editable }: { workout: WorkoutWithExerc
 
       <ol className="flex flex-col gap-3">
         {workout.workout_exercises.map((ex, idx) => (
-          <li key={ex.id} className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)]">
+          <li key={ex.id} className="rounded-[10px] border border-line bg-surface">
             <div className="px-4 pt-3">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="font-display text-lg font-semibold">
@@ -193,7 +193,7 @@ export function WorkoutLogger({ workout, editable }: { workout: WorkoutWithExerc
       </ol>
 
       {rest && (
-        <div className="sticky bottom-20 z-10 flex items-center gap-3 rounded-[16px] bg-ink px-4 py-3 text-bg md:bottom-4" role="timer">
+        <div className="sticky bottom-20 z-10 flex items-center gap-3 rounded-[10px] bg-ink px-4 py-3 text-bg md:bottom-4" role="timer">
           <Timer size={20} aria-hidden />
           <span className="flex-1 text-sm">พักก่อนเซ็ตถัดไป</span>
           <span className="num text-2xl font-semibold">{formatSeconds(Math.max(0, (rest.until - now) / 1000))}</span>
@@ -204,7 +204,7 @@ export function WorkoutLogger({ workout, editable }: { workout: WorkoutWithExerc
       )}
 
       {/* เช็คอินจบการฝึก */}
-      <section className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
+      <section className="rounded-[10px] border border-line bg-surface p-4">
         {checkin ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>

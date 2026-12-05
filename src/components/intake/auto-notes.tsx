@@ -7,7 +7,7 @@ export function AutoDraftNotes({ notes, missing }: { notes: AutoNotes | null; mi
     return <p role="status" className="mb-4 rounded-md bg-yellow-soft px-4 py-3 text-[15px]">ลูกค้ายังกรอกเป้าหมายไม่ครบ เลยสร้างร่างอัตโนมัติไม่ได้ เริ่มจากฟอร์มว่างแทน</p>;
   if (!notes) return null;
   return (
-    <section className="mb-4 flex flex-col gap-2 rounded-[16px] border border-brand/30 bg-brand-soft p-4 text-sm">
+    <section className="mb-4 flex flex-col gap-2 rounded-[10px] border border-brand/30 bg-brand-soft p-4 text-sm">
       <p className="flex items-center gap-2 font-semibold text-brand-ink"><Sparkles size={16} aria-hidden /> ร่างจากแบบประเมินของลูกค้า ตรวจและแก้ได้ทุกช่องก่อนบันทึก</p>
       {notes.held && (
         <p className="flex items-start gap-2 rounded-md bg-red-soft px-3 py-2 text-ink">

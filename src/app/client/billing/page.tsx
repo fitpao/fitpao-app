@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { requireRole } from "@/lib/auth";
+import { getMyCoach, requireRole } from "@/lib/auth";
 import { packagesForClient } from "@/lib/coach-prices-data";
 import { createClient } from "@/lib/supabase/server";
 import { formatTHB } from "@/lib/format";
@@ -19,6 +19,7 @@ import { choosePackage } from "@/actions/billing";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Badge, PageHeader, Panel, PanelHeader } from "@/components/ui/misc";
 import { PAYMENT_COLUMNS, type Package, type PaymentRow } from "@/types/db";
+import { WaitingTransfers } from "@/components/pay/waiting-transfers";
 
 export const metadata = { title: "แพ็กเกจ" };
 
@@ -48,11 +49,15 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const confirming = status === "success" || status === "upgraded" ? await confirmReturnedPayments(profile.id) : false;
   const supabase = await createClient();
 
-  const [packagesRes, member, paymentsRes] = await Promise.all([
+  const [packagesRes, member, paymentsRes, coach] = await Promise.all([
     supabase.from("packages").select("*").eq("is_active", true).order("sort_order"),
     getMembership(supabase, profile.id),
     supabase.from("payments").select(`${PAYMENT_COLUMNS}, subscription:subscriptions(upgrade_of, package:packages(name))`).eq("client_id", profile.id).order("created_at", { ascending: false }).limit(10),
+    getMyCoach(profile.id),
   ]);
+  // ask the coach for a receipt / tax invoice for a package paid here (README 6.72), filled in from the payment
+  const askFor = (pay: { amount_satang: number; subscription: { package: { name: string } | null } | null }) =>
+    `/client/forms/request?${new URLSearchParams({ ...(coach ? { trainer: coach.trainer_id } : {}), what: `แพ็กเกจ${pay.subscription?.package?.name ? ` ${pay.subscription.package.name}` : "เทรนออนไลน์"}`, amount: String(pay.amount_satang / 100) })}`;
   const sub = member.current;
   // what this client pays: their coach's approved price where there is one, shown as the only price (README 6.31, 6.33)
   const packages = await packagesForClient(profile.id, (packagesRes.data ?? []) as Package[]);
@@ -73,6 +78,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         </p>
       )}
       {confirming && <AutoRefresh />}
+      <WaitingTransfers userId={profile.id} kinds={["payment"]} />
 
       <RenewCard clientId={profile.id} member={member} />
 
@@ -121,7 +127,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             <form
               key={p.id}
               action={choosePackage}
-              className={`relative flex flex-col rounded-[14px] border bg-surface p-5 ${featured ? "border-accent ring-1 ring-accent" : "border-line"}`}
+              className={`relative flex flex-col rounded-[12px] border bg-surface p-5 ${featured ? "border-accent ring-1 ring-accent" : "border-line"}`}
             >
               {featured && <span className="absolute -top-3 left-5 rounded-full bg-brand-fill px-2.5 py-0.5 text-xs font-semibold text-on-brand">แนะนำ</span>}
               <input type="hidden" name="package_id" value={p.id} />
@@ -151,7 +157,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         );
       })}
       <p className="text-xs leading-5 text-muted">
-        {activeProviderId() === "transfer" ? "ชำระโดยโอนเข้าบัญชีหรือสแกน QR พร้อมเพย์ แล้วแนบสลิป แอดมินยืนยันแล้วเปิดใช้งานทันที" : "ชำระผ่านบัตรหรือ PromptPay"} {activeProviderId() === "mock" && "(ตอนนี้เป็นโหมดทดสอบ ไม่มีการตัดเงินจริง)"} ไม่มีการตัดเงินต่ออายุอัตโนมัติ
+        {activeProviderId() === "transfer" ? "ชำระด้วยการโอนเข้าบัญชีหรือสแกน QR แล้วแนบสลิป ทีมงานตรวจแล้วเปิดใช้ให้" : "ชำระผ่านบัตรหรือ PromptPay"}{activeProviderId() === "mock" && " (ตอนนี้เป็นโหมดทดสอบ ไม่มีการตัดเงินจริง)"} ไม่มีการตัดเงินต่ออายุอัตโนมัติ
         การกดเลือกแพ็กเกจถือว่าคุณยอมรับ{" "}
         <Link href="/legal/refund" target="_blank" className="font-medium text-brand-ink underline underline-offset-4">นโยบายยกเลิกและคืนเงิน</Link>{" "}
         (คืนเต็มจำนวนภายใน 7 วันถ้าโค้ชยังไม่ส่งแผนแรก เปลี่ยนโค้ชได้ฟรี)
@@ -162,20 +168,26 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           <PanelHeader title="ประวัติการชำระเงิน" />
           <ul className="divide-y divide-line">
             {/* unpaid checkouts older than a day are abandoned: hidden here, but kept pending so a late gateway webhook still activates the package */}
-            {payments.filter((pay) => pay.status !== "pending" || Date.now() - new Date(pay.created_at).getTime() < (pay.provider === "transfer" ? 7 : 1) * 86_400_000).map((pay) => (
+            {/* (a transfer stays listed while it waits: the buyer may pay it days later) */}
+            {payments.filter((pay) => pay.status !== "pending" || pay.provider === "transfer" || Date.now() - new Date(pay.created_at).getTime() < 86_400_000).map((pay) => (
               <li key={pay.id} className="flex items-center justify-between gap-3 px-4 py-3 text-[15px]">
                 <span className="text-muted">{formatDateTime(pay.created_at)}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {pay.subscription?.upgrade_of ? `อัปเกรดเป็น${pay.subscription.package?.name ?? "แพ็กนักกีฬา"}` : pay.subscription?.package?.name ?? ""}
                 </span>
                 <span className="num font-medium">{formatTHB(pay.amount_satang)}</span>
-                {pay.status === "pending" && (pay.provider === "mock" || pay.provider === "transfer") ? (
+                {pay.status === "pending" && pay.provider === "mock" ? (
                   <Link href={`/client/billing/pay/${pay.id}`} className="text-sm font-medium text-brand-ink">ชำระต่อ</Link>
+                ) : pay.status === "pending" && pay.provider === "transfer" ? (
+                  <Link href={`/pay/transfer/${pay.id}`} className="text-sm font-medium text-brand-ink">โอนเงิน/แนบสลิป</Link>
                 ) : (
                   <Badge tone={PAYMENT_LABEL[pay.status].tone}>{PAYMENT_LABEL[pay.status].label}</Badge>
                 )}
                 {pay.receipt_no && (
                   <Link href={`/receipt/${pay.id}`} className="text-sm font-medium text-brand-ink underline-offset-4 hover:underline">ใบเสร็จ</Link>
+                )}
+                {pay.status === "succeeded" && coach && (
+                  <Link href={askFor(pay)} className="text-sm font-medium text-brand-ink underline-offset-4 hover:underline">ขอใบกำกับภาษี</Link>
                 )}
               </li>
             ))}

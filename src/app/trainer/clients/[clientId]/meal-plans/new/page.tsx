@@ -5,6 +5,7 @@ import { addDays, startOfWeek, todayISO } from "@/lib/dates";
 import { PageHeader } from "@/components/ui/misc";
 import { MealPlanBuilder } from "@/components/trainer/meal-plan-builder";
 import { createClient } from "@/lib/supabase/server";
+import { canCoachOnline } from "@/lib/coach-access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { NotPaidYet } from "@/components/trainer/not-paid";
 import { EmptyState } from "@/components/ui/misc";
@@ -19,7 +20,7 @@ export default async function NewMealPlanPage({ params, searchParams }: { params
   const { client } = await requireMyClient(clientId);
   // online coaching starts after the client buys a package (the database refuses it otherwise)
   const supabase = await createClient();
-  const { data: paid } = await supabase.rpc("client_paid", { p_client: clientId });
+  const paid = await canCoachOnline(supabase, clientId);
   if (!paid) {
     const { count: before } = await createAdminClient().from("subscriptions").select("id", { count: "exact", head: true }).eq("client_id", clientId).in("status", ["active", "expired"]);
     return (

@@ -1,4 +1,5 @@
-import { CalendarClock, MapPin } from "lucide-react";
+import Link from "next/link";
+import { CalendarClock, MapPin, PenLine } from "lucide-react";
 import { canCheckIn, canDispute, canReportAbsent, STATUS_LABEL } from "@/lib/onsite";
 import type { SessionRow } from "@/lib/onsite-data";
 import { cancelSession, disputeAbsence, reportAbsent, saveTrainerNote, setSessionPrep, startCheckin } from "@/actions/onsite";
@@ -11,6 +12,7 @@ import { buttonClass } from "@/components/ui/button";
 import { HealthCheckBox } from "@/components/onsite/health-check";
 import type { HealthInfo } from "@/lib/health-check-data";
 import { logText } from "@/lib/session-log";
+import { signMode } from "@/lib/signature";
 
 const when = (iso: string) => new Intl.DateTimeFormat("th-TH", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" }).format(new Date(iso));
 const tone = { booked: "blue", done: "green", canceled: "neutral", late_cancel: "yellow", no_show_client: "red", no_show_trainer: "red" } as const;
@@ -20,14 +22,17 @@ export function SessionCard({ s, as, now, health }: { s: SessionRow; as: "client
   const healthOk = !health || health.state.canTrain;
   const start = Date.parse(s.starts_at);
   const other = as === "trainer" ? s.client?.full_name : s.trainer?.full_name;
+  // signing for the session (README 6.67): undefined signed_at = that SQL isn't run yet, so no button
+  const sign = s.signed_at === undefined ? null : signMode(s, now, canCheckIn);
   const mayDispute = !s.disputed_at && canDispute(s.reported_at, now) && ((as === "client" && s.status === "no_show_client") || (as === "trainer" && s.status === "no_show_trainer"));
   return (
-    <article className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-3">
+    <article className="flex flex-col gap-2 rounded-[12px] border border-line bg-surface p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 font-semibold"><CalendarClock size={16} aria-hidden />{when(s.starts_at)}</span>
         <Badge tone={tone[s.status]}>{STATUS_LABEL[s.status]}</Badge>
         {s.disputed_at && !s.resolved_at && <Badge tone="yellow">รอแอดมินตัดสิน</Badge>}
         {s.resolved_at && <Badge tone="neutral">แอดมินตัดสินแล้ว</Badge>}
+        {s.signed_at && <Badge tone="green">ลูกค้าลงชื่อแล้ว</Badge>}
       </div>
       <p className="text-[15px]">{as === "trainer" ? "ลูกค้า" : "เทรนเนอร์"} <span className="font-medium">{other || "-"}</span> <span className="inline-flex items-center gap-1 text-sm text-muted"><MapPin size={14} aria-hidden />{s.pack?.mode === "mobile" ? `นอกยิม · ${s.pack.place_label ?? ""}` : s.gym?.name}</span></p>
       {s.pack?.mode === "mobile" && s.pack.place_address && <p className="text-sm text-muted">{s.pack.place_address}</p>}
@@ -37,7 +42,10 @@ export function SessionCard({ s, as, now, health }: { s: SessionRow; as: "client
       {s.status === "booked" && (
         <div className="flex flex-wrap gap-2">
           {as === "trainer" && canCheckIn(start, now) && (healthOk
-            ? <form action={startCheckin}><input type="hidden" name="session_id" value={s.id} /><SubmitButton size="sm">เปิด QR เช็คอิน</SubmitButton></form>
+            ? <>
+                <form action={startCheckin}><input type="hidden" name="session_id" value={s.id} /><SubmitButton size="sm">เปิด QR เช็คอิน</SubmitButton></form>
+                {sign && <Link href={`/trainer/onsite/sign/${s.id}`} className={buttonClass("secondary", "sm")}><PenLine size={16} aria-hidden /> ให้ลูกค้าเซ็นบนเครื่องนี้</Link>}
+              </>
             : <p className="w-full text-sm text-muted">เช็คอินได้เมื่อข้อมูลสุขภาพพร้อม: {health?.state.blocker}</p>
           )}
           {as === "client" && canCheckIn(start, now) && <p className="w-full text-sm">ถึงเวลาแล้ว: สแกน QR บนมือถือของเทรนเนอร์ด้วยกล้องมือถือของคุณ</p>}
@@ -53,6 +61,12 @@ export function SessionCard({ s, as, now, health }: { s: SessionRow; as: "client
               <ConfirmButton message={as === "trainer" ? "ลูกค้าไม่มาใช่ไหม? นับเป็น 1 ครั้ง ลูกค้าโต้แย้งได้ใน 24 ชั่วโมง" : "เทรนเนอร์ไม่มาใช่ไหม? ครั้งนี้คืนเข้าแพ็ก เทรนเนอร์โต้แย้งได้ใน 24 ชั่วโมง"} className={buttonClass("secondary", "sm", "text-red")}>{as === "trainer" ? "ลูกค้าไม่มา" : "เทรนเนอร์ไม่มา"}</ConfirmButton>
             </form>
           )}
+        </div>
+      )}
+      {s.status === "done" && sign === "after" && (
+        <div className="flex flex-wrap items-center gap-2 rounded-[10px] bg-surface-2 px-3 py-2 text-sm">
+          <span className="min-w-0 flex-1">{as === "trainer" ? "เทรนเสร็จแล้ว ให้ลูกค้าลงชื่อรับการเทรนครั้งนี้" : "ลงชื่อรับการเทรนครั้งนี้ (ภายใน 24 ชั่วโมง)"}</span>
+          <Link href={`/${as}/onsite/sign/${s.id}`} className={buttonClass("primary", "sm")}><PenLine size={16} aria-hidden /> {as === "trainer" ? "ให้ลูกค้าเซ็น" : "ลงชื่อ"}</Link>
         </div>
       )}
       {mayDispute && (

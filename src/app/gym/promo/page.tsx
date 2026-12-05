@@ -6,6 +6,7 @@ import { PromoManager } from "@/components/promo/manager";
 import { AdminNotice } from "@/components/admin/notice";
 import { ReturnNotice } from "@/components/gyms/return-notice";
 import { PageHeader } from "@/components/ui/misc";
+import { WaitingTransfers } from "@/components/pay/waiting-transfers";
 
 export const metadata = { title: "โปรโมท" };
 
@@ -18,6 +19,7 @@ export default async function GymPromoPage({ searchParams }: { searchParams: Pro
     <div className="flex flex-col gap-5">
       <PageHeader title="โปรโมท" description={`หาลูกค้าใหม่ให้${gym.name}: เข้าร่วมแคมเปญลดราคา หรือซื้อโฆษณาขึ้นหน้าแรกลูกค้า (หน้าอื่นไม่มีโฆษณา)`} />
       <ReturnNotice status={sp.status} waiting={waiting} done="ชำระเงินสำเร็จ โฆษณาเริ่มแสดงแล้ว" />
+      <WaitingTransfers userId={me.id} kinds={["ad"]} />
       <AdminNotice ok={sp.ok} error={sp.error} />
       <PromoManager as="gym" userId={me.id} ownerId={gym.id} ownerName={gym.name} />
     </div>

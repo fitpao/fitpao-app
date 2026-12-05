@@ -11,9 +11,9 @@ import { Badge } from "@/components/ui/misc";
  * → the ad's link (counts the click) and a small "โฆษณา", otherwise the same row
  */
 export function GymList({ gyms, base, showPolicy, deals, ads }: { gyms: (PublicGym & { from: number | null; kinds: string[] })[]; base: string; showPolicy?: boolean; deals?: Map<string, { pct: number; title: string }>; ads?: Map<string, string> }) {
-  if (!gyms.length) return <p className="rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4 text-[15px] text-muted">ยังไม่มียิมพาร์ทเนอร์ที่เปิดขายในแอป</p>;
+  if (!gyms.length) return <p className="rounded-[14px] border border-line bg-surface p-4 text-[15px] text-muted">ยังไม่มียิมพาร์ทเนอร์ที่เปิดขายในแอป</p>;
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)]">
+    <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-surface">
       {gyms.map((g) => (
         <li key={g.id}>
           <Link href={ads?.get(g.id) ?? `${base}/${g.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2" data-ad={ads?.has(g.id) ? "" : undefined}>

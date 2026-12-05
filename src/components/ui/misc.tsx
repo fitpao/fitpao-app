@@ -13,50 +13,47 @@ const tones: Record<Tone, string> = {
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${tones[tone]}`}>
+    <span className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap ${tones[tone]}`}>
       {children}
     </span>
   );
 }
 
-/** พื้นที่เนื้อหา: การ์ดขาว ขอบลาเวนเดอร์บาง มุมโค้ง 18 เงาเบามาก — ใช้แยกกลุ่มข้อมูล ไม่ใช่ตกแต่ง */
+/** พื้นที่เนื้อหา: กรอบเส้นบาง ไม่มีเงา — ใช้แยกกลุ่มข้อมูล ไม่ใช่ตกแต่ง */
 export function Panel({ children, className = "", id }: { children: ReactNode; className?: string; id?: string }) {
-  return <section id={id} className={`rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] ${className}`}>{children}</section>;
+  return <section id={id} className={`rounded-[10px] border border-line bg-surface ${className}`}>{children}</section>;
 }
 
 export function PanelHeader({ title, action }: { title: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-3">
-      <h2 className="text-[17px] font-semibold">{title}</h2>
+      <h2 className="text-base font-semibold">{title}</h2>
       {action}
     </div>
   );
 }
 
 /**
- * A page's title (FitPao 6.62, "Premium Sport Minimal"): the section's Soft 3D tile on the left, the title and its note,
- * the page's actions on the right — on the canvas, no gradient band (a gradient is kept for heroes and service cards).
- * The tile is picked from the page's address (BandArt), so every page gets its section's picture without choosing one.
+ * A page's title on a navy band (README 6.56, kept when the look went back to the original in 6.60), with the section's
+ * 3D picture on the right. On a phone, when it is the first thing on the page, it runs edge to edge under the navy top bar.
  */
 export function PageHeader({ title, description, action, icon }: { title: string; description?: ReactNode; action?: ReactNode; icon?: BrandIcon }) {
   return (
-    <header className="page-head mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-      {/* on a phone the title takes the whole row and the page's actions sit under it, so the note isn't squeezed */}
-      <div className="flex min-w-0 basis-full items-center gap-3 md:flex-1 md:basis-0 md:gap-4">
-        <BandArt icon={icon} />
-        <div className="min-w-0">
-          <h1 className="text-[24px] leading-tight font-semibold tracking-tight text-ink md:text-[30px]">{title}</h1>
-          {description && <p className="mt-1 text-[15px] text-muted">{description}</p>}
-        </div>
+    <header className="page-band mb-5 flex flex-wrap items-end justify-between gap-3">
+      <BandArt icon={icon} />
+      <div className="relative min-w-0 pr-16 md:pr-24">
+        <h1 className="text-2xl font-semibold tracking-tight md:text-[28px]">{title}</h1>
+        {description && <p className="mt-1 text-[15px] text-muted">{description}</p>}
       </div>
-      {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
+      {/* the action keeps clear of the section picture on the right: its own row on a phone, left of the picture on a computer */}
+      {action && <div className="relative flex flex-wrap items-center gap-2 max-md:w-full md:mr-28">{action}</div>}
     </header>
   );
 }
 
 export function EmptyState({ title, body, action }: { title: string; body?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-2 rounded-[18px] border border-dashed border-[#d6cdf0] bg-surface/60 px-5 py-6">
+    <div className="flex flex-col items-start gap-2 rounded-[10px] border border-dashed border-line px-5 py-6">
       <p className="font-medium">{title}</p>
       {body && <p className="text-sm text-muted">{body}</p>}
       {action && <div className="mt-1">{action}</div>}
@@ -64,7 +61,7 @@ export function EmptyState({ title, body, action }: { title: string; body?: Reac
   );
 }
 
-/** แถบเทียบเป้า เช่น โปรตีน 142/180 g — สีมีความหมาย: ม่วง = ยังไม่ถึง, เขียว = ถึงเป้า (±10%), แดง = เกินเป้า */
+/** แถบเทียบเป้า เช่น โปรตีน 142/180 g — สีมีความหมาย: น้ำเงิน = ยังไม่ถึง, เขียว = ถึงเป้า (±10%), แดง = เกินเป้า */
 export function TargetBar({ label, value, target, unit }: { label: string; value: number; target: number | null; unit: string }) {
   const ratio = target ? value / target : 0;
   const pct = Math.min(100, ratio * 100);
@@ -78,8 +75,8 @@ export function TargetBar({ label, value, target, unit }: { label: string; value
           {target ? <span className="text-muted"> / {target}</span> : null} {unit}
         </span>
       </div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-        <div className={`h-full rounded-full ${bar}`} style={{ width: `${pct}%` }} />
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+        <div className={`h-full ${bar}`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

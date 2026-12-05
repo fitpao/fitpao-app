@@ -31,33 +31,36 @@ export async function adminNav(db: ReturnType<typeof createAdminClient>): Promis
     n(db.from("gym_bank_requests").select("id", { count: "exact", head: true }).eq("status", "pending")),
     // owners' ad graphics waiting (README 6.55)
     n(db.from("ads").select("id", { count: "exact", head: true }).not("image_pending", "is", null)),
-    // bank-transfer slips waiting for an admin to check the account (0 before the bank_transfer SQL is run)
-    n(db.from("transfer_reports").select("id", { count: "exact", head: true }).eq("status", "waiting")),
+    // transfer slips to check (README 6.63; 0 before that SQL is run)
+    n(db.from("transfer_slips").select("id", { count: "exact", head: true }).eq("status", "submitted")),
   ]);
-  // the phone tab bar takes the first five not marked mobile: false
+  // 6.64: one block per group, in this order (the side menu shows each group's name once); the phone tab bar takes the
+  // first five not marked mobile: false — ภาพรวม, รับโอนเงิน, ถอนเงิน, ผู้ใช้, เทรนเนอร์/ยิม — the rest are on ภาพรวม
   return [
     { group: "ภาพรวม", href: "/admin", label: "ภาพรวม", icon: "dashboard" },
-    { group: "คน", href: "/admin/users", label: "ผู้ใช้", icon: "clients", badge: pending },
-    { group: "เงิน", href: "/admin/revenue", label: "รายได้", icon: "reports" },
-    { group: "เงิน", href: "/admin/payouts", label: "ถอนเงิน", icon: "payouts", badge: payouts },
-    { group: "คน", href: "/admin/trainers", label: "เทรนเนอร์/ยิม", icon: "rank", badge: idChecks + disputes },
-    { group: "คน", href: "/admin/profile-requests", label: "คำขอเทรนเนอร์/ยิม", icon: "profile", mobile: false, badge: profileReqs + gymBankReqs },
-    { group: "คน", href: "/admin/cases", label: "แฟ้มคดี", icon: "cases", mobile: false, badge: cases },
-    { group: "เงิน", href: "/admin/payments", label: "การชำระเงิน", icon: "billing", mobile: false, badge: slips },
-    { group: "เงิน", href: "/admin/packages", label: "แพ็กเกจ", icon: "packages", mobile: false },
-    { group: "เงิน", href: "/admin/pricing", label: "ราคาและค่าธรรมเนียม", icon: "pricing", mobile: false },
-    { group: "ยิมและที่ยิม", href: "/admin/gyms", label: "ยิม", icon: "gyms", mobile: false },
-    { group: "ยิมและที่ยิม", href: "/admin/onsite", label: "เทรนเนอร์ที่ยิม", icon: "workouts", mobile: false, badge: idChecks + disputes + packReqs },
-    { group: "ยิมและที่ยิม", href: "/admin/reviews", label: "รีวิวเทรนเนอร์", icon: "star", mobile: false },
-    { group: "ยิมและที่ยิม", href: "/admin/wellness", label: "Wellness", icon: "health", mobile: false, badge: lateBills },
-    { group: "การตลาด", href: "/admin/quests", label: "ภารกิจและเช็คอิน", icon: "quests", mobile: false, badge: flagged },
+    // money in and out: slips are checked every day (README 6.63)
+    { group: "เงินเข้า-ออก", href: "/admin/transfers", label: "รับโอนเงิน", icon: "billing", badge: slips },
+    { group: "เงินเข้า-ออก", href: "/admin/payouts", label: "ถอนเงิน", icon: "payouts", badge: payouts },
+    { group: "เงินเข้า-ออก", href: "/admin/revenue", label: "รายได้", icon: "reports", mobile: false },
+    { group: "เงินเข้า-ออก", href: "/admin/payments", label: "การชำระเงิน", icon: "billing", mobile: false },
+    { group: "เงินเข้า-ออก", href: "/admin/packages", label: "แพ็กเกจ", icon: "packages", mobile: false },
+    { group: "เงินเข้า-ออก", href: "/admin/pricing", label: "ราคาและค่าธรรมเนียม", icon: "pricing", mobile: false },
+    { group: "ผู้ใช้และเทรนเนอร์", href: "/admin/users", label: "ผู้ใช้", icon: "clients", badge: pending },
+    { group: "ผู้ใช้และเทรนเนอร์", href: "/admin/trainers", label: "เทรนเนอร์/ยิม", icon: "rank", badge: idChecks + disputes },
+    { group: "ผู้ใช้และเทรนเนอร์", href: "/admin/profile-requests", label: "คำขอเทรนเนอร์/ยิม", icon: "profile", mobile: false, badge: profileReqs + gymBankReqs },
+    { group: "ผู้ใช้และเทรนเนอร์", href: "/admin/cases", label: "แฟ้มคดี", icon: "cases", mobile: false, badge: cases },
+    { group: "ยิมและเทรนที่ยิม", href: "/admin/gyms", label: "ยิม", icon: "gyms", mobile: false },
+    { group: "ยิมและเทรนที่ยิม", href: "/admin/onsite", label: "เทรนเนอร์ที่ยิม", icon: "workouts", mobile: false, badge: idChecks + disputes + packReqs },
+    { group: "ยิมและเทรนที่ยิม", href: "/admin/reviews", label: "รีวิวเทรนเนอร์", icon: "star", mobile: false },
+    { group: "ยิมและเทรนที่ยิม", href: "/admin/wellness", label: "Wellness", icon: "health", mobile: false, badge: lateBills },
     { group: "การตลาด", href: "/admin/promo", label: "ดีลและโฆษณา", icon: "promo", mobile: false, badge: adReview + adPics },
+    { group: "การตลาด", href: "/admin/quests", label: "ภารกิจและเช็คอิน", icon: "quests", mobile: false, badge: flagged },
     // AI images waiting for a decision (README 6.48; 0 before that SQL is run)
     { group: "การตลาด", href: "/admin/ai-images", label: "สร้างภาพ AI", icon: "image", mobile: false, badge: aiDrafts },
-    { group: "ระบบ", href: "/admin/pdpa", label: "PDPA", icon: "pdpa", mobile: false, badge: requests + breaches },
-    { group: "ระบบ", href: "/admin/exercises", label: "คลังท่าฝึก", icon: "workouts", mobile: false, badge: newExercises },
-    { group: "ระบบ", href: "/admin/data", label: "แก้ข้อมูล", icon: "tools", mobile: false, badge: dataEdits },
-    { group: "ระบบ", href: "/admin/audit", label: "บันทึกการใช้งาน", icon: "audit", mobile: false },
-    { group: "ระบบ", href: "/admin/settings", label: "สวิตช์ฟีเจอร์", icon: "switches", mobile: false },
+    { group: "ตั้งค่าและระบบ", href: "/admin/settings", label: "สวิตช์ฟีเจอร์", icon: "switches", mobile: false },
+    { group: "ตั้งค่าและระบบ", href: "/admin/exercises", label: "คลังท่าฝึก", icon: "workouts", mobile: false, badge: newExercises },
+    { group: "ตั้งค่าและระบบ", href: "/admin/data", label: "แก้ข้อมูล", icon: "tools", mobile: false, badge: dataEdits },
+    { group: "ตั้งค่าและระบบ", href: "/admin/pdpa", label: "PDPA", icon: "pdpa", mobile: false, badge: requests + breaches },
+    { group: "ตั้งค่าและระบบ", href: "/admin/audit", label: "บันทึกการใช้งาน", icon: "audit", mobile: false },
   ];
 }

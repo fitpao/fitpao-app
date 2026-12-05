@@ -50,7 +50,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <Link href={back} className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft size={16} aria-hidden /> กลับ</Link>
         <PrintButton />
       </div>
-      <article className="relative rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-6 print:border-0 print:p-0 md:p-8">
+      <article className="relative rounded-[12px] border border-line bg-surface p-6 print:border-0 print:p-0 md:p-8">
         {pay.status === "refunded" && (
           <span className="absolute top-6 right-6 rotate-[-8deg] rounded-md border-2 border-red px-3 py-1 text-lg font-bold text-red">คืนเงินแล้ว</span>
         )}
@@ -101,7 +101,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </table>
 
         <footer className="mt-8 border-t border-line pt-4 text-sm text-muted">
-          <p>ชำระทางออนไลน์ผ่าน{pay.provider === "beam" ? " Beam Checkout (บัตร/พร้อมเพย์)" : pay.provider === "transfer" ? "การโอนเข้าบัญชีบริษัท / พร้อมเพย์ (ตรวจยอดโดยผู้ดูแลระบบ)" : pay.provider === "mock" ? "ระบบทดสอบ (ไม่มีการตัดเงินจริง)" : `ผู้ให้บริการรับชำระเงิน (${pay.provider})`}</p>
+          <p>{pay.provider === "transfer" ? "ชำระด้วยการโอนเงิน/สแกน QR พร้อมเพย์ (ตรวจสลิปแล้ว)" : <>ชำระทางออนไลน์ผ่าน{pay.provider === "beam" ? " Beam Checkout (บัตร/พร้อมเพย์)" : pay.provider === "mock" ? "ระบบทดสอบ (ไม่มีการตัดเงินจริง)" : `ผู้ให้บริการรับชำระเงิน (${pay.provider})`}</>}</p>
           <p>เอกสารนี้ออกโดยระบบอิเล็กทรอนิกส์ {b.vatRegistered ? "ต้องการใบกำกับภาษีเต็มรูป แจ้งชื่อ ที่อยู่ และเลขผู้เสียภาษีได้ที่ " + b.email : ""}</p>
         </footer>
       </article>

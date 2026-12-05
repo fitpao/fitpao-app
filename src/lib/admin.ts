@@ -33,6 +33,9 @@ export async function audit(
 export const AUDIT_LABEL: Record<string, string> = {
   update_profile: "แก้ข้อมูลผู้ใช้",
   view_kyc_doc: "เปิดดูเอกสารเทรนเนอร์ (บัตร/สมุดบัญชี/ใบรับรอง)",
+  transfer_approved: "ยืนยันรับเงินโอน (เปิดใช้รายการ)",
+  transfer_rejected: "ส่งสลิปโอนเงินกลับ",
+  transfer_account: "แก้บัญชีรับเงินโอน/QR",
   profile_request_approved: "อนุมัติการแก้โปรไฟล์/บัญชีรับเงิน",
   profile_request_rejected: "ไม่อนุมัติการแก้โปรไฟล์/บัญชีรับเงิน",
   suspend: "ระงับบัญชี",
@@ -42,8 +45,6 @@ export const AUDIT_LABEL: Record<string, string> = {
   cancel_subscription: "ยกเลิกแพ็กเกจ",
   refund_payment: "บันทึกการคืนเงิน",
   payout_paid: "ยืนยันโอนเงินให้เทรนเนอร์",
-  transfer_confirmed: "ยืนยันรับเงินโอนจากลูกค้า",
-  transfer_rejected: "ตีกลับสลิปโอนเงิน",
   payout_failed: "ตีกลับคำขอถอนเงิน",
   save_package: "แก้แพ็กเกจ",
   create_package: "เพิ่มแพ็กเกจ",

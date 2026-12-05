@@ -12,11 +12,6 @@ export interface OnsiteProfile {
   mobile_on: boolean; mobile_area: string | null; mobile_lat: number | null; mobile_lng: number | null; mobile_radius_km: number | null; mobile_fee_satang: number | null;
   /** what the client gets ready for every session (README 6.59; null = the app's list) */ prep?: string[] | null;
 }
-/** the trainer's เทรนนอกยิม service, if on */
-export const mobileOf = (p: OnsiteProfile | null) =>
-  p?.mobile_on && p.mobile_lat != null && p.mobile_lng != null && p.mobile_radius_km != null
-    ? { area: p.mobile_area, lat: p.mobile_lat, lng: p.mobile_lng, radiusKm: p.mobile_radius_km, fee: p.mobile_fee_satang ?? 0 }
-    : null;
 export interface GymBrief { id: string; name: string; area: string | null; partner: boolean; trainer_policy: TrainerPolicy; /** the gym's day pass (README 6.39) */ venue_fee_satang: number; open_hours: string | null; paused?: boolean }
 
 export async function onsiteProfile(trainerId: string): Promise<OnsiteProfile | null> {
@@ -70,12 +65,14 @@ export interface SessionRow {
   log?: import("@/lib/session-log").LogEx[] | null;
   /** getting ready (README 6.59; empty before that SQL is run): this session's asks, the client's ticks, the trainer's list for every session */
   prep_extra?: string[] | null; prep_done?: string[] | null; prep_base?: string[] | null;
+  /** the client signed for the session (README 6.67; undefined before that SQL is run) */
+  signed_at?: string | null;
   client: { id: string; full_name: string } | null; trainer: { id: string; full_name: string } | null; gym: { id: string; name: string; area?: string | null; maps_url?: string | null; open_hours?: string | null } | null;
   pack: { mode: "gym" | "mobile"; place_label: string | null; place_address: string | null } | null;
 }
 const one = <T,>(v: T | T[] | null | undefined) => ((Array.isArray(v) ? v[0] : v) ?? null) as T | null;
 const PACK_COLS = "id, client_id, trainer_id, gym_id, mode, travel_fee_satang, place_label, place_address, kind, sessions, price_satang, venue_fee_satang, total_satang, status, refunded_sessions, paid_at, expires_on, fee_pct, hold_days, client:profiles!session_packs_client_id_fkey(id, full_name), trainer:profiles!session_packs_trainer_id_fkey(id, full_name), gym:gyms(id, name, area, partner, trainer_policy, venue_fee_satang, open_hours)";
-const SESSION_COLS = "id, pack_id, client_id, trainer_id, gym_id, starts_at, status, trainer_late, checked_in_at, reported_at, disputed_at, dispute_note, resolved_at, resolution_note, trainer_note, log, prep_extra, prep_done, client:profiles!onsite_sessions_client_id_fkey(id, full_name), trainer:profiles!onsite_sessions_trainer_id_fkey(id, full_name), gym:gyms(id, name, area, maps_url, open_hours), pack:session_packs(mode, place_label, place_address)";
+const SESSION_COLS = "id, pack_id, client_id, trainer_id, gym_id, starts_at, status, trainer_late, checked_in_at, reported_at, disputed_at, dispute_note, resolved_at, resolution_note, trainer_note, log, prep_extra, prep_done, signed_at, client:profiles!onsite_sessions_client_id_fkey(id, full_name), trainer:profiles!onsite_sessions_trainer_id_fkey(id, full_name), gym:gyms(id, name, area, maps_url, open_hours), pack:session_packs(mode, place_label, place_address)";
 
 /** paid packs (newest first) with how many sessions each has used, for a client or a trainer */
 export async function packsOf(who: { client?: string; trainer?: string }): Promise<PackRow[]> {
@@ -92,12 +89,14 @@ export async function packsOf(who: { client?: string; trainer?: string }): Promi
 /** sessions from `fromIso` on (or the latest ones), for a client or a trainer */
 // before 20261209010000_care_tools.sql / 20261216000000_session_prep.sql are run those columns don't exist: read
 // without them rather than show nothing
-const NO_PREP = SESSION_COLS.replace("log, prep_extra, prep_done,", "log,");
+const NO_SIGN = SESSION_COLS.replace(" signed_at,", "");
+const NO_PREP = NO_SIGN.replace("log, prep_extra, prep_done,", "log,");
 const NO_LOG = NO_PREP.replace("trainer_note, log,", "trainer_note,");
 const missingCol = (e: { message?: string } | null, name: RegExp) => !!e && name.test(e.message ?? "") && /column|does not exist/.test(e.message ?? "");
 
 async function readSessions<T>(run: (cols: string) => PromiseLike<{ data: T | null; error: { message?: string } | null }>) {
   let res = await run(SESSION_COLS);
+  if (missingCol(res.error, /signed_at/)) res = await run(NO_SIGN);
   if (missingCol(res.error, /prep_/)) res = await run(NO_PREP);
   if (missingCol(res.error, /log/)) res = await run(NO_LOG);
   return res.data;

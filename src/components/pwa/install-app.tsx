@@ -141,7 +141,7 @@ export function InstallCard() {
   return (
     <section className="flex flex-col gap-3 rounded-[16px] border border-line bg-surface p-4" aria-labelledby="install-title">
       <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-[14px] border border-line bg-white">
+        <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border border-line bg-white">
           <Mark size={30} />
         </span>
         <div className="min-w-0 flex-1">
@@ -178,14 +178,14 @@ export function InstallRow() {
   const [done, setDone] = useState(false);
   if (done)
     return (
-      <section className="rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3">
+      <section className="rounded-[12px] border border-line bg-surface px-4 py-3">
         <Done />
       </section>
     );
   if (mode === "none" || mode === "installed") return null;
   const direct = mode === "prompt";
   return (
-    <section className="overflow-hidden rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)]">
+    <section className="overflow-hidden rounded-[12px] border border-line bg-surface">
       <button
         type="button"
         aria-expanded={direct ? undefined : open}

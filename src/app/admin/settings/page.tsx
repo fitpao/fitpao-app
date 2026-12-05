@@ -22,15 +22,17 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
   // admins only: requireAdmin() redirects everyone else (role is read from profiles on the server)
   const { db } = await requireAdmin();
   const sp = await searchParams;
-  const [rowsRes, historyRes, overview, limitsRes] = await Promise.all([
+  const [rowsRes, historyRes, overview, limitsRes, transferRes] = await Promise.all([
     db.from("feature_switches").select("key, enabled, updated_at, by:profiles!feature_switches_updated_by_fkey(full_name)"),
     db.from("admin_audit").select("id, action, target_id, detail, created_at, admin:profiles!admin_audit_admin_id_fkey(full_name)").eq("target_type", "setting").order("created_at", { ascending: false }).limit(10),
     db.rpc("admin_overview"),
     db.from("rate_limits").select("bucket", { head: true, count: "exact" }).limit(1),
+    // the newest migration (6.63) adds the account people transfer to
+    db.from("transfer_account").select("account_no").eq("id", 1).maybeSingle(),
   ]);
   const login = loginChecks(process.env, !limitsRes.error);
-  // the newest migration (6.61) adds the home_groups switch row: when it is there, the database is up to date
-  const live = goLiveChecks(process.env, ((rowsRes.data ?? []) as Row[]).some((r) => r.key === "home_groups"));
+  // the newest migration (6.63) adds the transfer account: when it is there, the database is up to date
+  const live = goLiveChecks(process.env, !transferRes.error && !!transferRes.data, !!transferRes.data?.account_no);
   const liveWarn = live.filter((c) => c.state === "warn").length;
   const missing = !!rowsRes.error;
   const rows = new Map(((rowsRes.data ?? []) as Row[]).filter((r) => isSwitchKey(r.key)).map((r) => [r.key as SwitchKey, r]));
@@ -42,7 +44,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
     <div className="flex flex-col gap-5">
       <PageHeader title="สวิตช์ฟีเจอร์" description="เปิดหรือปิดฟีเจอร์ทั้งระบบ มีผลกับทุกคนทันทีโดยไม่ต้องขึ้นเว็บใหม่ ทุกครั้งที่เปลี่ยนถูกบันทึกในบันทึกการใช้งาน" />
       <AdminNotice ok={sp.ok} error={sp.error} />
-      {missing && <p role="alert" className="rounded-[16px] bg-yellow-soft px-4 py-2.5 text-[15px]">{SWITCHES_MISSING}</p>}
+      {missing && <p role="alert" className="rounded-[10px] bg-yellow-soft px-4 py-2.5 text-[15px]">{SWITCHES_MISSING}</p>}
 
       <Panel id="go-live">
         <PanelHeader title="ความพร้อมขึ้นระบบจริง" action={liveWarn ? <Badge tone="yellow">ต้องตั้งค่า {liveWarn} ข้อ</Badge> : <Badge tone="green">พร้อมทุกข้อ</Badge>} />

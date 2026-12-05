@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui/misc";
 import { ProgramBuilder } from "@/components/trainer/program-builder";
 import { exerciseLibrary } from "@/lib/exercises-data";
 import { createClient } from "@/lib/supabase/server";
+import { canCoachOnline } from "@/lib/coach-access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { NotPaidYet } from "@/components/trainer/not-paid";
 import { programDraft } from "@/lib/intake-drafts";
@@ -19,7 +20,7 @@ export default async function NewProgramPage({ params, searchParams }: { params:
   const { client } = await requireMyClient(clientId);
   // online coaching starts after the client buys a package (the database refuses it otherwise)
   const supabase = await createClient();
-  const { data: paid } = await supabase.rpc("client_paid", { p_client: clientId });
+  const paid = await canCoachOnline(supabase, clientId);
   if (!paid) {
     const { count: before } = await createAdminClient().from("subscriptions").select("id", { count: "exact", head: true }).eq("client_id", clientId).in("status", ["active", "expired"]);
     return (

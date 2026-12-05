@@ -17,7 +17,7 @@ import { newCode, cleanCode } from "@/lib/gym";
 import {
   bangkok, bookedDays, bookingError, canCheckIn, canDispute, canReportAbsent, cancelOutcome, checkOwnPrice, checkSlots, CHECKIN_CODE_MIN, inHours, OFFER_DAYS, planFromValue, toMinute, USES_SESSION,
 } from "@/lib/onsite";
-import { checkOwnMonthly, mayOwnPrice, PLAN_TOO_BIG, planAllowed } from "@/lib/pricing";
+import { PLAN_TOO_BIG, planAllowed } from "@/lib/pricing";
 import { accessOn, activeGyms, onsiteProfile, readiness, trainerGymOrders, trainerStaffGyms, trainerSlots } from "@/lib/onsite-data";
 import { notify, sessionParties, whenText } from "@/lib/notify-onsite";
 import { parsePicks, pickText } from "@/lib/standing";
@@ -82,50 +82,6 @@ export async function saveOnsiteProfile(formData: FormData) {
   if (error) back(path, error.message, true);
   revalidatePath(T, "layout");
   back(path, "บันทึกแล้ว");
-}
-
-/**
- * ปรับราคา (/trainer/prices, README 6.32): trainers from the admin's `ownFrom` rank up set their own ที่ยิม price here
- * (within the admin's range, no approval); empty = back to the standard price. Others ask with proof (actions/coach.ts).
- */
-export async function saveOwnPrice(formData: FormData) {
-  const me = await requireRole("trainer");
-  const path = "/trainer/prices";
-  const rate = baht(formData.get("own_rate"));
-  const trial = baht(formData.get("own_trial"));
-  const db = createAdminClient();
-  const [cfg, standing] = await Promise.all([getPricing(), loadRank(db, me.id, "onsite")]);
-  if (!mayOwnPrice(cfg, standing.rank)) back(path, "ระดับของคุณยังตั้งราคาเองไม่ได้ ขอปรับราคาพร้อมหลักฐานให้แอดมินอนุมัติแทน", true);
-  let own: { own_rate: number | null; own_trial: number | null } = { own_rate: null, own_trial: null };
-  if (rate != null) {
-    const bad = checkOwnPrice(cfg, rate, trial ?? 0);
-    if (bad) back(path, bad, true);
-    own = { own_rate: rate, own_trial: trial ?? 0 };
-  }
-  const { error } = await db.from("onsite_profiles").upsert({ trainer_id: me.id, ...own });
-  if (error) back(path, error.message, true);
-  revalidatePath(T, "layout");
-  revalidatePath("/trainer/prices");
-  back(path, rate != null ? "บันทึกราคาแล้ว ใช้กับแพ็กที่ขายหลังจากนี้" : "กลับไปใช้ราคากลางแล้ว");
-}
-
-/** ราคาเหมาเดือนของตัวเอง (ปรับราคา, README 6.34): trainers from the admin's `ownFrom` rank, within the admin's range; empty = the standard */
-export async function saveOwnMonthly(formData: FormData) {
-  const me = await requireRole("trainer");
-  const path = "/trainer/prices";
-  const perMonth = baht(formData.get("own_monthly"));
-  const db = createAdminClient();
-  const [cfg, standing] = await Promise.all([getPricing(), loadRank(db, me.id, "onsite")]);
-  if (!mayOwnPrice(cfg, standing.rank)) back(path, "ระดับของคุณยังตั้งราคาเองไม่ได้ ขอปรับราคาพร้อมหลักฐานให้แอดมินอนุมัติแทน", true);
-  if (perMonth != null) {
-    const bad = checkOwnMonthly(cfg, perMonth);
-    if (bad) back(path, bad, true);
-  }
-  const { error } = await db.from("onsite_profiles").upsert({ trainer_id: me.id, own_monthly: perMonth });
-  if (error) back(path, error.message, true);
-  revalidatePath(T, "layout");
-  revalidatePath(path);
-  back(path, perMonth != null ? "บันทึกราคาเหมาเดือนแล้ว ใช้กับแพ็กที่ขายหลังจากนี้" : "ราคาเหมาเดือนกลับไปใช้ราคากลางแล้ว");
 }
 
 /** ค่าเดินทางนอกสถานที่ (ปรับราคา): 0 up to the admin's cap per session, all the trainer's, no fee taken */

@@ -16,7 +16,7 @@ export function SignupDocs({ role, texts }: { role: string; texts: Partial<Recor
       {docs.map((d) => {
         const doc = LEGAL[d.kind];
         return (
-          <div key={`${role}-${d.kind}`} className="rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)]">
+          <div key={`${role}-${d.kind}`} className="rounded-[10px] border border-line bg-surface">
             <details className="group">
               <summary className="flex cursor-pointer list-none items-start gap-3 px-3.5 py-3 [&::-webkit-details-marker]:hidden">
                 <span className="min-w-0 flex-1">

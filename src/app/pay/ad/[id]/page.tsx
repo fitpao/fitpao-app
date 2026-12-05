@@ -5,28 +5,18 @@ import { mockAllowed } from "@/lib/payments";
 import { formatTHB } from "@/lib/format";
 import { simulateAdPayment } from "@/actions/promo";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { TransferPay } from "@/components/billing/transfer-pay";
-import { adsPath } from "@/lib/payments/ads";
 
-export const metadata = { title: "ชำระเงิน" };
+export const metadata = { title: "ชำระเงิน (ทดสอบ)" };
 
 /** the mock gateway's page for an ad — test mode only */
-export default async function AdPayPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string }> }) {
+export default async function MockAdPayPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!mockAllowed()) notFound();
   const me = await getCurrentProfile();
   if (!me) redirect("/login");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { data: ad } = await createAdminClient().from("ads").select("id, gym_id, created_by, headline, days, amount_satang, status, provider").eq("id", id).maybeSingle();
-  if (!ad || ad.created_by !== me.id) notFound();
-  if (ad.provider === "transfer") {
-    return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-5">
-        <h1 className="text-xl font-semibold">ชำระค่าโฆษณา {ad.days} วัน</h1>
-        <TransferPay kind="ad" refId={ad.id} payerId={me.id} amountSatang={ad.amount_satang} title={ad.headline} open={ad.status === "approved"} paid={ad.status === "active" || ad.status === "paused"} doneHref={adsPath(!!ad.gym_id)} doneLabel="กลับหน้าโฆษณา" msg={(await searchParams).msg} />
-      </main>
-    );
-  }
-  if (ad.provider !== "mock" || !mockAllowed()) notFound();
+  const { data: ad } = await createAdminClient().from("ads").select("id, created_by, headline, days, amount_satang, status, provider").eq("id", id).maybeSingle();
+  if (!ad || ad.created_by !== me.id || ad.provider !== "mock") notFound();
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
       <p className="rounded-md bg-yellow-soft px-3 py-2 text-sm">หน้าชำระเงินจำลอง (โหมดทดสอบ) ไม่มีการตัดเงินจริง</p>

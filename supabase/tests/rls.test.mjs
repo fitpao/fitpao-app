@@ -2020,7 +2020,7 @@ try {
       const files = fs.readdirSync(path.join(root, "migrations")).filter((f) => f.endsWith(".sql")).sort();
       ok(rows.length === files.length && rows.every((r, i) => r.migration === files[i]), "check_migrations lists every migration file, in order");
       const pending = rows.filter((r) => !r.applied).map((r) => r.migration);
-      ok(JSON.stringify(pending) === JSON.stringify(["20261213000000_gym_bank_review.sql", "20261214000000_pictures.sql", "20261215000000_ad_graphics.sql", "20261216000000_session_prep.sql", "20261217000000_home_groups.sql", "20261229000000_bank_transfer.sql"]), `check_migrations: pending = ${pending.join(", ") || "none"}`);
+      ok(JSON.stringify(pending) === JSON.stringify(["20261213000000_gym_bank_review.sql", "20261214000000_pictures.sql", "20261215000000_ad_graphics.sql", "20261216000000_session_prep.sql", "20261217000000_home_groups.sql", "20261218000000_bank_transfer.sql", "20261219000000_trainer_paperwork.sql", "20261220000000_trainer_v2_p0.sql", "20261221000000_trainer_v2_hybrid.sql", "20261222000000_own_members_launch.sql", "20261223000000_trainer_signs.sql"]), `check_migrations: pending = ${pending.join(", ") || "none"}`);
     }
     // ================= 20261213000000_gym_bank_review.sql =================
     for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261213000000_gym_bank_review.sql"), "utf8"));
@@ -2094,20 +2094,316 @@ try {
     for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261217000000_home_groups.sql"), "utf8"));
     ok((await db.query("select enabled from feature_switches where key='home_groups'")).rows[0]?.enabled === false, "home menu switch added, off (one grid)");
     await expectError("still no unknown switch keys", () => db.query("insert into feature_switches (key, enabled) values ('nope', true)"));
-    // ================= 20261229000000_bank_transfer.sql (pay by transfer / PromptPay QR) =================
-    for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261229000000_bank_transfer.sql"), "utf8"));
-    ok((await db.query("select public from storage.buckets where id='payment-slips'")).rows[0]?.public === false, "payment-slips bucket is private (applies twice)");
-    await asUser(C1, () => db.query("insert into storage.objects (bucket_id, name) values ('payment-slips', $1)", [`${C1}/slip-1.jpg`]));
-    ok(true, "a buyer uploads a slip into their own folder");
-    await expectError("…not into someone else's folder", () => asUser(C1, () => db.query("insert into storage.objects (bucket_id, name) values ('payment-slips', $1)", [`${C2}/slip-1.jpg`])));
-    ok((await asUser(C2, () => db.query("select name from storage.objects where bucket_id='payment-slips'"))).rows.length === 0, "another client can't see the slip");
-    ok((await asUser(C1, () => db.query("select name from storage.objects where bucket_id='payment-slips'"))).rows.length === 1, "the buyer sees their own slip");
-    const trId = (await asService(() => db.query("insert into transfer_reports (kind, ref_id, payer_id, amount_satang, slip_path) values ('payment', gen_random_uuid(), $1, 99000, $2) returning id", [C1, `${C1}/slip-1.jpg`]))).rows[0].id;
-    ok((await asUser(C1, () => db.query("select status from transfer_reports where id=$1", [trId]))).rows[0]?.status === "waiting", "the buyer reads their own transfer report");
-    ok((await asUser(C2, () => db.query("select id from transfer_reports where id=$1", [trId]))).rows.length === 0, "…another client doesn't");
-    await expectError("a buyer can't mark their own transfer confirmed", () => asUser(C1, () => db.query("update transfer_reports set status='confirmed' where id=$1", [trId])));
-    await expectError("…nor write a report themselves (the server does)", () => asUser(C1, () => db.query("insert into transfer_reports (kind, ref_id, payer_id, amount_satang) values ('gym', gen_random_uuid(), $1, 1)", [C1])));
-    await expectError("one report per order", () => asService(() => db.query("insert into transfer_reports (kind, ref_id, payer_id, amount_satang) select kind, ref_id, payer_id, 1 from transfer_reports where id=$1", [trId])));
+    // ================= 20261218000000_bank_transfer.sql (README 6.63) =================
+    for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261218000000_bank_transfer.sql"), "utf8"));
+    {
+      const acc = (await db.query("select bank, account_no, account_name, qr_payload from transfer_account where id=1")).rows[0];
+      ok(acc?.account_no === "0078484268" && acc?.bank === "ธนาคารกสิกรไทย" && acc?.qr_payload?.startsWith("000201"), "transfer account seeded once (runs twice)");
+      ok((await asUser(C1, () => db.query("select account_no from transfer_account"))).rows.length === 1, "a signed-in user reads the account to pay to");
+      await expectError("…but can't change it", () => asUser(A, () => db.query("update transfer_account set account_no='1111111111' where id=1")));
+      await expectError("an account number must be digits", () => asService(() => db.query("update transfer_account set account_no='12ab567890' where id=1")));
+      await expectError("only one account row", () => asService(() => db.query("insert into transfer_account (id, bank, account_no, account_name) values (2,'x bank','1234567890','ab')")));
+      const target = "11111111-2222-4333-8444-555555555555";
+      await expectError("a payer can't write a slip from the browser (the server does)", () => asUser(C1, () => db.query("insert into transfer_slips (kind, target_id, payer_id, amount_satang, slip_path) values ('payment',$1,$2,100,$3)", [target, C1, `${C1}/1-ab.jpg`])));
+      const slip = (await asService(() => db.query("insert into transfer_slips (kind, target_id, payer_id, amount_satang, slip_path) values ('payment',$1,$2,159000,$3) returning id", [target, C1, `${C1}/1-ab.jpg`]))).rows[0].id;
+      await expectError("one slip waiting per purchase", () => asService(() => db.query("insert into transfer_slips (kind, target_id, payer_id, amount_satang, slip_path) values ('payment',$1,$2,159000,$3)", [target, C1, `${C1}/2-ab.jpg`])));
+      ok((await asUser(C1, () => db.query("select id from transfer_slips where id=$1", [slip]))).rows.length === 1, "the payer sees their slip");
+      ok((await asUser(C2, () => db.query("select id from transfer_slips where id=$1", [slip]))).rows.length === 0, "another client doesn't");
+      ok((await asUser(T, () => db.query("select id from transfer_slips where id=$1", [slip]))).rows.length === 0, "…nor a trainer");
+      ok((await asUser(A, () => db.query("select id from transfer_slips where id=$1", [slip]))).rows.length === 1, "an admin does");
+      await expectError("a bad kind is refused", () => asService(() => db.query("insert into transfer_slips (kind, target_id, payer_id, amount_satang, slip_path) values ('free',$1,$2,1,'x/y.jpg')", ["11111111-2222-4333-8444-555555555556", C1])));
+      // slip pictures: own folder only; the QR picture: admins only
+      await asUser(C1, () => db.query("insert into storage.objects (bucket_id, name) values ('pay-slips', $1)", [`${C1}/1-ab.jpg`]));
+      ok(true, "the payer uploads a slip to their own folder");
+      await expectError("…not to someone else's", () => asUser(C1, () => db.query("insert into storage.objects (bucket_id, name) values ('pay-slips', $1)", [`${C2}/1-ab.jpg`])));
+      ok((await asUser(C2, () => db.query("select name from storage.objects where bucket_id='pay-slips'"))).rows.length === 0, "another user can't list or read it");
+      await expectError("a client can't put a QR picture", () => asUser(C1, () => db.query("insert into storage.objects (bucket_id, name) values ('pay-info', 'qr/1-ab.png')")));
+      await asUser(A, () => db.query("insert into storage.objects (bucket_id, name) values ('pay-info', 'qr/1-ab.png')"));
+      ok(true, "an admin uploads the QR picture");
+      ok((await db.query("select public from storage.buckets where id='pay-slips'")).rows[0]?.public === false, "slips bucket is private");
+    }
+    // ================= 20261219000000_trainer_paperwork.sql (README 6.67): e-sign, forms to clients, trainer receipts =================
+    for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261219000000_trainer_paperwork.sql"), "utf8"));
+    {
+      const PX = await mk("paper-out@x.com", { role: "client", full_name: "Not A Client" });
+      const sig = "M10 10L50 20L90 30L130 40L170 50L210 60L250 70L290 80";
+      const sess = "11111111-2222-4333-8444-666666666661";
+      // signatures: written by the server only, read by the two people on it
+      await expectError("a client can't write a signature from the browser", () => asUser(C1, () => db.query("insert into signatures (subject, subject_id, client_id, trainer_id, signer_name, strokes, device) values ('session',$1,$2,$3,'x',$4,'client')", [sess, C1, T, sig])));
+      await asService(() => db.query("insert into signatures (subject, subject_id, client_id, trainer_id, signer_name, strokes, device) values ('session',$1,$2,$3,'Client One',$4,'trainer')", [sess, C1, T, sig]));
+      ok((await asUser(C1, () => db.query("select id from signatures where subject_id=$1", [sess]))).rows.length === 1, "the client reads their signature");
+      ok((await asUser(T, () => db.query("select id from signatures where subject_id=$1", [sess]))).rows.length === 1, "…and the trainer");
+      ok((await asUser(C2, () => db.query("select id from signatures where subject_id=$1", [sess]))).rows.length === 0, "…nobody else");
+      await expectError("one signature per session", () => asService(() => db.query("insert into signatures (subject, subject_id, client_id, trainer_id, signer_name, strokes, device) values ('session',$1,$2,$3,'again',$4,'client')", [sess, C1, T, sig])));
+      await expectError("strokes are path numbers only (nothing to inject when drawn back)", () => asService(() => db.query("insert into signatures (subject, subject_id, client_id, trainer_id, signer_name, strokes, device) values ('form',gen_random_uuid(),$1,$2,'x',$3,'client')", [C1, T, sig + '"/><script>'])));
+      ok((await db.query("select column_name from information_schema.columns where table_name='onsite_sessions' and column_name='signed_at'")).rows.length === 1, "onsite_sessions.signed_at added");
+      // forms
+      const form = (await asService(() => db.query("insert into client_forms (trainer_id, client_id, form_key, title) values ($1,$2,'health','ประวัติสุขภาพ') returning id", [T, C1]))).rows[0].id;
+      await expectError("one open copy of a form per client", () => asService(() => db.query("insert into client_forms (trainer_id, client_id, form_key, title) values ($1,$2,'health','ประวัติสุขภาพ')", [T, C1])));
+      await expectError("a client can't change answers from the browser", () => asUser(C1, () => db.query("update client_forms set answers='{\"0.1\":\"x\"}' where id=$1 returning id", [form]).then((r) => { if (!r.rows.length) throw new Error("no rows (refused)"); })));
+      await expectError("done needs a time", () => asService(() => db.query("update client_forms set status='done' where id=$1", [form])));
+      ok((await asUser(PX, () => db.query("select id from client_forms where id=$1", [form]))).rows.length === 0, "another client can't read the form");
+      // who counts as the trainer's client
+      ok((await asService(() => db.query("select public.was_client_of($1,$2) as y", [T, C1]))).rows[0].y === true, "was_client_of: an online client");
+      ok((await asService(() => db.query("select public.was_client_of($1,$2) as y", [T, PX]))).rows[0].y === false, "was_client_of: a stranger isn't");
+      await expectError("was_client_of is for the server only", () => asUser(T, () => db.query("select public.was_client_of($1,$2)", [T, PX])));
+      // receipts: numbered without gaps per trainer, kind and year
+      const row = (extra = {}) => JSON.stringify({ client_id: C1, seller: { name: "Coach Max", address: "Bangkok" }, buyer_name: "Client One", items: [{ desc: "เทรน", qty: 1, unit_satang: 100000 }], subtotal_satang: 100000, vat_bps: 0, vat_satang: 0, total_satang: 100000, ...extra });
+      const r1 = (await asService(() => db.query("select * from public.issue_trainer_receipt($1,'receipt','2026-12-05',$2::jsonb)", [T, row()]))).rows[0];
+      const r2 = (await asService(() => db.query("select * from public.issue_trainer_receipt($1,'receipt','2026-12-06',$2::jsonb)", [T, row()]))).rows[0];
+      ok(r1.doc_no === "RC2026-0001" && r2.doc_no === "RC2026-0002", `receipt numbers run in order (${r1.doc_no}, ${r2.doc_no})`);
+      ok((await asService(() => db.query("select * from public.issue_trainer_receipt($1,'receipt','2027-01-02',$2::jsonb)", [T, row()]))).rows[0].doc_no === "RC2027-0001", "…and start again each year");
+      await expectError("a tax invoice needs VAT and the seller's tax ID", () => asService(() => db.query("select * from public.issue_trainer_receipt($1,'tax_invoice','2026-12-05',$2::jsonb)", [T, row()])));
+      ok((await asService(() => db.query("select * from public.issue_trainer_receipt($1,'tax_invoice','2026-12-05',$2::jsonb)", [T, row({ seller: { name: "Coach Max", address: "Bangkok", tax_id: "0105536092641" }, subtotal_satang: 93458, vat_bps: 700, vat_satang: 6542, total_satang: 100000 })]))).rows[0].doc_no === "TX2026-0001", "a tax invoice from a VAT-registered seller, its own numbers");
+      await expectError("totals must add up", () => asService(() => db.query("select * from public.issue_trainer_receipt($1,'receipt','2026-12-05',$2::jsonb)", [T, row({ total_satang: 99999 })])));
+      ok((await db.query("select last_no from trainer_receipt_counters where trainer_id=$1 and doc_type='receipt' and year=2026", [T])).rows[0].last_no === 2, "a refused receipt doesn't use up a number");
+      await expectError("a trainer can't issue from the browser", () => asUser(T, () => db.query("select * from public.issue_trainer_receipt($1,'receipt','2026-12-05',$2::jsonb)", [T, row()])));
+      ok((await asUser(C1, () => db.query("select doc_no from trainer_receipts where client_id=$1", [C1]))).rows.length === 4, "the client reads receipts made out to them");
+      ok((await asUser(PX, () => db.query("select doc_no from trainer_receipts"))).rows.length === 0, "…nobody else's");
+      await expectError("a receipt can't be changed from the browser", () => asUser(T, () => db.query("update trainer_receipts set total_satang=1 where trainer_id=$1 returning id", [T]).then((r) => { if (!r.rows.length) throw new Error("no rows (refused)"); })));
+      await expectError("void needs a time", () => asService(() => db.query("update trainer_receipts set status='void' where doc_no='RC2026-0001'")));
+      await expectError("a tax profile with VAT needs a tax ID", () => asService(() => db.query("insert into trainer_tax_profiles (trainer_id, legal_name, address, vat_registered) values ($1,'x','y',true)", [T])));
+      await expectError("counters aren't readable", () => asUser(T, () => db.query("select * from trainer_receipt_counters")));
+    }
+    // ================= 20261220000000_trainer_v2_p0.sql (README 6.68): Trainer V2 P0, switch off (QA-MATRIX ids in brackets) =================
+    for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261220000000_trainer_v2_p0.sql"), "utf8"));
+    {
+      ok((await db.query("select enabled from feature_switches where key='trainer_v2'")).rows[0]?.enabled === false, "trainer_v2 switch exists and is off");
+      ok((await db.query("select count(*)::int n from trainer_saas_plan_versions where status='draft'")).rows[0].n === 3 && (await db.query("select count(*)::int n from fee_policy_versions where status='approved'")).rows[0].n === 0, "plans and fee policy are seeded as drafts only (nothing approved)");
+      const VT = await mk("v2coach@x.com", { role: "trainer", full_name: "V2 Coach" });
+      const VT2 = await mk("v2coach2@x.com", { role: "trainer", full_name: "V2 Other" });
+      await db.query("update profiles set approved_at = now() where id = any($1)", [[VT, VT2]]);
+      const vc = [];
+      for (let i = 0; i < 7; i++) vc.push(await mk(`v2c${i}@x.com`, { role: "client", full_name: `V2 Client ${i}` }));
+      for (const c of vc) await db.query("insert into coaching_relationships (trainer_id, client_id) values ($1,$2)", [VT, c]);
+      const use = async () => (await asUser(VT, () => db.query("select public.trainer_usage($1) u", [VT]))).rows[0].u;
+      ok((await use()).plan === "free" && (await use()).connected.limit === 5 && (await use()).roster.limit === 20, "a trainer with no plan is on FREE: roster 20, connected 5");
+      await expectError("another trainer can't read the usage", () => asUser(VT2, () => db.query("select public.trainer_usage($1)", [VT])));
+      // [Q01] five connected seats, the sixth is refused; [Q04] a reservation that lapsed frees its seat
+      for (let i = 0; i < 5; i++) await asService(() => db.query("select public.take_seat($1,$2,'connected')", [VT, vc[i]]));
+      ok((await use()).connected.reserved === 5, "five invites reserve five connected seats");
+      await expectError("[Q01] the sixth connected seat on FREE is refused", () => asService(() => db.query("select public.take_seat($1,$2,'connected')", [VT, vc[5]])));
+      ok((await asService(() => db.query("select (public.take_seat($1,$2,'connected')).status s", [VT, vc[0]]))).rows[0].s === "reserved", "taking a held seat again is a no-op (idempotent)");
+      await db.query("update trainer_client_seats set reserved_until = now() - interval '1 minute' where trainer_id=$1 and client_id=$2", [VT, vc[4]]);
+      ok(!(await asService(() => db.query("select public.confirm_seat($1,$2) ok", [VT, vc[4]]))).rows[0].ok, "[Q04] a lapsed reservation can't be confirmed");
+      await asService(() => db.query("select public.take_seat($1,$2,'connected')", [VT, vc[5]]));
+      ok(true, "[Q04] …and its seat went to the next invite");
+      // [Q03] two at once for the last roster seat: one gets it (a second connection waits on the lock, then sees it full)
+      await db.query("update trainer_saas_plan_versions set roster_limit = 1 where plan_key='free'");
+      const db2 = new pg.Client({ host: "localhost", port: 54399, user: "postgres", password: "pw", database: "app" });
+      await db2.connect();
+      await db.query("begin"); await db.query("set local role service_role");
+      await db.query("select public.take_seat($1,$2,'roster')", [VT, vc[0]]);
+      const second = db2.query("begin").then(() => db2.query("set local role service_role")).then(() => db2.query("select public.take_seat($1,$2,'roster')", [VT, vc[1]])).then(() => "taken", (e) => e.message).finally(() => db2.query("rollback"));
+      await new Promise((r) => setTimeout(r, 300));
+      await db.query("commit");
+      const got = await second;
+      ok(/quota_full:roster:1/.test(got), `[Q03] the last seat goes to one; the other is told it's full (${got})`);
+      await db2.end();
+      await db.query("update trainer_saas_plan_versions set roster_limit = 20 where plan_key='free'");
+      // [Q06] / [Q26] switch off: a connected seat doesn't open online coaching; on: it does, without a paid package
+      await asService(() => db.query("select public.confirm_seat($1,$2)", [VT, vc[0]]));
+      const coach = async (who, c) => (await asUser(who, () => db.query("select public.can_coach_online($1) v", [c]))).rows[0].v;
+      ok(!(await coach(VT, vc[0])), "[Q26] switch off: can_coach_online is client_paid (connected seat alone: no)");
+      await expectError("[Q26] …so no program for an unpaid client", () => asUser(VT, () => db.query("select create_program($1)", [{ ...payload, client_id: vc[0], title: "BYO" }])));
+      await db.query("update feature_switches set enabled = true where key='trainer_v2'");
+      ok(await coach(VT, vc[0]) && await coach(vc[0], vc[0]), "[Q06] switch on: a connected BYO client gets online coaching without buying a package");
+      ok(!!(await asUser(VT, () => db.query("select create_program($1) id", [{ ...payload, client_id: vc[0], title: "BYO" }]))).rows[0].id, "[Q06] …the coach sends a program");
+      ok(!(await coach(VT, vc[1])), "…a reserved (not confirmed) seat doesn't");
+      ok(!(await coach(VT2, vc[0])), "[Q07] …another trainer can't use it");
+      await asService(() => db.query("select public.archive_seat($1,$2,'connected')", [VT, vc[0]]));
+      ok(!(await coach(VT, vc[0])), "[Q11] archived: no new online coaching");
+      await db.query("update feature_switches set enabled = false where key='trainer_v2'");
+      // [Q07] the browser can't take seats, set origins or make quotes
+      await expectError("[Q07] a trainer can't take a seat from the browser", () => asUser(VT, () => db.query("select public.take_seat($1,$2,'connected')", [VT, vc[6]])));
+      await expectError("[Q07] …nor write an origin", () => asUser(VT, () => db.query("insert into trainer_client_origins (trainer_id, client_id, origin) values ($1,$2,'byo')", [VT, vc[6]])));
+      await expectError("[Q07] …nor make a quote", () => asUser(VT, () => db.query("select public.make_quote($1,$2,'payment',100000,false)", [VT, vc[6]])));
+      // quotes: nothing until the policy is approved
+      await expectError("no quote while the fee policy is a draft", () => asService(() => db.query("select public.make_quote($1,$2,'payment',100000,false)", [VT, vc[6]])));
+      await db.query("update fee_policy_versions set status='approved', approved_at=now() where version=1");
+      const quote = async (c, base, trial = false, kind = "payment") => (await asService(() => db.query("select (q).* from (select public.make_quote($1,$2,$3,$4,$5) q) x", [VT, c, kind, base, trial]))).rows[0];
+      // [Q19] no origin and no history: review, no fee (never a 20% fallback)
+      const rv = await quote(vc[6], 1000000);
+      ok(rv.classification === "review" && rv.fee_bps === null && rv.fee_satang === null, "[Q19] no origin: held for review, no fee guessed");
+      // [Q13] BYO: 0
+      await db.query("insert into trainer_client_origins (trainer_id, client_id, origin) values ($1,$2,'byo')", [VT, vc[1]]);
+      const b = await quote(vc[1], 1000000);
+      ok(b.classification === "byo" && b.fee_satang === "0", "[Q13] BYO: 0 GP on 10,000 baht");
+      // [Q14] marketplace: trial 10% (doesn't use up first), first 10%, then repeat 5%
+      await db.query("insert into trainer_client_origins (trainer_id, client_id, origin) values ($1,$2,'marketplace')", [VT, vc[2]]);
+      const t1 = await quote(vc[2], 50000, true, "session_pack");
+      await asService(() => db.query("select public.use_quote($1, gen_random_uuid())", [t1.id]));
+      const f1 = await quote(vc[2], 1000000);
+      ok(t1.classification === "marketplace_trial" && t1.fee_satang === "5000" && f1.classification === "marketplace_first" && f1.fee_satang === "100000", "[Q14] trial 10%, and the first full pack is still 'first' (10% = 1,000 baht)");
+      const order1 = "11111111-2222-4333-8444-777777777771";
+      await asService(() => db.query("select public.use_quote($1,$2)", [f1.id, order1]));
+      await asService(() => db.query("select public.use_quote($1,$2)", [f1.id, order1]));
+      ok((await db.query("select count(*)::int n from fee_ledger where quote_id=$1", [f1.id])).rows[0].n === 1, "[Q20] using a quote twice for the same order books the fee once");
+      await expectError("[Q20] …and it can't pay for another order", () => asService(() => db.query("select public.use_quote($1, gen_random_uuid())", [f1.id])));
+      const r1 = await quote(vc[2], 1000000);
+      ok(r1.classification === "marketplace_repeat" && r1.fee_satang === "50000", "[Q14] then repeat: 5% (500 baht)");
+      // [Q15] an expired quote can't be used
+      await db.query("update order_quotes set expires_at = now() - interval '1 second' where id=$1", [r1.id]);
+      await expectError("[Q15] an expired quote is refused (ask again)", () => asService(() => db.query("select public.use_quote($1, gen_random_uuid())", [r1.id])));
+      // [Q17] refunds: reversals from the same snapshot, never more than booked
+      await asService(() => db.query("select public.reverse_fee($1, 40000, 'partial')", [f1.id]));
+      await expectError("[Q17] reversals can't exceed the fee booked", () => asService(() => db.query("select public.reverse_fee($1, 60001, 'too much')", [f1.id])));
+      await asService(() => db.query("select public.reverse_fee($1, 60000, 'rest')", [f1.id]));
+      ok((await db.query("select sum(amount_satang)::int n from fee_ledger where quote_id=$1", [f1.id])).rows[0].n === 0, "[Q17] fee and reversals add up to zero after a full refund (exact satang)");
+      // [Q18] legacy: paid together before V2, no origin → legacy (the existing snapshot applies), not stored as an origin
+      await db.query("insert into payments (client_id, trainer_id, amount_satang, status, paid_at, provider) values ($1,$2,159000,'succeeded',now(),'mock')", [vc[3], VT]).catch(async () => {
+        const sub = (await db.query("insert into subscriptions (client_id, package_id, status) values ($1,$2,'pending') returning id", [vc[3], onlinePkg])).rows[0].id;
+        await db.query("insert into payments (client_id, subscription_id, trainer_id, amount_satang, status, paid_at, provider) values ($1,$2,$3,159000,'succeeded',now(),'mock')", [vc[3], sub, VT]);
+      });
+      const lg = await quote(vc[3], 1000000);
+      ok(lg.classification === "legacy" && lg.fee_bps === null, "[Q18] a pair paid before V2 is legacy: no V2 fee, the old snapshot stays");
+      ok((await db.query("select count(*)::int n from trainer_client_origins where client_id=$1", [vc[3]])).rows[0].n === 0, "…and nothing is backfilled into origins");
+      await expectError("[Q07] origins of another trainer aren't readable", () => asUser(VT2, () => db.query("select origin from trainer_client_origins where trainer_id=$1", [VT]).then((r) => { if (!r.rows.length) throw new Error("none (hidden)"); })));
+      // [Q21] SaaS: pending gives nothing; paid turns the plan on once; renewing early starts from the old end
+      const coachPlan = (await db.query("select id from trainer_saas_plan_versions where plan_key='coach'")).rows[0].id;
+      const sub1 = (await asService(() => db.query("insert into trainer_saas_subscriptions (trainer_id, plan_version_id, term) values ($1,$2,'month') returning id", [VT, coachPlan]))).rows[0].id;
+      const inv1 = (await asService(() => db.query("insert into trainer_saas_invoices (trainer_id, subscription_id, plan_version_id, term, amount_satang) values ($1,$2,$3,'month',19900) returning id", [VT, sub1, coachPlan]))).rows[0].id;
+      ok((await use()).plan === "free", "[Q21] an unpaid plan gives nothing yet");
+      await asService(() => db.query("select public.activate_saas_invoice($1)", [inv1]));
+      await asService(() => db.query("select public.activate_saas_invoice($1)", [inv1]));
+      const u2 = await use();
+      ok(u2.plan === "coach" && u2.connected.limit === 20 && u2.roster.limit === null, "[Q21] paid: COACH (roster no package limit, connected 20); paying twice changes nothing");
+      const end1 = (await db.query("select current_period_end e from trainer_saas_subscriptions where id=$1", [sub1])).rows[0].e;
+      const inv2 = (await asService(() => db.query("insert into trainer_saas_invoices (trainer_id, subscription_id, plan_version_id, term, amount_satang) values ($1,$2,$3,'month',19900) returning id", [VT, sub1, coachPlan]))).rows[0].id;
+      const paid2 = (await asService(() => db.query("select (public.activate_saas_invoice($1)).period_start s", [inv2]))).rows[0].s;
+      ok(+new Date(paid2) === +new Date(end1), "[Q21] renewing early starts from the old end date");
+      await expectError("[Q21] SaaS invoices aren't written from the browser", () => asUser(VT, () => db.query("insert into trainer_saas_invoices (trainer_id, subscription_id, plan_version_id, term, amount_satang) values ($1,$2,$3,'month',1)", [VT, sub1, coachPlan])));
+      ok((await asUser(VT2, () => db.query("select id from trainer_saas_invoices"))).rows.length === 0, "[Q07] …nor read by another trainer");
+      // [Q10] after the period and the 7-day grace: back to FREE limits (seats are kept, not deleted)
+      await db.query("update trainer_saas_subscriptions set current_period_start = now() - interval '70 days', current_period_end = now() - interval '8 days' where id=$1", [sub1]);
+      ok((await use()).plan === "free" && (await db.query("select count(*)::int n from trainer_client_seats where trainer_id=$1", [VT])).rows[0].n > 0, "[Q10] after grace: FREE again, seats kept");
+      await db.query("update trainer_saas_subscriptions set current_period_end = now() - interval '2 days' where id=$1", [sub1]);
+      ok((await use()).plan === "coach", "[Q10] …within the 7-day grace the plan still holds");
+      await expectError("a slip of a bad kind is still refused", () => asService(() => db.query("insert into transfer_slips (kind, target_id, payer_id, amount_satang, slip_path) values ('nope',$1,$2,1,'x/y.jpg')", [inv1, VT])));
+      ok((await asService(() => db.query("insert into transfer_slips (kind, target_id, payer_id, amount_satang, slip_path) values ('saas',$1,$2,19900,$3) returning id", [inv1, VT, `${VT}/1-ab.jpg`]))).rows.length === 1, "a SaaS invoice can be paid by transfer slip");
+      // the old gate is unchanged
+      ok(/client_paid/.test((await db.query("select pg_get_functiondef('public.can_coach_online(uuid)'::regprocedure) d")).rows[0].d) && !/true\s*;?\s*\$\$/.test((await db.query("select pg_get_functiondef('public.client_paid(uuid)'::regprocedure) d")).rows[0].d), "client_paid is untouched; can_coach_online builds on it");
+      await db.query("update fee_policy_versions set status='draft', approved_at=null where version=1");
+    }
+    // ================= 20261221000000_trainer_v2_hybrid.sql (README 6.70): the Hybrid fee when the client pays =================
+    for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261221000000_trainer_v2_hybrid.sql"), "utf8"));
+    {
+      const HT = await mk("hybcoach@x.com", { role: "trainer", full_name: "Hybrid Coach" });
+      await db.query("update profiles set approved_at = now() where id = $1", [HT]);
+      const hc = [];
+      for (let i = 0; i < 4; i++) hc.push(await mk(`hyb${i}@x.com`, { role: "client", full_name: `Hyb ${i}` }));
+      await db.query("update fee_policy_versions set status='approved', approved_at=now() where version=1");
+      ok((await db.query("select gateway_fee_payer from fee_policy_versions where version=1")).rows[0].gateway_fee_payer === "trainer", "decision 2: the trainer pays processing fees (policy column)");
+      const bal = async () => (await asService(() => db.query("select * from public.trainer_balance($1)", [HT]))).rows[0];
+      const sub = async (c) => (await db.query("insert into subscriptions (client_id, package_id, status) values ($1,$2,'pending') returning id", [c, onlinePkg])).rows[0].id;
+      const pay = async (c, amount, extra = {}) => (await db.query("insert into payments (client_id, subscription_id, trainer_id, amount_satang, status, paid_at, provider, fee_pct, hold_days, held_for_review, gateway_fee_satang, quote_id) values ($1,$2,$3,$4,'succeeded', now() - interval '30 days','mock',$5,7,$6,$7,$8) returning id",
+        [c, await sub(c), HT, amount, extra.fee ?? 20, extra.held ?? false, extra.gw ?? 0, extra.quote ?? null])).rows[0].id;
+      const quote = async (c, base, trial = false, kind = "payment") => (await asService(() => db.query("select (q).* from (select public.make_quote($1,$2,$3,$4,$5) q) x", [HT, c, kind, base, trial]))).rows[0];
+      // an old row (no quote, no hold, no gateway fee) counts exactly as before
+      await pay(hc[0], 100000);
+      ok(Number((await bal()).available) === 80000, "a row from before: same as the old balance (20% fallback kept for old rows)");
+      // a bound quote is used after it expired (a transfer approved days later); bound to one order only
+      await db.query("insert into trainer_client_origins (trainer_id, client_id, origin) values ($1,$2,'byo')", [HT, hc[1]]);
+      const qb = await quote(hc[1], 300000);
+      const order = "11111111-2222-4333-8444-888888888881";
+      await asService(() => db.query("select public.bind_quote($1,$2)", [qb.id, order]));
+      await expectError("a bound quote can't be bound to another order", () => asService(() => db.query("select public.bind_quote($1, gen_random_uuid())", [qb.id])));
+      await db.query("update order_quotes set expires_at = now() - interval '3 days' where id=$1", [qb.id]);
+      ok((await asService(() => db.query("select (public.use_quote($1,$2)).classification c", [qb.id, order]))).rows[0].c === "byo", "a bound quote still pays its own order after it expired (transfer approved later)");
+      // two first-purchase quotes at once: the second one paid becomes repeat (5%)
+      await db.query("insert into trainer_client_origins (trainer_id, client_id, origin) values ($1,$2,'marketplace')", [HT, hc[2]]);
+      const f1 = await quote(hc[2], 1000000), f2 = await quote(hc[2], 1000000);
+      ok(f1.classification === "marketplace_first" && f2.classification === "marketplace_first", "two quotes taken at once both say first…");
+      await asService(() => db.query("select public.use_quote($1, gen_random_uuid())", [f1.id]));
+      const u2 = (await asService(() => db.query("select (q).* from (select public.use_quote($1, gen_random_uuid()) q) x", [f2.id]))).rows[0];
+      ok(u2.classification === "marketplace_repeat" && u2.fee_satang === "50000", "[Q15] …the one paid second is booked as repeat (5%), never two firsts");
+      // decision 1: origin unknown when paid → held, not withdrawable, then the admin decides and it is released
+      const rq = await quote(hc[3], 500000);
+      ok(rq.classification === "review", "no origin, no history: review");
+      const rorder = await pay(hc[3], 500000, { fee: 10, held: true, quote: rq.id });
+      await asService(() => db.query("select public.bind_quote($1,$2)", [rq.id, rorder]));
+      await asService(() => db.query("select public.use_quote($1,$2)", [rq.id, rorder]));
+      ok(Number((await bal()).available) === 80000 && Number((await bal()).pending) === 450000, "[Q19] decision 1: held money is never withdrawable (shows as pending)");
+      await expectError("resolve needs a decided origin", () => asService(() => db.query("select public.resolve_review($1,$2)", [HT, hc[3]])));
+      await db.query("insert into trainer_client_origins (trainer_id, client_id, origin) values ($1,$2,'byo')", [HT, hc[3]]);
+      ok((await asService(() => db.query("select public.resolve_review($1,$2) n", [HT, hc[3]]))).rows[0].n === 1, "the admin decides: one held order resolved");
+      const after = (await db.query("select fee_pct::float f, held_for_review h from payments where id=$1", [rorder])).rows[0];
+      ok(after.f === 0 && after.h === false && Number((await bal()).available) === 80000 + 500000, "…BYO: 0% and released to withdraw");
+      ok((await asService(() => db.query("select public.resolve_review($1,$2) n", [HT, hc[3]]))).rows[0].n === 0, "resolving again changes nothing");
+      // decision 2: a processing fee comes off the trainer's share
+      await pay(hc[1], 100000, { fee: 0, gw: 3650 });
+      ok(Number((await bal()).available) === 580000 + 100000 - 3650, "decision 2: the gateway fee comes off the trainer's share");
+      await expectError("a gateway fee can't exceed the payment", () => pay(hc[1], 100, { gw: 101 }));
+      await expectError("[Q07] the browser can't resolve or bind", () => asUser(HT, () => db.query("select public.resolve_review($1,$2)", [HT, hc[3]])));
+      await db.query("update fee_policy_versions set status='draft', approved_at=null where version=1");
+    }
+    // ================= 20261222000000_own_members_launch.sql (README 6.71): สมาชิกของฉัน + launch prices =================
+    for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261222000000_own_members_launch.sql"), "utf8"));
+    {
+      const OT = await mk("owncoach@x.com", { role: "trainer", full_name: "Own Coach" });
+      await db.query("update profiles set approved_at = now() where id = $1", [OT]);
+      const add = async (name, extra = {}) => (await asService(() => db.query("select (k).* from (select public.add_own_pack($1,$2::jsonb) k) x", [OT, JSON.stringify({ member_name: name, title: "PT 10", sessions: 10, price_satang: 1200000, starts_on: "2026-12-01", expires_on: "2027-03-01", ...extra })]))).rows[0];
+      const k = await add("Member A");
+      ok(k.used === 0 && k.status === "active", "a trainer's own package (outside the app)");
+      await expectError("the browser can't add packages", () => asUser(OT, () => db.query("select public.add_own_pack($1,$2::jsonb)", [OT, JSON.stringify({ member_name: "x", title: "y", sessions: 1, starts_on: "2026-12-01" })])));
+      const sig = "M10 10L50 20L90 30L130 40L170 50L210 60L250 70L290 80";
+      await asService(() => db.query("select public.use_own_pack($1,$2,'Member A',$3,'')", [k.id, OT, sig]));
+      ok((await db.query("select used from own_packs where id=$1", [k.id])).rows[0].used === 1, "a session used, signed on the trainer's phone");
+      await expectError("signature strokes are checked", () => asService(() => db.query("select public.use_own_pack($1,$2,'A',$3,'')", [k.id, OT, sig + "<x>"])));
+      const two = await add("Member B", { sessions: 1 });
+      await asService(() => db.query("select public.use_own_pack($1,$2,'','','')", [two.id, OT]));
+      ok((await db.query("select status from own_packs where id=$1", [two.id])).rows[0].status === "finished", "used up → finished");
+      await expectError("no session past the package", () => asService(() => db.query("select public.use_own_pack($1,$2,'','','')", [two.id, OT])));
+      const u = (await db.query("select id from own_pack_uses where pack_id=$1", [two.id])).rows[0].id;
+      await asService(() => db.query("select public.undo_own_pack_use($1,$2)", [u, OT]));
+      ok((await db.query("select used, status from own_packs where id=$1", [two.id])).rows[0].status === "active", "undo the same day: back to active");
+      ok((await asUser(OT, () => db.query("select id from own_packs"))).rows.length === 2 && (await asUser(C2, () => db.query("select id from own_packs"))).rows.length === 0, "only the trainer reads their packages");
+      // launch prices (คุณ Max 5 ธ.ค. 2569): COACH 990 / PRO 1,990 yearly for the first 300, first year only
+      const lp = (await db.query("select plan_key, launch_annual_satang::int a, launch_limit l, launch_locked k from trainer_saas_plan_versions where version=1 order by plan_key")).rows;
+      ok(lp.find((r) => r.plan_key === "coach").a === 99000 && lp.find((r) => r.plan_key === "pro").a === 199000 && lp.every((r) => r.plan_key === "free" || (r.l === 300 && r.k === false)), "launch: COACH 990 / PRO 1,990 a year, 300 places, first year only");
+      await expectError("nothing sells while the plan is a draft", () => asService(() => db.query("select public.create_saas_order($1,'coach','year')", [OT])));
+      await db.query("update trainer_saas_plan_versions set status='approved', approved_at=now() where version=1");
+      const o1 = (await asService(() => db.query("select (i).* from (select public.create_saas_order($1,'coach','year') i) x", [OT]))).rows[0];
+      ok(Number(o1.amount_satang) === 99000 && Number(o1.list_price_satang) === 199000, "first purchase: the launch price, the list price kept on the invoice");
+      const again = (await asService(() => db.query("select (i).* from (select public.create_saas_order($1,'coach','year') i) x", [OT]))).rows[0];
+      ok(again.id === o1.id, "asking again returns the order still waiting (no second order)");
+      await asService(() => db.query("select public.activate_saas_invoice($1)", [o1.id]));
+      const renew = (await asService(() => db.query("select (i).* from (select public.create_saas_order($1,'coach','year') i) x", [OT]))).rows[0];
+      ok(Number(renew.amount_satang) === 199000, "renewal: the list price (the launch price was for the first year)");
+      await expectError("a plan change mid-term is refused", () => asService(() => db.query("select public.create_saas_order($1,'pro','year')", [OT])));
+      // the last launch place goes to one trainer only
+      await db.query("update trainer_saas_plan_versions set launch_limit = (select public.saas_launch_used(id)) + 1 where plan_key='pro' and version=1");
+      const P1 = await mk("launch1@x.com", { role: "trainer" }), P2 = await mk("launch2@x.com", { role: "trainer" });
+      const a1 = (await asService(() => db.query("select (i).* from (select public.create_saas_order($1,'pro','year') i) x", [P1]))).rows[0];
+      const a2 = (await asService(() => db.query("select (i).* from (select public.create_saas_order($1,'pro','year') i) x", [P2]))).rows[0];
+      ok(Number(a1.amount_satang) === 199000 && Number(a2.amount_satang) === 399000, "the last launch place: one trainer gets it, the next pays the list price");
+      await expectError("the browser can't create orders", () => asUser(P1, () => db.query("select public.create_saas_order($1,'coach','month')", [P1])));
+      await db.query("update trainer_saas_plan_versions set status='draft', approved_at=null where version=1");
+      // a client asks the trainer for a receipt / tax invoice
+      await expectError("a client can't write a request from the browser", () => asUser(C1, () => db.query("insert into receipt_requests (client_id, trainer_id, doc_type, buyer_name, what) values ($1,$2,'receipt','x','y')", [C1, OT])));
+      await expectError("a tax invoice request needs a tax ID and an address", () => asService(() => db.query("insert into receipt_requests (client_id, trainer_id, doc_type, buyer_name, what) values ($1,$2,'tax_invoice','x','y')", [C1, OT])));
+      const rq = (await asService(() => db.query("insert into receipt_requests (client_id, trainer_id, doc_type, buyer_name, buyer_address, buyer_tax_id, what) values ($1,$2,'tax_invoice','Co','Bkk','0105536092641','PT 10') returning id", [C1, OT]))).rows[0].id;
+      ok((await asUser(C1, () => db.query("select id from receipt_requests where id=$1", [rq]))).rows.length === 1 && (await asUser(OT, () => db.query("select id from receipt_requests where id=$1", [rq]))).rows.length === 1 && (await asUser(C2, () => db.query("select id from receipt_requests where id=$1", [rq]))).rows.length === 0, "a request: the client and the trainer read it, nobody else");
+    }
+    // ================= 20261223000000_trainer_signs.sql (README 6.72): the trainer signs forms and receipts =================
+    for (let i = 0; i < 2; i++) await db.query(fs.readFileSync(path.join(root, "migrations/20261223000000_trainer_signs.sql"), "utf8"));
+    {
+      const ST = await mk("signcoach@x.com", { role: "trainer", full_name: "Sign Coach" });
+      const SC = await mk("signclient@x.com", { role: "client", full_name: "Sign Client" });
+      const pen = "M10 10L20 20L30 30L40 40";
+      const fm = (await asService(() => db.query("insert into client_forms (trainer_id, client_id, form_key, title, answers) values ($1,$2,'agreement','สัญญา','{\"0.2.0.0\":\"PT 10\"}'::jsonb) returning id", [ST, SC]))).rows[0].id;
+      await asService(() => db.query("insert into signatures (subject, subject_id, client_id, trainer_id, signer_name, strokes, device) values ('form_trainer',$1,$2,$3,'Sign Coach',$4,'trainer')", [fm, SC, ST, pen]));
+      await asService(() => db.query("insert into signatures (subject, subject_id, client_id, trainer_id, signer_name, strokes, device) values ('form',$1,$2,$3,'Sign Client',$4,'client')", [fm, SC, ST, pen]));
+      ok((await asUser(SC, () => db.query("select subject from signatures where subject_id=$1 order by subject", [fm]))).rows.map((r) => r.subject).join() === "form,form_trainer", "a form keeps both signatures; the client reads the trainer's");
+      await expectError("signature subjects are still checked", () => asService(() => db.query("insert into signatures (subject, subject_id, client_id, trainer_id, signer_name, strokes, device) values ('nope',$1,$2,$3,'x',$4,'trainer')", [fm, SC, ST, pen])));
+      await expectError("nobody writes a trainer's signature from the browser", () => asUser(ST, () => db.query("insert into signatures (subject, subject_id, client_id, trainer_id, signer_name, strokes, device) values ('form_trainer',gen_random_uuid(),$1,$2,'x',$3,'trainer')", [SC, ST, pen])));
+      await asService(() => db.query("insert into trainer_tax_profiles (trainer_id, legal_name, address, sign_strokes) values ($1,'Sign Coach','Bkk',$2)", [ST, pen]));
+      await expectError("a saved signature is only drawing commands", () => asService(() => db.query("update trainer_tax_profiles set sign_strokes='<script>' where trainer_id=$1", [ST])));
+      const rc = (await asService(() => db.query("select * from public.issue_trainer_receipt($1,'receipt','2026-12-05',$2::jsonb)", [ST, JSON.stringify({ client_id: SC, seller: { name: "Sign Coach", address: "Bkk" }, buyer_name: "Sign Client", items: [{ desc: "PT", qty: 1, unit_satang: 100000 }], subtotal_satang: 100000, vat_bps: 0, vat_satang: 0, total_satang: 100000 })]))).rows[0];
+      await asService(() => db.query("update trainer_receipts set seller_sign=$2 where id=$1", [rc.id, pen]));
+      ok((await asUser(SC, () => db.query("select seller_sign from trainer_receipts where id=$1", [rc.id]))).rows[0]?.seller_sign === pen, "the client sees the receipt with the trainer's signature");
+      await expectError("a receipt's signature is only drawing commands", () => asService(() => db.query("update trainer_receipts set seller_sign='M1 1<x>' where id=$1", [rc.id])));
+    }
     // ================= check_migrations.sql (README 6.57): tells which files a database has had =================
     {
       const chk = fs.readFileSync(path.join(root, "check_migrations.sql"), "utf8");

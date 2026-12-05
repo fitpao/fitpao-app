@@ -276,5 +276,4 @@ export async function coachCard(trainerId: string): Promise<CoachCard | null> {
   };
 }
 
-export const rankLabel = (r: Rank) => RANKS[r].label;
 export { one, splitList };

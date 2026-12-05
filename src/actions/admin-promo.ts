@@ -24,7 +24,7 @@ const baht = (f: FormData, k: string) => {
 // ================================================================ campaigns
 export async function adminSaveCampaign(formData: FormData) {
   const { admin, db } = await requireAdmin();
-  const BACK = "/admin/promo";
+  const BACK = "/admin/promo?tab=campaigns";
   const c = {
     title: str(formData, "title"), subtitle: str(formData, "subtitle").slice(0, 140) || null, starts_on: str(formData, "starts_on"), ends_on: str(formData, "ends_on"),
     min_pct: Number(str(formData, "min_pct")), max_pct: Number(str(formData, "max_pct")), covers: formData.getAll("covers").map(String),
@@ -33,8 +33,8 @@ export async function adminSaveCampaign(formData: FormData) {
   const bad = checkCampaign(c);
   if (bad) done(BACK, bad, true);
   const partner = str(formData, "partner_id");
-  const tone1 = COLOR.test(str(formData, "tone1")) ? str(formData, "tone1") : "#ff7a45";
-  const tone2 = COLOR.test(str(formData, "tone2")) ? str(formData, "tone2") : "#e2461c";
+  const tone1 = COLOR.test(str(formData, "tone1")) ? str(formData, "tone1") : "#8a66f2";
+  const tone2 = COLOR.test(str(formData, "tone2")) ? str(formData, "tone2") : "#6238dd";
   const { data, error } = await db.from("campaigns").insert({ ...c, partner_id: UUID.test(partner) ? partner : null, banner_path: picture(formData, "campaigns"), tone1, tone2, created_by: admin.id }).select("id").single();
   if (error) done(BACK, "บันทึกไม่สำเร็จ", true);
   await audit(db, admin.id, "campaign_add", "campaign", data.id as string, { title: c.title, range: `${c.min_pct}-${c.max_pct}`, platform_pct: c.platform_pct });
@@ -44,13 +44,13 @@ export async function adminSaveCampaign(formData: FormData) {
 export async function adminToggleCampaign(formData: FormData) {
   const { admin, db } = await requireAdmin();
   const id = str(formData, "campaign_id");
-  if (!UUID.test(id)) done("/admin/promo", "ไม่พบแคมเปญ", true);
+  if (!UUID.test(id)) done("/admin/promo?tab=campaigns", "ไม่พบแคมเปญ", true);
   const { data: c } = await db.from("campaigns").select("active, title").eq("id", id).maybeSingle();
-  if (!c) done("/admin/promo", "ไม่พบแคมเปญ", true);
+  if (!c) done("/admin/promo?tab=campaigns", "ไม่พบแคมเปญ", true);
   await db.from("campaigns").update({ active: !c.active }).eq("id", id);
   await audit(db, admin.id, c.active ? "campaign_off" : "campaign_on", "campaign", id, { title: c.title });
   revalidatePath("/", "layout");
-  done("/admin/promo", c.active ? "หยุดแคมเปญแล้ว ราคากลับเป็นปกติ (รายการที่ขายไปแล้วไม่เปลี่ยน)" : "เปิดแคมเปญแล้ว");
+  done("/admin/promo?tab=campaigns", c.active ? "หยุดแคมเปญแล้ว ราคากลับเป็นปกติ (รายการที่ขายไปแล้วไม่เปลี่ยน)" : "เปิดแคมเปญแล้ว");
 }
 
 // ================================================================ partners and codes
@@ -59,7 +59,7 @@ export async function adminSavePartner(formData: FormData) {
   const BACK = "/admin/promo?tab=codes";
   const name = str(formData, "name");
   const kind = str(formData, "kind");
-  const color = COLOR.test(str(formData, "color")) ? str(formData, "color") : "#14345c";
+  const color = COLOR.test(str(formData, "color")) ? str(formData, "color") : "#321574";
   if (name.length < 2 || name.length > 60) done(BACK, "ชื่อพาร์ทเนอร์ 2–60 ตัวอักษร", true);
   if (!["brand", "bank", "clinic", "other"].includes(kind)) done(BACK, "เลือกประเภท", true);
   const { data, error } = await db.from("promo_partners").insert({ name, kind, color, logo_path: picture(formData, "partners") }).select("id").single();
@@ -216,7 +216,7 @@ export async function adminEditAd(formData: FormData) {
  * bucket (it may be in a cached page); the picture shows on the next page load.
  */
 const GRAPHIC = {
-  campaign: { table: "campaigns", col: "banner_path", folder: "campaigns", back: "/admin/promo", what: "แคมเปญ" },
+  campaign: { table: "campaigns", col: "banner_path", folder: "campaigns", back: "/admin/promo?tab=campaigns", what: "แคมเปญ" },
   ad: { table: "ads", col: "image_path", folder: "ads", back: "/admin/promo?tab=ads", what: "โฆษณา" },
   sponsor: { table: "promo_partners", col: "sponsor_path", folder: "sponsors", back: "/admin/promo?tab=codes", what: "สปอนเซอร์" },
 } as const;

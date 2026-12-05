@@ -3,12 +3,14 @@ import { ArrowDownRight, ArrowUpRight, Pencil, Plus, Trash2 } from "lucide-react
 import { requireMyClient } from "@/lib/auth";
 import { ReferBox } from "@/components/wellness/refer-box";
 import { createClient } from "@/lib/supabase/server";
+import { byoConnected } from "@/lib/coach-access";
 import { addDays, formatDateTime, formatThaiDate, startOfWeek, todayISO } from "@/lib/dates";
 import { PERIOD_LABELS } from "@/lib/constants";
 import { formatKg } from "@/lib/format";
 import { loadMonitoring } from "@/lib/monitor-data";
 import { ago, nextTitle } from "@/lib/monitor";
 import { NotPaidYet } from "@/components/trainer/not-paid";
+import { ConnectPanel } from "@/components/membership/connect-panel";
 import { AdminNotice } from "@/components/admin/notice";
 import { PlannerBox } from "@/components/care/meal-planner";
 import { loadPlannerState } from "@/lib/meal-planner";
@@ -33,7 +35,7 @@ const FEEL = ["เบามาก", "เบา", "พอดี", "หนัก",
 
 function Tile({ label, value, unit, sub }: { label: string; value: string; unit?: string; sub?: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3">
+    <div className="min-w-0 rounded-[10px] border border-line bg-surface px-4 py-3">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-0.5 truncate font-display text-xl font-semibold">
         <span className="num">{value}</span>
@@ -87,7 +89,7 @@ export default async function ClientDetailPage({
   const [{ data: canPlan }, planner] = await Promise.all([supabase.rpc("can_plan_meals", { p_client: clientId }), loadPlannerState(supabase, clientId)]);
   const sub = member.current;
   // online coaching starts after the client buys a package (migration 20261130)
-  const paid = paidNow(member);
+  const paid = paidNow(member) || (await byoConnected(supabase, clientId));
   const body = (bodyRes.data ?? []) as BodyLog[];
 
   // weeks that can be copied forward (last week, this week, next week) and where to
@@ -124,6 +126,7 @@ export default async function ClientDetailPage({
     <div className="flex flex-col gap-5">
       <ClientHeader clientId={clientId} name={client.full_name} level={snap.level} athlete={snap.athlete} subtitle={subtitle} cautions={snap.cautions} />
       {!paid && <NotPaidYet clientId={clientId} name={client.full_name} expired={member.expired} compact />}
+      <ConnectPanel supabase={supabase} trainerId={trainer.id} clientId={clientId} paid={paid} />
       {created && (
         <p role="status" className="rounded-md bg-green-soft px-4 py-2.5 text-[15px] text-green">
           {created === "program" ? "ส่งโปรแกรมฝึกให้ลูกค้าแล้ว" : "ส่งแผนอาหารให้ลูกค้าแล้ว"}

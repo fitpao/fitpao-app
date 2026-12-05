@@ -61,13 +61,13 @@ export function VideoUploadForm({ userId, names }: { userId: string; names?: str
         <Input list="fc-exercises" value={exercise} onChange={(e) => setExercise(e.target.value)} placeholder="เช่น Back Squat" required />
       </Label>
 
-      <input ref={input} type="file" aria-hidden accept="video/mp4,video/quicktime,video/webm" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} tabIndex={-1} />
+      <input ref={input} type="file" accept="video/mp4,video/quicktime,video/webm" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} tabIndex={-1} />
       <button
         type="button"
         onClick={() => input.current?.click()}
         disabled={uploading}
         data-tour="form"
-        className="flex items-center gap-3 rounded-[16px] border border-dashed border-line bg-surface-2 px-4 py-5 text-left hover:border-brand"
+        className="flex items-center gap-3 rounded-[10px] border border-dashed border-line bg-surface-2 px-4 py-5 text-left hover:border-brand"
       >
         <Video className="shrink-0 text-muted" size={24} aria-hidden />
         <span className="min-w-0">

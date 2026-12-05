@@ -44,12 +44,12 @@ export const AI_STATUS: Record<AiStatus, { label: string; tone: "neutral" | "gre
 };
 
 /**
- * Brand presets put in front of the admin's words so every picture looks like FitPao (premium soft 3D, purple, lavender and lime; 6.62).
+ * Brand presets put in front of the admin's words so every picture looks like ฟิตเป้า (soft 3D, navy and orange).
  * The admin can pick "none" and write everything.
  */
 export const AI_STYLES = [
-  { id: "icon3d", label: "ไอคอน 3D ฟิตเป้า", prompt: "Soft 3D clay-style icon in the premium FitPao brand style: electric purple #7047EB and deep purple #321574 with energy lime #C7F36B accents and white, on a very light lavender tile, rounded friendly shapes, soft studio lighting, gentle drop shadow, centered, no text, no letters." },
-  { id: "banner", label: "แบนเนอร์โปรโมชั่น", prompt: "Clean premium sport minimal promotional banner for a Thai fitness app called FitPao, deep purple #321574 to electric purple #7047EB with an energy lime #C7F36B swoosh, modern and energetic, lots of empty space on the left for a headline, no text, no letters, no logos." },
+  { id: "icon3d", label: "ไอคอน 3D ฟิตเป้า", prompt: "Soft 3D clay-style icon in the FitPao brand style: electric purple #7047EB and deep purple #321574 with energy lime #C7F36B accents and white, rounded friendly shapes, soft studio lighting, gentle drop shadow, centered, no text, no letters." },
+  { id: "banner", label: "แบนเนอร์โปรโมชั่น", prompt: "Clean promotional banner for a Thai fitness app called FitPao, electric purple #7047EB, deep purple #321574 and energy lime #C7F36B brand colours, modern and energetic, lots of empty space on the left for a headline, no text, no letters, no logos." },
   { id: "photo", label: "ภาพถ่ายฟิตเนสสมจริง", prompt: "Realistic, natural-light photograph for a fitness coaching app, Thai or Southeast Asian people, healthy and positive, modern gym or home setting, no text, no watermarks, no brand logos." },
   { id: "food", label: "อาหารสุขภาพ", prompt: "Appetising top-down photo of a healthy Thai-friendly meal for a nutrition plan, natural light, clean background, no text." },
   { id: "none", label: "ไม่ใส่สไตล์ (เขียนเองทั้งหมด)", prompt: "" },

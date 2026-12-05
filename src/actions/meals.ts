@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { canCoachOnline } from "@/lib/coach-access";
 import { getUserId } from "@/lib/auth";
 import { isISODate } from "@/lib/dates";
 import { firstIssue, mealPlanPayloadSchema, type MealPlanPayload } from "@/lib/validators";
@@ -20,7 +21,7 @@ export async function createMealPlan(payload: MealPlanPayload, onsite = false): 
   const supabase = await createClient();
   if (!onsite) {
     // the online coach plans meals once the client has bought a package (can_plan_meals checks the same)
-    const { data: paid } = await supabase.rpc("client_paid", { p_client: parsed.data.client_id });
+    const paid = await canCoachOnline(supabase, parsed.data.client_id);
     if (!paid) return { ok: false, error: "ลูกค้ายังไม่ได้ซื้อแพ็กเกจ (หรือแพ็กเกจหมดแล้ว) ส่งแผนอาหารได้เมื่อลูกค้าจ่ายแล้ว" };
   }
   const { error } = await supabase.rpc("create_meal_plan", { payload: parsed.data });
@@ -74,14 +75,6 @@ export async function createMealLog(input: {
     client_note: input.note.trim() || null,
   });
   if (error) return { ok: false, error: error.message };
-  revalidatePath("/client/meals");
-  return { ok: true };
-}
-
-export async function deleteMealLog(logId: string): Promise<ActionResult> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("meal_logs").delete().eq("id", logId).select("photo_path").maybeSingle();
-  if (data?.photo_path) await supabase.storage.from("meal-photos").remove([data.photo_path]);
   revalidatePath("/client/meals");
   return { ok: true };
 }

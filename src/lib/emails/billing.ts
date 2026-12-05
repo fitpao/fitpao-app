@@ -6,10 +6,10 @@ const baht = (satang: number) => `${(satang / 100).toLocaleString("th-TH", { min
 const thDate = (iso: string) => new Intl.DateTimeFormat("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
 function layout({ site, heading, rows, button, footer }: { site: string; heading: string; rows: string[]; button: { href: string; label: string }; footer: string }) {
-  return `<!doctype html><html lang="th"><body style="margin:0;background:#f8f7fc;font-family:Arial,'Noto Sans Thai',sans-serif;color:#17172b">
+  return `<!doctype html><html lang="th"><body style="margin:0;background:#f8f7fc;font-family:Arial,'Noto Sans Thai',sans-serif;color:#321574">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e2dcef;border-top:4px solid #7047eb;border-radius:16px">
-<tr><td style="padding:24px 24px 8px"><img src="${esc(`${site}/brand/logo-email.png`)}" width="180" height="59" alt="ฟิตเป้า (fitpao)" style="display:block;border:0;font-size:20px;font-weight:700;color:#17172b"></td></tr>
+<tr><td style="padding:24px 24px 8px"><img src="${esc(`${site}/brand/logo-email.png`)}" width="180" height="59" alt="ฟิตเป้า (fitpao)" style="display:block;border:0;font-size:20px;font-weight:700;color:#321574"></td></tr>
 <tr><td style="padding:8px 24px;font-size:16px;line-height:1.6">
 <p style="margin:0 0 16px;font-size:18px;font-weight:700">${esc(heading)}</p>
 ${rows.join("\n")}

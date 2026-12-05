@@ -42,7 +42,7 @@ export default async function PendingPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-4 py-10">
       <Logo />
-      <section className="flex flex-col gap-4 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-6">
+      <section className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface p-6">
         <span className="grid size-11 place-items-center rounded-xl bg-yellow-soft text-ink"><Hourglass size={22} aria-hidden /></span>
         <div>
           <h1 className="text-xl font-semibold">รอผู้ดูแลอนุมัติบัญชีเทรนเนอร์</h1>
@@ -62,7 +62,7 @@ export default async function PendingPage() {
         </ol>
       </section>
 
-      <section aria-labelledby="app-title" className="flex flex-col gap-4 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-6">
+      <section aria-labelledby="app-title" className="flex flex-col gap-4 rounded-[14px] border border-line bg-surface p-6">
         <h2 id="app-title" className="text-lg font-semibold">ใบสมัคร</h2>
         <ApplicationForm
           userId={profile.id}

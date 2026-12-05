@@ -24,7 +24,7 @@ export default async function ReportsPage() {
       {list.length === 0 ? (
         <EmptyState title="ยังไม่มีสรุปจากโค้ช" body="โค้ชจะส่งสรุปให้ทุกเดือน ทั้งผลการฝึก ร่างกาย และเป้าหมายเดือนถัดไป" />
       ) : (
-        <ul className="divide-y divide-line rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)]">
+        <ul className="divide-y divide-line rounded-[10px] border border-line bg-surface">
           {list.map((r) => (
             <li key={r.id}>
               <Link href={`/client/reports/${r.id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-surface-2">

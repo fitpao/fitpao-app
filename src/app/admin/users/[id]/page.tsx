@@ -105,7 +105,7 @@ export default async function AdminUserPage({ params, searchParams }: { params: 
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="page-band flex flex-wrap items-center gap-3">
+      <header className="page-band band-dark flex flex-wrap items-center gap-3">
         <Link href="/admin/users" className="hidden w-full items-center gap-1 text-sm text-white/80 hover:text-white md:inline-flex"><ArrowLeft size={16} aria-hidden /> ผู้ใช้ทั้งหมด</Link>
         <Avatar name={user.full_name} size={56} />
         <div className="min-w-0 flex-1">
@@ -124,7 +124,7 @@ export default async function AdminUserPage({ params, searchParams }: { params: 
       </header>
       <AdminNotice ok={ok} error={error} />
       {user.suspended_at && (
-        <p className="rounded-[16px] bg-red-soft px-4 py-3 text-[15px]">
+        <p className="rounded-[10px] bg-red-soft px-4 py-3 text-[15px]">
           {erased ? `ลบข้อมูลส่วนตัวเมื่อ ${formatDateTime(user.erased_at!)}` : `ระงับเมื่อ ${formatDateTime(user.suspended_at)}${user.suspended_reason ? ` · ${user.suspended_reason}` : ""}`}
           {isTrainer && !erased && (clients.data ?? []).length > 0 && <> · ยังมีลูกค้า {(clients.data ?? []).length} คนผูกกับโค้ชคนนี้ {openCase ? <Link href={`/admin/cases/${openCase.id}`} className="font-medium underline">ย้ายลูกค้าที่แฟ้มคดี</Link> : "เปิดแฟ้มคดีด้านล่างเพื่อย้ายลูกค้าทั้งหมด"}</>}
         </p>

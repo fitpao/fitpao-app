@@ -66,7 +66,7 @@ function ExtendForm({ packId, userId, onClose }: { packId: string; userId: strin
   const [files, setFiles] = useState<Doc[]>([]);
   if (state?.ok) return <p role="status" className="rounded-md bg-green-soft px-3 py-2 text-sm">ส่งคำร้องแล้ว แอดมินจะแจ้งผลในแอป</p>;
   return (
-    <form action={action} aria-label="ขอขยายเวลาแพ็ก" className="flex flex-col gap-3 rounded-[14px] border border-line p-3">
+    <form action={action} aria-label="ขอขยายเวลาแพ็ก" className="flex flex-col gap-3 rounded-[12px] border border-line p-3">
       <input type="hidden" name="pack_id" value={packId} />
       <input type="hidden" name="files" value={JSON.stringify(files)} />
       <div className="grid grid-cols-2 gap-3">

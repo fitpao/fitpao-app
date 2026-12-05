@@ -123,8 +123,8 @@ export default async function AdminGymPage({ params, searchParams }: { params: P
                     <form action={adminRefundGymOrder} className="mt-2 flex flex-wrap gap-2">
                       <input type="hidden" name="gym_id" value={gym.id} />
                       <input type="hidden" name="order_id" value={o.id} />
-                      <Input name="note" required maxLength={200} placeholder="เหตุผล / เลขอ้างอิงคืนเงินใน Beam" className="h-9 min-w-0 flex-1" aria-label="เหตุผล" />
-                      <ConfirmButton message="คืนเงินใน Beam แล้วใช่ไหม? บัตรนี้จะใช้ไม่ได้อีก และยอดออกจากเงินของยิม" className="h-9 rounded-md border border-line px-3 text-sm font-medium text-red">บันทึกคืนเงิน</ConfirmButton>
+                      <Input name="note" required maxLength={200} placeholder="เหตุผล / เลขอ้างอิงการโอนคืน" className="h-9 min-w-0 flex-1" aria-label="เหตุผล" />
+                      <ConfirmButton message="โอนคืนเงินให้ผู้ซื้อแล้วใช่ไหม? บัตรนี้จะใช้ไม่ได้อีก และยอดออกจากเงินของยิม" className="h-9 rounded-md border border-line px-3 text-sm font-medium text-red">บันทึกคืนเงิน</ConfirmButton>
                     </form>
                   </details>
                 )}

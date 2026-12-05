@@ -7,6 +7,7 @@ import { confirmReturnedGymOrders } from "@/lib/payments/gym-orders";
 import { PassList } from "@/components/gyms/pass-list";
 import { ReturnNotice } from "@/components/gyms/return-notice";
 import { PageHeader } from "@/components/ui/misc";
+import { WaitingTransfers } from "@/components/pay/waiting-transfers";
 
 export const metadata = { title: "บัตรยิมของฉัน" };
 
@@ -21,6 +22,7 @@ export default async function ClientPassesPage({ searchParams }: { searchParams:
       {sw.gyms && <Link href="/client/gyms" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink"><ArrowLeft size={16} aria-hidden /> ยิมพาร์ทเนอร์</Link>}
       <PageHeader title="บัตรยิมของฉัน" description="เปิดหน้านี้ที่เคาน์เตอร์ ให้พนักงานสแกน QR หรือบอกรหัส 8 ตัว" />
       <ReturnNotice status={sp.status} waiting={waiting} />
+      <WaitingTransfers userId={me.id} kinds={["gym_order"]} />
       <PassList orders={orders} />
       <Link href="/client/wallet" className="text-sm font-medium text-brand-ink">ดูทุกอย่างที่ซื้อในกระเป๋าของฉัน (แพ็กเทรน แพ็กเกจออนไลน์ โค้ด)</Link>
     </div>

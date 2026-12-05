@@ -32,7 +32,7 @@ export default async function TrainerAccountPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="page-band">
+      <section className="page-band band-dark">
         <div className="flex items-center gap-3.5">
           <AvatarPicker userId={me.id} name={me.full_name} src={avatarSrc(me.avatar_url)} size={64} />
           <div className="min-w-0 flex-1">
@@ -42,7 +42,7 @@ export default async function TrainerAccountPage() {
           <span className="rounded-full px-3 py-1 text-sm font-semibold" style={{ background: RANKS[rank].soft, color: RANKS[rank].color }}>{RANKS[rank].label}</span>
         </div>
         <details className="mt-3 border-t border-white/15 pt-3">
-          <summary className="cursor-pointer text-sm font-medium text-lime">แก้ไขโปรไฟล์</summary>
+          <summary className="cursor-pointer text-sm font-medium text-[#c7f36b]">แก้ไขโปรไฟล์</summary>
           <div className="mt-3 rounded-[16px] bg-surface p-4 text-ink"><ProfileForm name={me.full_name} phone={me.phone} nameLocked={!!me.approved_at} /></div>
         </details>
       </section>

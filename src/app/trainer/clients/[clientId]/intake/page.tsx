@@ -59,7 +59,7 @@ export default async function TrainerIntakePage({ params }: { params: Promise<{ 
         action={<Badge tone={r.status === "approved" ? "green" : r.status === "clearance" ? "red" : r.status === "submitted" ? "blue" : "neutral"}>{STATUS[r.status]}</Badge>}
       />
 
-      <section className={`flex flex-col gap-3 rounded-[16px] p-4 ${level.bg}`}>
+      <section className={`flex flex-col gap-3 rounded-[10px] p-4 ${level.bg}`}>
         <p className="flex items-center gap-2 font-semibold"><ShieldAlert size={18} aria-hidden /> {level.label}</p>
         {r.screening_reasons.length > 0 && <p className="text-[15px]">เหตุผล: {r.screening_reasons.join(", ")}</p>}
         {held && <p className="text-sm">อย่าเริ่มโปรแกรมจนกว่าจะได้รับใบรับรองแพทย์ว่าออกกำลังกายได้ (ดูไฟล์ด้านล่าง หรือขอทางแชท)</p>}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { canCoachOnline } from "@/lib/coach-access";
 import { getUserId } from "@/lib/auth";
 import { firstIssue, programPayloadSchema, setLogSchema, type ProgramPayload } from "@/lib/validators";
 import { planDrugMessage, planError, planHasDrug } from "@/lib/supps";
@@ -31,7 +32,7 @@ export async function createProgram(payload: ProgramPayload): Promise<ActionResu
 
   const supabase = await createClient();
   // online coaching starts after the client buys a package (the database refuses the program otherwise)
-  const { data: paid } = await supabase.rpc("client_paid", { p_client: parsed.data.client_id });
+  const paid = await canCoachOnline(supabase, parsed.data.client_id);
   if (!paid) return { ok: false, error: NOT_PAID };
   // RPC ทำงานใน transaction เดียว + RLS เช็คว่าเป็นลูกค้าของเทรนเนอร์คนนี้จริง
   const { error } = await supabase.rpc("create_program", { payload: parsed.data });
@@ -77,16 +78,6 @@ export async function saveSetLog(input: {
   );
   if (error) return { ok: false, error: error.message };
   return { ok: true };
-}
-
-export async function deleteSetLog(workoutExerciseId: string, setNumber: number): Promise<ActionResult> {
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("set_logs")
-    .delete()
-    .eq("workout_exercise_id", workoutExerciseId)
-    .eq("set_number", setNumber);
-  return error ? { ok: false, error: error.message } : { ok: true };
 }
 
 export async function checkInWorkout(workoutId: string, rating: number | null, note: string): Promise<ActionResult> {

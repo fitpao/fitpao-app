@@ -7,6 +7,7 @@ import { GymList } from "@/components/gyms/gym-list";
 import { PassList } from "@/components/gyms/pass-list";
 import { ReturnNotice } from "@/components/gyms/return-notice";
 import { PageHeader } from "@/components/ui/misc";
+import { WaitingTransfers } from "@/components/pay/waiting-transfers";
 
 export const metadata = { title: "ยิม" };
 
@@ -21,6 +22,7 @@ export default async function TrainerGymsPage({ searchParams }: { searchParams: 
     <div className="flex flex-col gap-5">
       <PageHeader title="ยิม" description="ยิมพาร์ทเนอร์แต่ละที่ตั้งกติกาเทรนเนอร์ข้างนอกเอง: (ก) สมาชิกใช้ได้ (ข) ต้องมีบัตรเทรนเนอร์รายเดือน (ค) ไม่รับ" />
       <ReturnNotice status={sp.status} waiting={waiting} />
+      <WaitingTransfers userId={me.id} kinds={["gym_order"]} />
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">บัตรของฉัน</h2>
         <PassList orders={orders} />

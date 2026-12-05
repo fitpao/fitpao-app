@@ -16,6 +16,7 @@ import { PassCard, passState } from "@/components/gyms/pass-card";
 import { WalletPass } from "@/components/client/wallet-pass";
 import { VoucherLine } from "@/components/promo/cards";
 import { Avatar, Badge, EmptyState, PageHeader, Panel, PanelHeader } from "@/components/ui/misc";
+import { buttonClass } from "@/components/ui/button";
 
 export const metadata = { title: "กระเป๋าของฉัน" };
 
@@ -94,7 +95,7 @@ export default async function WalletPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-      <PageHeader title="กระเป๋าของฉัน" description="ทุกอย่างที่คุณซื้อในฟิตเป้า: สมาชิกยิม บัตรเข้ายิม แพ็กเทรนกับเทรนเนอร์ แพ็กเกจออนไลน์ โค้ดส่วนลด และรางวัล" />
+      <PageHeader title="กระเป๋าของฉัน" description="ทุกอย่างที่คุณซื้อในฟิตเป้า: สมาชิกยิม บัตรเข้ายิม แพ็กเทรนกับเทรนเนอร์ แพ็กเกจออนไลน์ โค้ดส่วนลด และรางวัล" action={<Link href="/client/forms/request" className={buttonClass("secondary", "sm")}>ขอใบกำกับภาษี</Link>} />
 
       {!nothing && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -188,7 +189,7 @@ export default async function WalletPage() {
       )}
 
       {(oldPasses.length > 0 || donePacks.length > 0) && (
-        <details className="rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)]">
+        <details className="rounded-[14px] border border-line bg-surface">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium">ประวัติ: ใช้ครบ หมดอายุ หรือคืนเงินแล้ว ({oldPasses.length + donePacks.length})</summary>
           <div className="flex flex-col gap-3 border-t border-line p-3">
             {oldPasses.map((o) => <PassCard key={o.id} order={o} gymName={o.gym?.name ?? "ยิม"} today={today} />)}

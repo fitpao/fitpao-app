@@ -1,19 +1,16 @@
-// FitPao brand assets (6.62). The logo files are rasters from the approved art in the 6.61 developer handoff
-// (02-assets/logo): a vector master is still to be signed off, so nothing here is a redrawn vector.
-// The 28 icon keys are the same as 6.61 (semantic keys unchanged); the pictures behind them are the Premium Soft 3D tiles.
+// ฟิตเป้า (FitPao) brand files (README 6.62, UX/UI handoff 6.61).
+// Logo: the approved gradient wordmark "FitPao" whose "o" is the target ring with a lime segment. It is the approved
+// RASTER master (02-assets/logo), used as an image — not redrawn and not wrapped as a fake vector; a clean vector
+// redraw is still to come before store / trademark use. The white logo and the ring mark are cut from the same master.
 export const LOGO = {
-  wordmark: "/brand/fitpao-wordmark.webp",
-  wordmarkWhite: "/brand/fitpao-wordmark-white.webp",
-  lockup: "/brand/fitpao-lockup.webp",
-  mark: "/brand/fitpao-mark.webp",
-  markWhite: "/brand/fitpao-mark-white.webp",
-  /** width ÷ height of the wordmark (1764 × 450) */
-  ratio: 3.92,
-  /** width ÷ height of the lockup with the tagline and swoosh (1764 × 651) */
-  lockupRatio: 2.71,
-  /** the lockup is as wide as the wordmark: its width for a given wordmark height */
-  lockupRatioToWordmark: 3.92,
+  wordmark: { src: "/brand/wordmark.webp", width: 600, height: 153 },
+  wordmarkWhite: { src: "/brand/wordmark-white.webp", width: 600, height: 153 },
+  lockup: { src: "/brand/lockup.webp", width: 720, height: 266 },
+  mark: "/brand/mark.webp",
+  markWhite: "/brand/mark-white.webp",
 } as const;
+// 3D service icons (256 px, transparent): 15 cut from the approved soft-3D tiles, 13 the 6.61 set moved onto the
+// purple / lime palette (no new art for them yet). Wellness is the heart (never the lotus).
 export type BrandIcon = "workout" | "meal" | "body" | "formcheck" | "supplement" | "results" | "chat" | "package" | "gym" | "find" | "wallet" | "calendar" | "qr" | "promo" | "medal" | "tools" | "idcard" | "quest" | "users" | "chart" | "tag" | "trophy" | "price" | "wellness" | "assessment" | "gift" | "bell" | "profile";
 export const ICON: Record<BrandIcon, string> = {
   workout: "/brand/icons/workout.webp",

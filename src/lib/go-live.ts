@@ -8,13 +8,13 @@ type Env = Record<string, string | undefined>;
 const set = (env: Env, ...keys: string[]) => keys.every((k) => !!env[k]?.trim());
 const missing = (env: Env, ...keys: string[]) => keys.filter((k) => !env[k]?.trim());
 
-/** dbLatest: the newest migration (20261217000000_home_groups.sql) has been run on this database */
-export function goLiveChecks(env: Env, dbLatest: boolean): GoLiveCheck[] {
+/** dbLatest: the newest migration (20261218000000_bank_transfer.sql) has been run · transferAccount: the account to pay to is set */
+export function goLiveChecks(env: Env, dbLatest: boolean, transferAccount = dbLatest): GoLiveCheck[] {
   const out: GoLiveCheck[] = [];
 
   out.push(
     dbLatest
-      ? { label: "ฐานข้อมูล", state: "ok", detail: "รัน migration ครบถึงไฟล์ล่าสุด (20261217000000_home_groups.sql)" }
+      ? { label: "ฐานข้อมูล", state: "ok", detail: "รัน migration ครบถึงไฟล์ล่าสุด (20261218000000_bank_transfer.sql)" }
       : { label: "ฐานข้อมูล", state: "warn", detail: "ยังรัน migration ไม่ครบ: เปิด supabase/check_migrations.sql ใน SQL Editor แล้วรันไฟล์ที่ขึ้น false ตามลำดับ" },
   );
 
@@ -26,17 +26,20 @@ export function goLiveChecks(env: Env, dbLatest: boolean): GoLiveCheck[] {
   );
 
   const provider = (env.PAYMENT_PROVIDER ?? "mock").trim();
-  if (provider === "beam") {
+  // the first phase takes money by transfer or QR (README 6.63); Beam is the next phase
+  if (provider === "transfer") {
+    out.push(transferAccount
+      ? { label: "รับเงิน (โอน/QR)", state: "ok", detail: "ลูกค้าโอนหรือสแกน QR แล้วแนบสลิป · ตรวจสลิปที่ หลังบ้าน → รับโอนเงิน ทุกวัน · Beam เป็นเฟสต่อไป" }
+      : { label: "รับเงิน (โอน/QR)", state: "warn", detail: "ยังไม่มีบัญชีรับเงิน: รัน 20261218000000_bank_transfer.sql แล้วตรวจบัญชีที่ หลังบ้าน → รับโอนเงิน" });
+  } else if (provider === "beam") {
     const keys = missing(env, "BEAM_MERCHANT_ID", "BEAM_API_KEY", "BEAM_WEBHOOK_SECRET");
     if (keys.length) out.push({ label: "รับเงิน (Beam)", state: "warn", detail: `ยังไม่ได้ตั้ง ${keys.join(", ")}` });
     else if (env.BEAM_ENV?.trim() !== "production") out.push({ label: "รับเงิน (Beam)", state: "warn", detail: "ยังเป็น playground (เงินทดสอบ) เปลี่ยน BEAM_ENV=production พร้อมคีย์และ webhook ชุด production" });
     else out.push({ label: "รับเงิน (Beam)", state: "ok", detail: "รับเงินจริงผ่าน Beam · ลองจ่ายจริงยอดเล็ก ๆ และคืนเงิน 1 รายการหลังขึ้นระบบ" });
-  } else if (provider === "transfer") {
-    out.push({ label: "รับเงิน (โอนเข้าบัญชี)", state: "ok", detail: `ลูกค้าโอนหรือสแกน QR แล้วแนบสลิป แอดมินยืนยันที่ การชำระเงิน → รอยืนยันการโอน · เฟสถัดไปเปลี่ยนเป็น PAYMENT_PROVIDER=beam` });
   } else if (provider === "mock") {
-    out.push({ label: "รับเงิน", state: "warn", detail: env.ALLOW_MOCK_PAYMENTS === "true" ? "เปิดโหมดจ่ายเงินจำลองไว้ (ALLOW_MOCK_PAYMENTS=true) ลูกค้ากดจ่ายสำเร็จเองได้ ห้ามใช้กับเว็บจริง" : "ยังเป็นโหมดจำลอง ตั้ง PAYMENT_PROVIDER=beam" });
+    out.push({ label: "รับเงิน", state: "warn", detail: env.ALLOW_MOCK_PAYMENTS === "true" ? "เปิดโหมดจ่ายเงินจำลองไว้ (ALLOW_MOCK_PAYMENTS=true) ลูกค้ากดจ่ายสำเร็จเองได้ ห้ามใช้กับเว็บจริง" : "ยังเป็นโหมดจำลอง ตั้ง PAYMENT_PROVIDER=transfer (โอน/QR) หรือ beam" });
   } else {
-    out.push({ label: "รับเงิน", state: "info", detail: `ใช้ ${provider} (ตกลงกันไว้ว่าใช้ Beam)` });
+    out.push({ label: "รับเงิน", state: "info", detail: `ใช้ ${provider} (เฟสแรกตกลงใช้โอน/QR: PAYMENT_PROVIDER=transfer)` });
   }
 
   out.push(

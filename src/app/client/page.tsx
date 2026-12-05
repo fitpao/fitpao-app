@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Building2, ChevronRight, ClipboardList, Dumbbell, FileText, Siren } from "lucide-react";
-import { Icon3D, type BrandIcon } from "@/components/brand";
+import { unreadNotices } from "@/components/onsite/notices";
+import { Bell, Building2, ChevronRight, ClipboardList, Dumbbell, FileText, Siren } from "lucide-react";
+import { Icon3D, Mark, type BrandIcon } from "@/components/brand";
 import { getMyCoach, requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { byoConnected } from "@/lib/coach-access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatThaiDate, formatTime, todayISO, toLocalISODate, weekDates } from "@/lib/dates";
 import { getMembership, neverPaid, paidNow } from "@/lib/subscription";
@@ -30,6 +32,7 @@ import { JoinTrainerForm } from "@/components/client/join-trainer-form";
 import { Avatar } from "@/components/ui/misc";
 import { AllServices, type ServiceItem } from "@/components/client/all-services";
 import type { Meal, MealPlan, Message, Workout, WorkoutCheckin } from "@/types/db";
+import { WaitingTransfers } from "@/components/pay/waiting-transfers";
 
 export const metadata = { title: "หน้าแรก" };
 
@@ -41,8 +44,8 @@ type WeekWorkout = Workout & { workout_exercises: { id: string }[]; workout_chec
  */
 const TONES = {
   mine: { ring: "bg-surface-2", text: "text-ink", dot: "bg-muted" },
-  brand: { ring: "bg-[linear-gradient(150deg,#f6f2ff,#e2d8ff)]", text: "text-brand-ink", dot: "bg-brand" },
-  navy: { ring: "bg-[linear-gradient(150deg,#f3effe,#dcd2f7)]", text: "text-navy", dot: "bg-navy" },
+  brand: { ring: "bg-[linear-gradient(150deg,#f3efff,#e4dbff)]", text: "text-brand-ink", dot: "bg-brand" },
+  navy: { ring: "bg-[linear-gradient(150deg,#f3efff,#dcd2f3)]", text: "text-navy", dot: "bg-navy" },
   green: { ring: "bg-[linear-gradient(150deg,#ecf8f1,#cdeedb)]", text: "text-green", dot: "bg-green" },
   teal: { ring: "bg-[linear-gradient(150deg,#eaf7f6,#c6e9e5)]", text: "text-[#0f766e]", dot: "bg-[#0f766e]" },
 } as const;
@@ -57,14 +60,13 @@ function BigCard({ href, label, icon, tone, line1, line2, wide = false, art }: {
   art?: { src: string; alt: string };
 }) {
   const t = TONES[tone];
-  // the Soft 3D picture is its own lavender tile: it fills the round frame; an AI picture (transparent) sits inside it
-  const pic = (size: number, className = "") => art ? <img src={art.src} alt="" width={size} height={size} className={`object-contain ${className}`} style={{ width: size, height: size }} /> : <Icon3D name={icon} size={64} className="!size-full !rounded-none !shadow-none" />;
+  const pic = (size: number, className = "") => art ? <img src={art.src} alt="" width={size} height={size} className={`object-contain ${className}`} style={{ width: size, height: size }} /> : <Icon3D name={icon} size={size} className={className} />;
   const card = "rounded-[20px] border border-line bg-surface shadow-[var(--shadow-card)] transition-transform hover:-translate-y-0.5";
   if (wide) {
     return (
       <section aria-label={label} className="min-w-0">
         <Link href={href} className={`flex items-center gap-3 px-4 py-3 ${card}`}>
-          <span className={`grid size-[56px] shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-brand/10 ${t.ring}`}>{pic(38)}</span>
+          <span className={`grid size-[52px] shrink-0 place-items-center rounded-full ${t.ring}`}>{pic(38)}</span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className={`font-display text-[17px] leading-tight font-bold ${t.text}`}>{label}</span>
             <span className="truncate text-[14px] font-semibold">{line1}</span>
@@ -78,7 +80,7 @@ function BigCard({ href, label, icon, tone, line1, line2, wide = false, art }: {
   return (
     <section aria-label={label} className="min-w-0">
       <Link href={href} className={`flex h-full flex-col items-center gap-1 px-1.5 pt-3 pb-2.5 text-center md:gap-1.5 md:px-3 md:pt-4 md:pb-3.5 ${card}`}>
-        <span className={`grid size-[56px] place-items-center overflow-hidden rounded-full ring-1 ring-brand/10 md:size-[68px] ${t.ring}`}>
+        <span className={`grid size-[52px] place-items-center rounded-full md:size-[64px] ${t.ring}`}>
           {pic(38, "md:!size-[48px]")}
         </span>
         <span className={`w-full truncate font-display text-[15px] leading-tight font-bold md:text-[17px] ${t.text}`}>{label}</span>
@@ -99,7 +101,12 @@ interface MenuGroup { key: string; title: string; tone: keyof typeof TONES; item
 function oneGrid(groups: MenuGroup[]): ServiceItem[] {
   const out: ServiceItem[] = [];
   for (const g of groups) for (const i of g.items) if (!out.some((o) => o.href === i.href)) out.push({ href: i.href, label: i.label, icon: i.icon, badge: i.badge, dot: i.dot });
-  for (const g of groups) if (g.link && !out.some((o) => o.href === g.link!.href)) out.push({ href: g.link.href, label: g.link.label.replace(/^โปรไฟล์/, ""), icon: "idcard" });
+  // the coach's page: named by role, not by person, so the tile reads the same when the trainer changes (it always opens the current one)
+  const links = groups.filter((g) => g.link).map((g) => ({ key: g.key, ...g.link! })).filter((l, i, a) => a.findIndex((x) => x.href === l.href) === i);
+  for (const l of links) {
+    const label = links.length === 1 ? "เทรนเนอร์\nของฉัน" : l.key === "gym" ? "เทรนเนอร์\nที่ยิม" : "เทรนเนอร์\nออนไลน์";
+    if (!out.some((o) => o.href === l.href)) out.push({ href: l.href, label, icon: "idcard", hint: l.label.replace(/^โปรไฟล์/, "") });
+  }
   return out;
 }
 
@@ -107,7 +114,7 @@ function MenuTile({ s }: { s: MenuItem }) {
   return (
     <Link href={s.href} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 text-center">
       <span className="icon-tile relative grid size-14 place-items-center rounded-[18px] transition-transform group-hover:-translate-y-0.5">
-        <Icon3D name={s.icon === "goal" ? "assessment" : s.icon} size={56} />
+        {s.icon === "goal" ? <Mark size={32} /> : <Icon3D name={s.icon} size={40} />}
         {s.badge ? (
           <span className="num absolute -top-1.5 -right-1.5 min-w-5 rounded-full border-2 border-surface bg-red px-1 text-center text-[11px] leading-4 font-semibold text-on-accent">
             {s.badge > 9 ? "9+" : s.badge}<span className="sr-only"> ต้องทำ</span>
@@ -236,21 +243,28 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
   // which ways of training the client has bought: only those show (finding a trainer stays: that's how they buy one)
   const online = !!coach;
   // online coaching starts after buying a package: before that only chat and the packages show on that side
-  const paid = paidNow(member);
-  const never = online && neverPaid(member);
+  const byo = online ? await byoConnected(supabase, profile.id) : false; // README 6.68
+  const paid = paidNow(member) || byo;
+  const never = online && neverPaid(member) && !byo;
   const gym = sw.onsite && hasGym;
   const canFind = sw.onsite && sw.find;
   const first = (n: string | null | undefined) => n?.split(" ")[0] ?? "";
   const gymIds = [...new Set(live.map((k) => k.trainer_id))];
 
+  // forms the trainer asked to fill in (README 6.71): on top of the home page until done
+  const { data: openFormRows, error: openFormErr } = await supabase.from("client_forms").select("id, title, need_sign, trainer:profiles!client_forms_trainer_id_fkey(full_name)").eq("client_id", profile.id).eq("status", "sent").order("sent_at", { ascending: false }).limit(5);
+  const openForms = (openFormErr ? [] : openFormRows ?? []) as unknown as { id: string; title: string; need_sign: boolean; trainer: { full_name: string } | { full_name: string }[] | null }[];
+  const bellCount = openForms.length + (await unreadNotices(profile.id));
   // the menu: ของฉัน (both sides), then each side the client has, most used first. Red numbers only for a to-do.
   const groups: MenuGroup[] = [
     { key: "mine", title: "ของฉัน", tone: "mine", items: [
-      { href: "/client/intake", label: "แบบประเมิน", icon: "goal", badge: intakeTodo ? 1 : 0 },
+      { href: "/client/intake", label: "แบบประเมิน", icon: "assessment", badge: intakeTodo ? 1 : 0 },
       { href: "/client/meals", label: "อาหาร", icon: "meal" },
       { href: "/client/body", label: "ร่างกาย", icon: "body" },
       // everything bought in the app: gym passes and memberships, packs with trainers, the online package (README 6.50)
       { href: "/client/wallet", label: "กระเป๋า", icon: "wallet" },
+      // forms, receipts and packages from trainers; ask for a receipt / tax invoice (README 6.71)
+      { href: "/client/forms", label: "เอกสาร", icon: "results", badge: openForms.length },
       // อาหารเสริม: one list for both sides (the online coach or the trainer at the gym recommends, both see it)
       { href: "/client/supplements", label: "อาหารเสริม", icon: "supplement", dot: suppLeft > 0 },
       ...(athlete ? [{ href: "/client/athlete", label: "ผลตรวจ", icon: "results", badge: (ath?.openAsks ?? 0) + redAlerts.length } as MenuItem] : []),
@@ -295,13 +309,20 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
 
   return (
     <div className="flex flex-col gap-5">
-      {/* hero, with the athletes picture on the right (README 6.60) */}
-      <section className="hero hero-athletes -mx-4 -mt-5 min-h-[236px] px-4 pt-5 pb-[76px] md:mx-0 md:mt-0 md:min-h-[280px] md:rounded-[20px] md:px-6 md:pt-6 md:pb-24">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 max-w-[58%] md:max-w-[50%]">
-            <p className="text-sm text-white/85">{formatThaiDate(today, "long")}</p>
-            <h1 className="mt-0.5 truncate text-2xl font-bold md:text-[28px]">สวัสดี {firstName}</h1>
-          </div>
+      {/* banner: the kids picture, whole and full width (README 6.73); only the bell on it */}
+      <section className="fp-kids -mx-4 -mt-5 md:mx-0 md:mt-0">
+        <div className="fp-kids-top flex items-start justify-end gap-3">
+          {/* no words on the picture (README 6.73); the greeting stays for screen readers */}
+          <h1 className="sr-only">สวัสดี {firstName}</h1>
+          {/* the bell: forms to fill in + unread notices (README 6.71) */}
+          <Link href="/client/notices" aria-label={bellCount ? `การแจ้งเตือน ${bellCount} รายการ` : "การแจ้งเตือน"} className="relative grid size-11 shrink-0 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/20 hover:bg-white/25">
+            <Bell size={22} aria-hidden />
+            {bellCount > 0 && <span className="num absolute -top-1 -right-1 grid h-[19px] min-w-[19px] place-items-center rounded-full border-2 border-[#521a97] bg-red px-1 text-[11px] font-bold text-white" aria-hidden>{bellCount > 9 ? "9+" : bellCount}</span>}
+          </Link>
+        </div>
+        <div className="fp-kids-img">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a plain picture at its own height; next/image adds nothing here */}
+          <img src="/brand/v5/hero-kids-1280.webp" srcSet="/brand/v5/hero-kids-800.webp 800w, /brand/v5/hero-kids-1280.webp 1280w, /brand/v5/hero-kids-1600.webp 1600w" sizes="(min-width: 1024px) 960px, 100vw" alt="" width={1280} height={720} fetchPriority="high" />
         </div>
       </section>
 
@@ -325,6 +346,8 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
       {/* the menu: ของฉัน, then each way of training the client has */}
       {/* the menu: one grid like a super-app (7-Eleven), or split by side when the admin turns หน้าแรกแยกหมวด on (README 6.61) */}
       {sw.home_groups ? <Menu groups={groups} /> : <AllServices items={oneGrid(groups)} />}
+      {/* purchases still waiting for a transfer (README 6.63): the way back to pay or to see the slip being checked */}
+      <WaitingTransfers userId={profile.id} />
       {!coach && (
         <div className="flex flex-col gap-2 rounded-[16px] border border-line bg-surface px-4 py-3.5">
           <p className="text-[15px] font-semibold">มีรหัสเชิญจากโค้ชออนไลน์?</p>
@@ -336,10 +359,10 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
       <InstallCard />
 
       {/* what needs attention */}
-      {intakeFlag === "sent" && <p role="status" className="rounded-[14px] bg-green-soft px-4 py-2.5 text-[15px] text-green">ส่งแบบประเมินแล้ว</p>}
+      {intakeFlag === "sent" && <p role="status" className="rounded-[12px] bg-green-soft px-4 py-2.5 text-[15px] text-green">ส่งแบบประเมินแล้ว</p>}
       <HealthNudge row={health} back="/client" hasSession={upcoming.length > 0 || live.length > 0} />
       {(!health || health.status === "draft") && !guideOn && !(hasGym && !hs.done) && (
-        <Link href="/client/intake" className="flex items-center gap-3 rounded-[14px] border border-brand/40 bg-brand-soft px-4 py-3.5">
+        <Link href="/client/intake" className="flex items-center gap-3 rounded-[12px] border border-brand/40 bg-brand-soft px-4 py-3.5">
           <ClipboardList size={22} className="shrink-0 text-brand-ink" aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-brand-ink">{health?.health_done_at ? "อีกขั้นเดียว: ตั้งเป้าหมายและตารางฝึก" : "เริ่มต้น: ทำแบบประเมินสุขภาพและเป้าหมาย"}</span>
@@ -349,7 +372,7 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
         </Link>
       )}
       {health?.status === "clearance" && !health.clearance_received_at && (
-        <Link href="/client/intake" className="flex items-center gap-3 rounded-[14px] border border-red/40 bg-red-soft px-4 py-3.5">
+        <Link href="/client/intake" className="flex items-center gap-3 rounded-[12px] border border-red/40 bg-red-soft px-4 py-3.5">
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">ต้องมีใบรับรองแพทย์ก่อนเริ่มฝึก</span>
             <span className="block text-sm">จากคำตอบแบบประเมิน ส่งใบรับรองให้โค้ชออนไลน์ หรือนำฉบับจริงให้เทรนเนอร์ที่ยิมดู แล้วเริ่มได้ทันที</span>
@@ -358,7 +381,7 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
         </Link>
       )}
       {redAlerts.length > 0 && (
-        <Link href="/client/athlete" className="flex items-center gap-3 rounded-[14px] border border-red/40 bg-red-soft px-4 py-3.5">
+        <Link href="/client/athlete" className="flex items-center gap-3 rounded-[12px] border border-red/40 bg-red-soft px-4 py-3.5">
           <Siren size={22} className="shrink-0 text-red" aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-red">{redAlerts[0].title}</span>
@@ -368,7 +391,7 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
         </Link>
       )}
       {unreadMsgs.length > 0 && coach && (
-        <Link href="/client/chat" className="flex items-center gap-3 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3 hover:bg-surface-2">
+        <Link href="/client/chat" className="flex items-center gap-3 rounded-[12px] border border-line bg-surface px-4 py-3 hover:bg-surface-2">
           <Avatar name={coach.trainer.full_name} />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium text-brand-ink">ข้อความใหม่จากโค้ช{unreadMsgs.length > 1 ? ` (${unreadMsgs.length})` : ""}</span>
@@ -379,7 +402,7 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
       )}
       <RenewCard clientId={profile.id} member={member} workoutsDone={doneRes.count ?? 0} weightDelta={weightDelta} />
       {unreadReport && (
-        <Link href={`/client/reports/${unreadReport.id}`} className="flex items-center gap-3 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] px-4 py-3.5 hover:bg-surface-2">
+        <Link href={`/client/reports/${unreadReport.id}`} className="flex items-center gap-3 rounded-[12px] border border-line bg-surface px-4 py-3.5 hover:bg-surface-2">
           <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-ink"><FileText size={20} aria-hidden /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium text-brand-ink">โค้ชส่งสรุปเดือนนี้มาแล้ว</span>
@@ -394,27 +417,27 @@ export default async function ClientHome({ searchParams }: { searchParams: Promi
         <h2 id="today-h" className="text-lg font-semibold">วันนี้ของคุณ</h2>
         <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${gymToday.length && (coach || training) ? "lg:grid-cols-3" : ""}`}>
           {gymToday.slice(0, 2).map((s) => (
-            <Link key={s.id} href="/client/onsite" className="hero relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[20px] p-4 text-white shadow-[var(--shadow-card)]">
+            <Link key={s.id} href="/client/onsite" className="relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[16px] bg-navy p-4 text-white">
               <Building2 size={96} className="absolute -right-4 -bottom-4 text-white/10" aria-hidden />
               <span className="text-sm text-white/85">เทรนออนไซด์วันนี้</span>
               <span>
                 <span className="num block font-display text-3xl font-semibold">{formatTime(s.starts_at)}</span>
                 <span className="mt-1 flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate text-sm text-white/85">{s.trainer?.full_name ?? "เทรนเนอร์"} · {s.pack?.place_label ?? s.gym?.name ?? ""}</span>
-                  <span className="btn-key inline-flex h-11 shrink-0 items-center gap-1 rounded-full px-4 font-display text-[15px] font-semibold">{s.checked_in_at ? "กำลังเทรน" : "เช็คอิน"} <ChevronRight size={16} aria-hidden /></span>
+                  <span className="btn-3d inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-4 font-display text-[15px] font-semibold">{s.checked_in_at ? "กำลังเทรน" : "เช็คอิน"} <ChevronRight size={16} aria-hidden /></span>
                 </span>
               </span>
             </Link>
           ))}
           {(coach || training) && (training ? (
-            <Link href={`/client/workouts?date=${today}`} className="hero relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[20px] p-4 shadow-[var(--shadow-card)]">
+            <Link href={`/client/workouts?date=${today}`} className="hero relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[16px] p-4">
               <Dumbbell size={96} className="absolute -right-4 -bottom-4 rotate-[-20deg] text-white/10" aria-hidden />
               <span className="text-sm text-white/85">โปรแกรมออนไลน์วันนี้</span>
               <span>
                 <span className="block truncate font-display text-2xl font-semibold">{training.title || "Workout"}</span>
                 <span className="mt-2 flex items-center justify-between gap-2">
                   <span className="text-sm text-white/85">{training.workout_exercises.length} ท่า</span>
-                  <span className={`inline-flex h-11 items-center gap-1 rounded-full px-4 font-display text-[15px] font-semibold ${trainingDone ? "bg-white/20" : "btn-key"}`}>
+                  <span className={`inline-flex h-10 items-center gap-1 rounded-full px-4 font-display text-[15px] font-semibold ${trainingDone ? "bg-white/20" : "btn-3d"}`}>
                     {trainingDone ? "ฝึกเสร็จแล้ว" : "เริ่มฝึก"} <ChevronRight size={16} aria-hidden />
                   </span>
                 </span>

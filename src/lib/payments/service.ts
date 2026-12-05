@@ -15,6 +15,8 @@ import { athleteEnabled, canSellTier } from "@/lib/switches";
 import { applyGymOrderEvent } from "./gym-orders";
 import { applySessionPackEvent } from "./onsite-packs";
 import { applyAdEvent } from "./ads";
+import { applySaasEvent } from "./saas";
+import { quoteOrder, settleOrder } from "@/lib/hybrid";
 import { packagesForClient, priceForClient } from "@/lib/coach-prices-data";
 
 /**
@@ -46,6 +48,9 @@ export async function startCheckout({ clientId, email, packageId }: { clientId: 
     .select("id")
     .single();
   if (payErr) throw new Error(payErr.message);
+  // สมาชิกเทรนเนอร์ V2 (README 6.70; nothing while the switch is off): quote the Hybrid fee for the client's coach now
+  const { data: coachRel } = await admin.from("coaching_relationships").select("trainer_id").eq("client_id", clientId).eq("status", "active").maybeSingle();
+  if (coachRel?.trainer_id) await quoteOrder({ kind: "payment", orderId: payment.id, trainerId: coachRel.trainer_id as string, clientId, baseSatang: amount }).catch((e) => console.error("[hybrid] checkout", e));
 
   const checkout = await getProvider(providerId)!.createCheckout({
     paymentId: payment.id,
@@ -96,6 +101,9 @@ export async function startUpgradeCheckout({ clientId, email }: { clientId: stri
     .select("id")
     .single();
   if (payErr) throw new Error(payErr.message);
+  // สมาชิกเทรนเนอร์ V2 (README 6.70; nothing while the switch is off): quote the Hybrid fee for the client's coach now
+  const { data: coachRel } = await admin.from("coaching_relationships").select("trainer_id").eq("client_id", clientId).eq("status", "active").maybeSingle();
+  if (coachRel?.trainer_id) await quoteOrder({ kind: "payment", orderId: payment.id, trainerId: coachRel.trainer_id as string, clientId, baseSatang: offer.amountSatang }).catch((e) => console.error("[hybrid] checkout", e));
 
   const checkout = await getProvider(providerId)!.createCheckout({
     paymentId: payment.id,
@@ -154,9 +162,9 @@ export async function applyPaymentEvent(event: PaymentEvent): Promise<"applied" 
   query = event.paymentId ? query.eq("id", event.paymentId) : query.eq("provider_ref", event.providerRef ?? "");
   const { data } = await query.maybeSingle();
   const payment = data as Payment | null;
-  // not a coaching payment: it may be a gym partner order, an onsite session pack or an ad (same gateway, their own tables)
+  // not a coaching payment: it may be a gym partner order, an onsite session pack, an ad or a trainer's plan (same gateway, their own tables)
   if (!payment) {
-    for (const apply of [applyGymOrderEvent, applySessionPackEvent, applyAdEvent]) if ((await apply(event)) === "applied") return "applied";
+    for (const apply of [applyGymOrderEvent, applySessionPackEvent, applyAdEvent, applySaasEvent]) if ((await apply(event)) === "applied") return "applied";
     return "ignored";
   }
   if (payment.status !== "pending") return "ignored";
@@ -173,7 +181,7 @@ export async function applyPaymentEvent(event: PaymentEvent): Promise<"applied" 
 
   // ส่วนแบ่งเทรนเนอร์: ระดับโค้ช (หรือเงื่อนไขพิเศษที่ผู้ดูแลตั้ง) ณ ตอนที่ลูกค้าจ่าย กำหนดค่าธรรมเนียมและวันรอเคลียร์ของรายการนี้ (ไม่ย้อนเปลี่ยนภายหลัง)
   // only a coach who is approved and not suspended earns a share; otherwise the platform holds it
-  let share: { trainer_id: string; fee_pct: number; hold_days: number } | null = null;
+  let share: { trainer_id: string; fee_pct: number; hold_days: number; held_for_review?: boolean } | null = null;
   if (event.status === "succeeded") {
     const { data: rel } = await admin
       .from("coaching_relationships")
@@ -184,7 +192,11 @@ export async function applyPaymentEvent(event: PaymentEvent): Promise<"applied" 
     const coach = (Array.isArray(rel?.trainer) ? rel?.trainer[0] : rel?.trainer) as { suspended_at: string | null; approved_at: string | null } | null | undefined;
     if (rel?.trainer_id && coach && !coach.suspended_at && coach.approved_at) {
       const { feePct, holdDays } = await loadRank(admin, rel.trainer_id);
-      share = { trainer_id: rel.trainer_id, fee_pct: feePct, hold_days: holdDays };
+      // the Hybrid quote bound at checkout decides the fee (README 6.70); legacy and no quote: the rank fee as before
+      const v2 = await settleOrder(payment.id, (payment as Payment & { quote_id?: string | null }).quote_id, rel.trainer_id);
+      share = v2.kind === "v2"
+        ? { trainer_id: rel.trainer_id, fee_pct: v2.feePct, hold_days: holdDays, held_for_review: v2.held }
+        : { trainer_id: rel.trainer_id, fee_pct: feePct, hold_days: holdDays };
     }
   }
 

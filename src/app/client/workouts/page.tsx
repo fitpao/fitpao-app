@@ -1,6 +1,7 @@
 import { Moon } from "lucide-react";
 import { getMyCoach, requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { byoConnected } from "@/lib/coach-access";
 import { formatThaiDate, isISODate, todayISO, weekDates } from "@/lib/dates";
 import { one } from "@/lib/one";
 import { DateStrip, type DayMark } from "@/components/date-strip";
@@ -25,7 +26,7 @@ export default async function ClientWorkoutsPage({ searchParams }: { searchParam
   const supabase = await createClient();
   // online coaching starts after buying a package: before that there's nothing from the coach to show
   const [member, coach] = await Promise.all([getMembership(supabase, profile.id), getMyCoach(profile.id)]);
-  if (neverPaid(member)) {
+  if (neverPaid(member) && !(await byoConnected(supabase, profile.id))) {
     return (
       <div className="flex flex-col gap-5">
         <PageHeader title="โปรแกรมฝึก" />
@@ -68,7 +69,7 @@ export default async function ClientWorkoutsPage({ searchParams }: { searchParam
 
       {dayWorkouts.map((w) =>
         w.is_rest_day ? (
-          <section key={w.id} className="flex items-start gap-3 rounded-[16px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
+          <section key={w.id} className="flex items-start gap-3 rounded-[10px] border border-line bg-surface p-4">
             <Moon className="mt-0.5 text-muted" size={20} aria-hidden />
             <div>
               <h2 className="font-semibold">วันพัก</h2>

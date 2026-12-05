@@ -18,7 +18,7 @@ export default async function AcceptPage({ searchParams }: { searchParams: Promi
   const docs = requiredLegal(profile.role).map((k) => LEGAL[k]);
   const updated = !!profile.legal_accepted;
   return (
-    <section className="flex flex-col gap-5 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-6">
+    <section className="flex flex-col gap-5 rounded-[14px] border border-line bg-surface p-6">
       <span className="grid size-11 place-items-center rounded-xl bg-brand-soft text-brand-ink"><FileCheck size={22} aria-hidden /></span>
       <div>
         <h1 className="text-xl font-semibold">{updated ? "เอกสารมีฉบับใหม่" : "อ่านและยอมรับก่อนใช้งาน"}</h1>
@@ -26,7 +26,7 @@ export default async function AcceptPage({ searchParams }: { searchParams: Promi
           {updated ? "เราปรับปรุงเอกสารด้านล่าง อ่านฉบับใหม่แล้วกดยอมรับเพื่อใช้งานต่อ" : "ก่อนใช้งานฟิตเป้า อ่านเอกสารด้านล่างแล้วกดยอมรับ ระบบจะบันทึกเวลาและฉบับที่คุณยอมรับไว้"}
         </p>
       </div>
-      <ul className="divide-y divide-line rounded-[16px] border border-line">
+      <ul className="divide-y divide-line rounded-[10px] border border-line">
         {docs.map((d) => (
           <li key={d.kind} className="flex items-center justify-between gap-3 px-4 py-3">
             <span>

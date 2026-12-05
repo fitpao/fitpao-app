@@ -2,11 +2,10 @@ import { requireGymStaff } from "@/lib/gym-data";
 import { getSwitches } from "@/lib/switches";
 import { AppShell } from "@/components/shell/app-shell";
 import type { NavItem } from "@/components/shell/nav";
-import { PendingTransferBanner } from "@/components/billing/pending-transfer-banner";
 
 /** หน้ายิม: for accounts the admin added as gym staff (owner or front desk) */
 export default async function GymLayout({ children }: { children: React.ReactNode }) {
-  const { me, gym } = await requireGymStaff();
+  const { gym } = await requireGymStaff();
   const owner = gym.role === "owner";
   const items: NavItem[] = [
     { href: "/gym", label: "เคาน์เตอร์", icon: "scan" },
@@ -18,7 +17,7 @@ export default async function GymLayout({ children }: { children: React.ReactNod
     { href: "/gym/info", label: "ยิม", icon: "gyms" },
   ];
   return (
-    <AppShell items={items} name={gym.name} roleLabel={owner ? "เจ้าของยิม" : "พนักงานยิม"} homeHref="/gym" accountHref="/gym/info" banner={owner ? <PendingTransferBanner userId={me.id} /> : null}>
+    <AppShell items={items} name={gym.name} roleLabel={owner ? "เจ้าของยิม" : "พนักงานยิม"} homeHref="/gym" accountHref="/gym/info">
       {children}
     </AppShell>
   );

@@ -7,8 +7,8 @@ import { formatTHB } from "@/lib/format";
 /** a partner's logo, or its first letter on its colour */
 export function PartnerMark({ name, color, logo, size = 40 }: { name: string; color: string; logo: string | null; size?: number }) {
   return logo
-    ? <img src={logo} alt="" width={size} height={size} className="shrink-0 rounded-[16px] bg-white object-contain" style={{ width: size, height: size }} />
-    : <span aria-hidden className="grid shrink-0 place-items-center rounded-[16px] font-semibold text-white" style={{ width: size, height: size, background: color, fontSize: size * 0.45 }}>{[...name.replace(/\(.*\)/, "").trim().replace(/^[เแโใไ]/, "")][0] ?? "?"}</span>;
+    ? <img src={logo} alt="" width={size} height={size} className="shrink-0 rounded-[10px] bg-white object-contain" style={{ width: size, height: size }} />
+    : <span aria-hidden className="grid shrink-0 place-items-center rounded-[10px] font-semibold text-white" style={{ width: size, height: size, background: color, fontSize: size * 0.45 }}>{[...name.replace(/\(.*\)/, "").trim().replace(/^[เแโใไ]/, "")][0] ?? "?"}</span>;
 }
 
 /**
@@ -24,7 +24,7 @@ export function PromoGraphic({ src, kind, label, chips, href, sponsored = false,
       <img src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
       {chips.length > 0 && (
         <span className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
-          {chips.map((t) => <span key={t} className="rounded-full bg-[rgba(23,23,43,0.78)] px-2.5 py-0.5 text-[12px] font-semibold text-white backdrop-blur-sm">{t}</span>)}
+          {chips.map((t) => <span key={t} className="rounded-full bg-[rgba(36,17,78,0.78)] px-2.5 py-0.5 text-[12px] font-semibold text-white backdrop-blur-sm">{t}</span>)}
         </span>
       )}
     </span>

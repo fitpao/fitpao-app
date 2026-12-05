@@ -5,13 +5,10 @@ import { builtinLib, libFromRows, matchExercise, type ExerciseLib } from "@/lib/
 /** the shared library for a signed-in user (built-in list only if the table isn't there yet) */
 export async function exerciseLibrary(): Promise<ExerciseLib> {
   const supabase = await createClient();
-  // merged_into points back into this same table; PostgREST can't embed that (it sees both directions and refuses
-  // the whole query), so the merge target's name is looked up from the rows we already have
-  const { data, error } = await supabase.from("exercise_library").select("id, name, key, status, merged_into").limit(5000);
+  const { data, error } = await supabase.from("exercise_library").select("name, key, status, target:exercise_library!exercise_library_merged_into_fkey(name)").limit(5000);
   if (error || !data) return builtinLib();
-  const rows = data as { id: string; name: string; key: string; status: string; merged_into: string | null }[];
-  const nameOf = new Map(rows.map((r) => [r.id, r.name]));
-  return libFromRows(rows.map((r) => ({ name: r.name, key: r.key, status: r.status, target: r.merged_into ? nameOf.get(r.merged_into) ?? null : null })));
+  return libFromRows((data as unknown as { name: string; key: string; status: string; target: { name: string } | { name: string }[] | null }[])
+    .map((r) => ({ ...r, target: Array.isArray(r.target) ? r.target[0]?.name ?? null : r.target?.name ?? null })));
 }
 
 /** after a trainer saves: new names join the library for everyone (the database checks the role and the limits) */

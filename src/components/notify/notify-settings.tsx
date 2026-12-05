@@ -11,7 +11,7 @@ import { Badge, PageHeader, Panel, PanelHeader } from "@/components/ui/misc";
 const Check = ({ name, on, title, hint }: { name: string; on: boolean; title: string; hint?: string }) => (
   <label className="flex cursor-pointer items-center gap-3 px-4 py-3.5">
     <span className="min-w-0 flex-1"><span className="block font-medium">{title}</span>{hint && <span className="block text-sm text-muted">{hint}</span>}</span>
-    <input type="checkbox" name={name} defaultChecked={on} className="size-6 shrink-0 accent-[var(--brand)]" />
+    <input type="checkbox" name={name} defaultChecked={on} className="size-6 shrink-0 accent-[var(--color-green,#08734e)]" />
   </label>
 );
 

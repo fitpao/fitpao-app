@@ -84,7 +84,7 @@ export function PriceSheet({ rows, userId, canSend }: { rows: SheetRow[]; userId
         const list = rows.filter((r) => r.group === g);
         const helps = list.some((r) => r.calc && !r.locked);
         return (
-          <section key={g} aria-label={GROUP_LABEL[g]} className="overflow-hidden rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)]">
+          <section key={g} aria-label={GROUP_LABEL[g]} className="overflow-hidden rounded-[14px] border border-line bg-surface">
             <h2 className="flex items-center gap-2 border-b border-line px-4 py-3 text-[17px] font-semibold"><Icon size={18} aria-hidden /> {GROUP_LABEL[g]}</h2>
             {helps && canSend && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-brand-soft/40 px-4 py-2.5 text-sm">
@@ -138,7 +138,7 @@ export function PriceSheet({ rows, userId, canSend }: { rows: SheetRow[]; userId
       })}
 
       {canSend && (
-        <section aria-label="ส่งราคาใหม่" className="flex flex-col gap-3 rounded-[18px] border border-line bg-surface shadow-[var(--shadow-card)] p-4">
+        <section aria-label="ส่งราคาใหม่" className="flex flex-col gap-3 rounded-[14px] border border-line bg-surface p-4">
           <p className="text-[15px] font-semibold">{edited.length ? `แก้ราคา ${edited.length} แพ็ก` : "ใส่ราคาใหม่ในช่องของแพ็กที่อยากปรับ"}</p>
           {edited.length > 0 && needsAdmin && (
             <>

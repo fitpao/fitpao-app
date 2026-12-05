@@ -4,9 +4,9 @@ import { KIND_LABEL, type GymOrder } from "@/lib/gym";
 import { Qr, passState } from "@/components/gyms/pass-card";
 
 const FACE: Record<GymOrder["kind"], string> = {
-  member: "linear-gradient(135deg, #321574 0%, #6a3fe3 100%)",
-  trainer: "linear-gradient(135deg, #321574 0%, #6a3fe3 100%)",
-  day: "linear-gradient(135deg, #ff5a36 0%, #c63f1d 100%)",
+  member: "linear-gradient(135deg, #321574 0%, #5030b5 100%)",
+  trainer: "linear-gradient(135deg, #321574 0%, #5030b5 100%)",
+  day: "linear-gradient(135deg, #f2692f 0%, #c2410c 100%)",
   pt: "linear-gradient(135deg, #147d50 0%, #0e5a3a 100%)",
 };
 

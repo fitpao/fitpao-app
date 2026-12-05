@@ -35,18 +35,22 @@ export async function loadCardInfo(me: Profile): Promise<TrainerCardInfo> {
   };
 }
 
-/** for the printable forms: the trainer's line on the paper, and their current clients to fill a name in */
+/** for the forms: the trainer's line on the paper, and their clients (online now, or with a paid ที่ยิม pack) */
 export async function loadFormContext(me: Profile) {
   const supabase = await createClient();
-  const [app, rels] = await Promise.all([
+  const [app, rels, packs] = await Promise.all([
     supabase.from("trainer_applications").select("certification").eq("trainer_id", me.id).maybeSingle(),
     supabase.from("coaching_relationships").select("client:profiles!coaching_relationships_client_id_fkey(id, full_name)").eq("trainer_id", me.id).eq("status", "active"),
+    // ที่ยิม clients too (paid packs), so forms and receipts reach them (README 6.67)
+    supabase.from("session_packs").select("client:profiles!session_packs_client_id_fkey(id, full_name)").eq("trainer_id", me.id).eq("status", "paid").order("paid_at", { ascending: false }).limit(300),
   ]);
-  const clients = ((rels.data ?? []) as { client: { id: string; full_name: string } | { id: string; full_name: string }[] | null }[])
-    .map((r) => one(r.client))
-    .filter((c): c is { id: string; full_name: string } => !!c)
-    .map((c) => ({ id: c.id, name: c.full_name || "ลูกค้า" }))
-    .sort((x, y) => x.name.localeCompare(y.name, "th"));
+  type C = { id: string; full_name: string };
+  const byId = new Map<string, { id: string; name: string }>();
+  for (const r of [...((rels.data ?? []) as { client: C | C[] | null }[]), ...((packs.error ? [] : packs.data ?? []) as { client: C | C[] | null }[])]) {
+    const c = one(r.client);
+    if (c && !byId.has(c.id)) byId.set(c.id, { id: c.id, name: c.full_name || "ลูกค้า" });
+  }
+  const clients = [...byId.values()].sort((x, y) => x.name.localeCompare(y.name, "th"));
   return {
     base: {
       trainer: me.full_name || "",
